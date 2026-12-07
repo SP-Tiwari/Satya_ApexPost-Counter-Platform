@@ -2,6 +2,8 @@
 
 ApexPost is a .NET 10 / C# 14 ASP.NET Core MVC application for postal branch counter operations. It uses a layered Domain, Application, Infrastructure, and Web architecture, with SQL Server through EF Core 10 as its system of record.
 
+**Repository (with the full Git history):** https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform
+
 ## Projects
 
 - `src/ApexPost.Domain` — entities, value objects, rules, and reporting.
@@ -558,16 +560,16 @@ The two versions' OpenAPI documents are published in [contracts/](contracts/): [
 
 ## Build and test
 
-The testing strategy, test levels, the review of every test class and the Week 5 reflection are in [TESTING-STRATEGY.md](TESTING-STRATEGY.md). The test-first work is recorded in [TDD-LOG.md](TDD-LOG.md). The latest full run is in [Final Week 5 test run](#final-week-5-test-run).
+The testing strategy, test levels, the review of every test class (one row per class, [Appendix A](TESTING-STRATEGY.md#appendix-a-existing-tests-review-one-row-per-class)) and the Week 5 reflection are in [TESTING-STRATEGY.md](TESTING-STRATEGY.md). The test-first work is recorded in [TDD-LOG.md](TDD-LOG.md); its `RED:`, `GREEN:` and `REFACTOR:` commits are in the Git history of the [repository on GitHub](https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform). The changes made after the Week 5 evaluation are in [docs/week5-review-fixes.md](docs/week5-review-fixes.md). The latest full run is in [Final Week 5 test run](#final-week-5-test-run).
 
 ### Prerequisites
 
 | Requirement | Why |
 |---|---|
 | Windows and the .NET 10 SDK | All projects target `net10.0`. `DpapiTokenStoreTests` use Windows DPAPI, and `RunDemoScriptTests` start `powershell.exe` |
-| A local SQL Server instance, reached with Windows authentication | `ApexPost.Infrastructure.Tests`, `ApexPost.Api.IntegrationTests` and `ApexPost.Web.IntegrationTests` run against a real database. The default instance is `.`; a LocalDB instance such as `(localdb)\MSSQLLocalDB` is also accepted |
-| Permission to create databases on that instance | Each test project run creates its own `ApexPost_Test_<guid>` database with the real migrations, and drops it when the run ends |
-| The SQL Server service account can write to the test data folder | The tests create the folder if it is missing (default `E:\SqlData\ApexPost\Tests`), and SQL Server writes the database files there |
+| SQL Server Express **LocalDB** (installed with Visual Studio's ".NET desktop" or "ASP.NET and web development" workload) | `ApexPost.Infrastructure.Tests`, `ApexPost.Api.IntegrationTests`, `ApexPost.Web.IntegrationTests` and the `ShipmentCreation`/`ShipmentDelivery` BDD features run against a real database. **Nothing needs to be set up:** with no variable set, the tests use `(localdb)\MSSQLLocalDB`, which starts on first connection, and put the database files in that instance's own default data folder |
+
+**No manual setup.** On a clean clone, `dotnet test ApexPost.slnx` and Test Explorer run every test as they are. Each test project run creates its own `ApexPost_Test_<guid>` database with the real migrations and drops it when the run ends. On the development machine of this project (where `E:\SqlData\ApexPost` exists), the defaults are instead the default instance `.` and `E:\SqlData\ApexPost\Tests`, as in earlier weeks. How the defaults are chosen, and the one-off LocalDB check, are in [TESTING-STRATEGY.md, section 6](TESTING-STRATEGY.md#6-test-resources-isolation-and-cleanup).
 
 No connection string, user-secret, password or key is needed. The test settings build the connection themselves, always with Windows authentication and only to `master` or an `ApexPost_Test_*` database, so a test can never reach `ApexPostDb`. The Web and API test hosts remove user-secrets and supply their own fictional configuration; the API tests make a new JWT signing key for each run. The unit test projects need no database at all.
 
@@ -575,16 +577,16 @@ If a test run is stopped before it ends (for example, the process is killed), it
 
 ### Test environment variables (optional)
 
-Set these only to change the defaults, for example on another machine. They are read from the environment of the process that runs the tests.
+Set these only to change the defaults, for example to use a full SQL Server instead of LocalDB. They are read from the environment of the process that runs the tests.
 
 | Variable | Default | Accepts |
 |---|---|---|
-| `APEXPOST_TEST_SQL_SERVER` | `.` | A local instance only: `.`, `(local)` or `localhost`, each with an optional `\INSTANCE`, or `(localdb)\NAME`. Remote hosts, IP addresses, ports and protocol prefixes are refused |
-| `APEXPOST_TEST_DATA_DIRECTORY` | `E:\SqlData\ApexPost\Tests` | An absolute local folder of at most 73 characters that the SQL Server service account can write to. No part may end in a dot or space |
+| `APEXPOST_TEST_SQL_SERVER` | `(localdb)\MSSQLLocalDB`; `.` on the development machine | A local instance only: `.`, `(local)` or `localhost`, each with an optional `\INSTANCE`, or `(localdb)\NAME`. Remote hosts, IP addresses, ports and protocol prefixes are refused |
+| `APEXPOST_TEST_DATA_DIRECTORY` | The instance's default data folder; `E:\SqlData\ApexPost\Tests` on the development machine | An absolute local folder of at most 73 characters that the SQL Server service account can write to. No part may end in a dot or space |
 | `APEXPOST_TEST_OTHER_MACHINE` | Not set | `true`, required with any other data folder, to confirm this is not the development machine |
 | `APEXPOST_COURIER_TEST_DATA_DIRECTORY` | `E:\ApexPostTestData\CourierOffline` if drive E: exists, otherwise `%TEMP%\ApexPostCourierTests` | An absolute folder on a drive that exists, for the Couchbase Lite test databases |
 
-An invalid value stops the tests, and they never fall back to another location. If `E:\SqlData\ApexPost` exists, the SQL data folder cannot be changed. Before migrating, the fixture confirms the database exists with both files in the configured folder, and stops otherwise. The SQL overrides have only been tested without a database, not in a full run on another machine.
+An invalid value stops the tests, and they never fall back to another location. If `E:\SqlData\ApexPost` exists, the SQL data folder cannot be changed. Before migrating, the fixture confirms the database exists with both files in the configured folder, and stops otherwise. If no local instance answers (LocalDB not installed), the run stops with a message naming `APEXPOST_TEST_SQL_SERVER`. The SQL overrides have only been tested without a database, not in a full run on another machine; the LocalDB default was checked with a real create, migrate and drop ([docs/evidence/week5/localdb-default-check.txt](docs/evidence/week5/localdb-default-check.txt)).
 
 ### Run the tests from PowerShell
 
@@ -605,10 +607,8 @@ dotnet test tests/ApexPost.Specs --filter "FullyQualifiedName~ShipmentCreationFe
 dotnet test tests/ApexPost.Infrastructure.Tests --filter "FullyQualifiedName~SqlScriptTests"
 dotnet test tests/ApexPost.Application.Tests --filter "FullyQualifiedName~StaffPasswordHashingTests.DummyCredential_HasTheSameWorkFactorAsACreatedCredential"
 
-# On another machine: set the variables in the same session first
-$env:APEXPOST_TEST_SQL_SERVER = "(localdb)\MSSQLLocalDB"
-$env:APEXPOST_TEST_DATA_DIRECTORY = "D:\SqlData\ApexPostTests"
-$env:APEXPOST_TEST_OTHER_MACHINE = "true"
+# Optional: use SQL Server Express instead of LocalDB (its own default data folder is used)
+$env:APEXPOST_TEST_SQL_SERVER = ".\SQLEXPRESS"
 dotnet test ApexPost.slnx
 ```
 
@@ -619,7 +619,7 @@ dotnet test ApexPost.slnx
 1. Open `ApexPost.slnx` in Visual Studio 2026 and build the solution (**Build** > **Build Solution**).
 2. Open **Test** > **Test Explorer**. The tests of all nine test projects are discovered after the build. Reqnroll generates an xUnit test for each BDD scenario and for each Examples row of a Scenario Outline.
 3. Select **Run All Tests**, or right-click a project, class or test and select **Run**. Group by **Project** or **Class** to find a test, and use the search box to filter by name.
-4. If you need the environment variables above, set them as user or system environment variables and restart Visual Studio, so the test host inherits them.
+4. No environment variable is needed. To override a default (above), set it as a user or system environment variable and restart Visual Studio, so the test host inherits it.
 
 Test Explorer and `dotnet test` use the same xUnit runner and the same test settings, so no extra setup is needed for either.
 
@@ -633,7 +633,24 @@ The four tests changed in Week 5 Milestone 2 take the date from a `FixedTimeProv
 
 ### Final Week 5 test run
 
-On 2026-11-14, on the `week5-testing` branch, `dotnet build ApexPost.slnx --no-incremental` (15:56:08–15:56:34 UTC) finished with **0 warnings and 0 errors**. `dotnet test ApexPost.slnx --no-build` (15:56:34–15:58:11 UTC) then gave **1,660 passed, 0 failed, 0 skipped**. The run covers the code committed in `3c4493b`; only documentation and the strategy diagram changed between the run and that commit, and no code, test or project file has changed since.
+**Latest run, after the Week 5 review fixes (2026-11-18, branch `week5-review-fixes`):** `dotnet build ApexPost.slnx --no-incremental` finished with **0 warnings and 0 errors**, and `dotnet test ApexPost.slnx --no-build` (09:54–09:56 UTC) gave **1,679 passed, 0 failed, 0 skipped**. The raw console output, as `dotnet test` printed it, is committed as **[docs/evidence/week5/dotnet-test-full-run.log](docs/evidence/week5/dotnet-test-full-run.log)**, with the per-class counts of the same run in [test-results-by-class.txt](docs/evidence/week5/test-results-by-class.txt) (see the [evidence index](docs/evidence/week5/README.md)).
+
+| Project | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| Domain | 286 | 0 | 0 |
+| Application | 162 | 0 | 0 |
+| Courier.Sync | 215 | 0 | 0 |
+| Courier.Console | 15 | 0 | 0 |
+| Courier.Offline | 88 | 0 | 0 |
+| Specs (Reqnroll BDD) | 26 | 0 | 0 |
+| Infrastructure | 247 | 0 | 0 |
+| API integration | 337 | 0 | 0 |
+| Web integration | 303 | 0 | 0 |
+| **Total** | **1,679** | **0** | **0** |
+
+Compared with the run below: +8 `SqlTestSettingsTests` for the LocalDB default and +11 runs of the new `ShipmentDelivery.feature`.
+
+**Earlier final run, as submitted:** on 2026-11-14, on the `week5-testing` branch, `dotnet build ApexPost.slnx --no-incremental` (15:56:08–15:56:34 UTC) finished with **0 warnings and 0 errors**. `dotnet test ApexPost.slnx --no-build` (15:56:34–15:58:11 UTC) then gave **1,660 passed, 0 failed, 0 skipped**. The run covers the code committed in `3c4493b`; only documentation and the strategy diagram changed between the run and that commit, and no code, test or project file changed after it until the review fixes above.
 
 **Clock note:** all 2026-11-14 times in this document were read from a system clock that VMware Tools had set 5 h 28 min 48 s fast at about 09:15 IST; Windows Time corrected it at 18:23 IST (Windows System log, Kernel-General event 1). The true times are 5 h 28 min 48 s earlier, for example 15:56 UTC was 10:27 UTC. Dates, order, durations and results are unaffected, and the dates of the Week 5 commits up to `3c4493b` carry the same offset.
 
@@ -664,7 +681,7 @@ Passed!  - Failed:     0, Passed:   337, Skipped:     0, Total:   337, Duration:
 Passed!  - Failed:     0, Passed:   303, Skipped:     0, Total:   303, Duration: 1 m 8 s - ApexPost.Web.IntegrationTests.dll (net10.0)
 ```
 
-The Week 5 baseline and the full runs after each milestone (1,610, 1,626, 1,633, 1,642 and 1,660 tests, all passing) are listed at the top of [TESTING-STRATEGY.md](TESTING-STRATEGY.md). No code coverage report was produced; it was optional in Week 5.
+The Week 5 baseline and the full runs after each milestone (1,610, 1,626, 1,633, 1,642, 1,660 and, after the review fixes, 1,679 tests, all passing) are listed at the top of [TESTING-STRATEGY.md](TESTING-STRATEGY.md). No code coverage report was produced; it was optional in Week 5.
 
 ### Earlier verified runs
 

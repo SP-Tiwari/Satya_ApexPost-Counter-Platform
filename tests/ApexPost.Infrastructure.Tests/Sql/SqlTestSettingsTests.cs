@@ -10,13 +10,21 @@ public sealed class SqlTestSettingsTests
 	private const string OtherDirectory = @"D:\ApexPostTests\Data";
 	private const string GeneratedName = "ApexPost_Test_0123456789abcdef0123456789abcdef";
 
+	private const string LocalDbFolder = @"C:\Users\fictional-user\";
+
+	// Fails the test if the settings ask a server when they should not.
+	private static string NoInstance(string server) =>
+		throw new InvalidOperationException("The instance was asked for its folder.");
+
 	private static SqlTestSettings ForOtherMachine(string? server = null, string? directory = null) =>
 		SqlTestSettings.Resolve(
-			server, directory, otherMachineConfirmed: true, developmentFolderExists: false);
+			server, directory, otherMachineConfirmed: true, developmentFolderExists: false,
+			_ => LocalDbFolder);
 
 	private static SqlTestSettings ForDevelopmentMachine(string? directory = null) =>
 		SqlTestSettings.Resolve(
-			null, directory, otherMachineConfirmed: false, developmentFolderExists: true);
+			null, directory, otherMachineConfirmed: false, developmentFolderExists: true,
+			NoInstance);
 
 	[Fact]
 	public void Unset_UsesTheDevelopmentDefaults()
@@ -25,6 +33,96 @@ public sealed class SqlTestSettingsTests
 
 		Assert.Equal(".", settings.Server);
 		Assert.Equal(@"E:\SqlData\ApexPost\Tests", settings.DataDirectory);
+		Assert.False(settings.UsesInstanceDataFolder);
+	}
+
+	[Fact]
+	public void Unset_OnAnotherMachine_UsesLocalDbAndItsDefaultDataFolder()
+	{
+		string? askedServer = null;
+
+		var settings = SqlTestSettings.Resolve(
+			null, null, otherMachineConfirmed: false, developmentFolderExists: false,
+			server =>
+			{
+				askedServer = server;
+				return LocalDbFolder;
+			});
+
+		Assert.Equal(@"(localdb)\MSSQLLocalDB", settings.Server);
+		Assert.Equal(@"(localdb)\MSSQLLocalDB", askedServer);
+		Assert.Equal(@"C:\Users\fictional-user", settings.DataDirectory);
+		Assert.True(settings.UsesInstanceDataFolder);
+	}
+
+	[Fact]
+	public void ServerOnly_OnAnotherMachine_UsesThatInstancesDefaultDataFolder()
+	{
+		const string instanceFolder =
+			@"C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\DATA\";
+		string? askedServer = null;
+
+		var settings = SqlTestSettings.Resolve(
+			@".\SQLEXPRESS", null, otherMachineConfirmed: false, developmentFolderExists: false,
+			server =>
+			{
+				askedServer = server;
+				return instanceFolder;
+			});
+
+		Assert.Equal(@".\SQLEXPRESS", askedServer);
+		Assert.Equal(instanceFolder.TrimEnd('\\'), settings.DataDirectory);
+		Assert.True(settings.UsesInstanceDataFolder);
+	}
+
+	[Fact]
+	public void ConfiguredFolder_OnAnotherMachine_NeverAsksTheInstance()
+	{
+		var settings = SqlTestSettings.Resolve(
+			null, OtherDirectory, otherMachineConfirmed: true, developmentFolderExists: false,
+			NoInstance);
+
+		Assert.Equal(@"(localdb)\MSSQLLocalDB", settings.Server);
+		Assert.Equal(OtherDirectory, settings.DataDirectory);
+		Assert.False(settings.UsesInstanceDataFolder);
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData(@"C:\")]
+	[InlineData(@"\\server\share\Data\")]
+	public void InstanceFolder_ThatCannotHoldTheFiles_StopsAndNamesTheVariables(string folder)
+	{
+		var exception = Assert.Throws<InvalidOperationException>(
+			() => SqlTestSettings.Resolve(
+				null, null, otherMachineConfirmed: false, developmentFolderExists: false,
+				_ => folder));
+
+		Assert.Contains(SqlTestSettings.DataDirectoryVariable, exception.Message);
+		Assert.Contains(SqlTestSettings.OtherMachineVariable, exception.Message);
+	}
+
+	[Fact]
+	public void InstanceFolder_LongerThanTheQuotenameLimit_StopsTheRun()
+	{
+		var exception = Assert.Throws<InvalidOperationException>(
+			() => SqlTestSettings.Resolve(
+				null, null, otherMachineConfirmed: false, developmentFolderExists: false,
+				_ => FolderOfLength(74)));
+
+		Assert.Contains(SqlTestSettings.DataDirectoryVariable, exception.Message);
+	}
+
+	[Fact]
+	public void InstanceFolder_OfTheLongestAllowedLength_IsAccepted()
+	{
+		var folder = FolderOfLength(73);
+
+		var settings = SqlTestSettings.Resolve(
+			null, null, otherMachineConfirmed: false, developmentFolderExists: false,
+			_ => folder + @"\");
+
+		Assert.Equal(folder, settings.DataDirectory);
 	}
 
 	[Fact]
@@ -38,7 +136,7 @@ public sealed class SqlTestSettingsTests
 		};
 
 		var settings = SqlTestSettings.FromEnvironment(
-			variables.GetValueOrDefault, _ => false);
+			variables.GetValueOrDefault, _ => false, NoInstance);
 
 		Assert.Equal(@".\SQLEXPRESS", settings.Server);
 		Assert.Equal(OtherDirectory, settings.DataDirectory);
@@ -56,7 +154,8 @@ public sealed class SqlTestSettingsTests
 		var exception = Assert.Throws<InvalidOperationException>(
 			() => SqlTestSettings.FromEnvironment(
 				variables.GetValueOrDefault,
-				path => path == @"E:\SqlData\ApexPost"));
+				path => path == @"E:\SqlData\ApexPost",
+				NoInstance));
 
 		Assert.Contains("only approved folder", exception.Message);
 	}
@@ -76,7 +175,7 @@ public sealed class SqlTestSettingsTests
 
 		var exception = Assert.Throws<InvalidOperationException>(
 			() => SqlTestSettings.FromEnvironment(
-				name => variables.GetValueOrDefault(name), _ => false));
+				name => variables.GetValueOrDefault(name), _ => false, NoInstance));
 
 		Assert.Contains(SqlTestSettings.OtherMachineVariable, exception.Message);
 	}
@@ -241,7 +340,8 @@ public sealed class SqlTestSettingsTests
 	{
 		var exception = Assert.Throws<InvalidOperationException>(
 			() => SqlTestSettings.Resolve(
-				null, OtherDirectory, otherMachineConfirmed: true, developmentFolderExists: true));
+				null, OtherDirectory, otherMachineConfirmed: true, developmentFolderExists: true,
+				NoInstance));
 
 		Assert.Contains("only approved folder", exception.Message);
 	}
@@ -251,7 +351,8 @@ public sealed class SqlTestSettingsTests
 	{
 		var exception = Assert.Throws<InvalidOperationException>(
 			() => SqlTestSettings.Resolve(
-				null, OtherDirectory, otherMachineConfirmed: false, developmentFolderExists: false));
+				null, OtherDirectory, otherMachineConfirmed: false, developmentFolderExists: false,
+				NoInstance));
 
 		Assert.Contains(SqlTestSettings.OtherMachineVariable, exception.Message);
 	}
@@ -265,7 +366,7 @@ public sealed class SqlTestSettingsTests
 		foreach (var developmentFolderExists in new[] { true, false })
 		{
 			var settings = SqlTestSettings.Resolve(
-				null, value, otherMachineConfirmed: false, developmentFolderExists);
+				null, value, otherMachineConfirmed: false, developmentFolderExists, NoInstance);
 
 			Assert.Equal(value.TrimEnd('\\'), settings.DataDirectory);
 		}

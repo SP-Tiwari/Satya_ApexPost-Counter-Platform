@@ -1,0 +1,122 @@
+# Week 5 baseline: every test class before Week 5, at commit e2ca9e4 (end of Week 4).
+# Produced on 2026-11-18 by checking out e2ca9e4 in a separate worktree and running
+# dotnet test ApexPost.slnx --logger trx; counts are read from the TRX files. Summary lines of that run:
+#   Passed!  - Failed:     0, Passed:   279, Skipped:     0, Total:   279, Duration: 459 ms - ApexPost.Domain.Tests.dll (net10.0)
+#   Passed!  - Failed:     0, Passed:   215, Skipped:     0, Total:   215, Duration: 1 s - ApexPost.Courier.Sync.Tests.dll (net10.0)
+#   Passed!  - Failed:     0, Passed:    82, Skipped:     0, Total:    82, Duration: 3 s - ApexPost.Courier.Offline.Tests.dll (net10.0)
+#   Passed!  - Failed:     0, Passed:   239, Skipped:     0, Total:   239, Duration: 29 s - ApexPost.Infrastructure.Tests.dll (net10.0)
+#   Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 1 s - ApexPost.Courier.Console.Tests.dll (net10.0)
+#   Passed!  - Failed:     0, Passed:   140, Skipped:     0, Total:   140, Duration: 2 s - ApexPost.Application.Tests.dll (net10.0)
+#   Passed!  - Failed:     0, Passed:   303, Skipped:     0, Total:   303, Duration: 1 m 32 s - ApexPost.Web.IntegrationTests.dll (net10.0)
+#   Passed!  - Failed:     0, Passed:   337, Skipped:     0, Total:   337, Duration: 47 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+#
+# tests  class
+     37 ApexPost.Api.IntegrationTests.ApiVersioningTests
+     14 ApexPost.Api.IntegrationTests.ClientSdkTests
+      1 ApexPost.Api.IntegrationTests.CourierClientRetryTests
+      1 ApexPost.Api.IntegrationTests.CourierOfflineSyncTests
+      4 ApexPost.Api.IntegrationTests.ErrorHandlingTests
+     53 ApexPost.Api.IntegrationTests.OpenApiDocumentationTests
+      4 ApexPost.Api.IntegrationTests.PublishedContractTests
+     35 ApexPost.Api.IntegrationTests.ScanUploadTests
+    129 ApexPost.Api.IntegrationTests.SecurityTests
+     36 ApexPost.Api.IntegrationTests.ShipmentEndpointsTests
+      9 ApexPost.Api.IntegrationTests.ShipmentListTests
+     14 ApexPost.Api.IntegrationTests.ShipmentStatusTests
+      2 ApexPost.Application.Tests.Persistence.ApexPostSnapshotTests
+      4 ApexPost.Application.Tests.Security.StaffPasswordHashingTests
+      6 ApexPost.Application.Tests.Services.BranchAuditorReportApplicationServiceTests
+     17 ApexPost.Application.Tests.Services.CounterBasketApplicationServiceTests
+      8 ApexPost.Application.Tests.Services.DailyBranchSalesReportApplicationServiceTests
+      7 ApexPost.Application.Tests.Services.LowStockReportApplicationServiceTests
+      6 ApexPost.Application.Tests.Services.MoneyOrderApplicationServiceTests
+      7 ApexPost.Application.Tests.Services.ProductCatalogueApplicationServiceTests
+      7 ApexPost.Application.Tests.Services.ShippingVolumeReportApplicationServiceTests
+     11 ApexPost.Application.Tests.Services.StockAdjustmentApplicationServiceTests
+     25 ApexPost.Application.Tests.Services.TransactionApplicationServiceTests
+     10 ApexPost.Application.Tests.Services.TransactionReadAccessTests
+     30 ApexPost.Application.Tests.Services.UnitOfWorkBoundaryTests
+     15 ApexPost.Courier.Console.Tests.CourierConsoleTests
+      6 ApexPost.Courier.Offline.Tests.ArchitectureTests
+      8 ApexPost.Courier.Offline.Tests.ChangeListenerTests
+     13 ApexPost.Courier.Offline.Tests.CouchbaseScanRepositoryTests
+      9 ApexPost.Courier.Offline.Tests.CourierDatabaseTests
+      5 ApexPost.Courier.Offline.Tests.CourierHarnessTests
+      9 ApexPost.Courier.Offline.Tests.CourierTestStorageTests
+      9 ApexPost.Courier.Offline.Tests.OutboxServiceTests
+      9 ApexPost.Courier.Offline.Tests.ScanQueryTests
+     14 ApexPost.Courier.Offline.Tests.ShipmentScanTests
+     54 ApexPost.Courier.Sync.Tests.ApexApiClientTests
+     24 ApexPost.Courier.Sync.Tests.ApiShipmentUploaderTests
+     16 ApexPost.Courier.Sync.Tests.AuthHeaderHandlerTests
+     16 ApexPost.Courier.Sync.Tests.CourierJsonTests
+     11 ApexPost.Courier.Sync.Tests.CourierSyncRegistrationTests
+     19 ApexPost.Courier.Sync.Tests.DpapiTokenStoreTests
+      4 ApexPost.Courier.Sync.Tests.OfflineSyncTests
+     30 ApexPost.Courier.Sync.Tests.ResilienceTests
+     28 ApexPost.Courier.Sync.Tests.SignInTests
+     13 ApexPost.Courier.Sync.Tests.SyncCoordinatorTests
+     10 ApexPost.Domain.Tests.Entities.BranchStockTests
+      6 ApexPost.Domain.Tests.Entities.BranchTests
+      5 ApexPost.Domain.Tests.Entities.CounterTerminalTests
+     10 ApexPost.Domain.Tests.Entities.MoneyOrderTests
+     11 ApexPost.Domain.Tests.Entities.PersistenceSupportTypeTests
+      2 ApexPost.Domain.Tests.Entities.ProductTests
+      7 ApexPost.Domain.Tests.Entities.StaffTests
+     18 ApexPost.Domain.Tests.Entities.TrackedShipmentTests
+     10 ApexPost.Domain.Tests.Entities.TransactionBasketPaymentStatusTests
+      9 ApexPost.Domain.Tests.Entities.TransactionBasketTests
+      6 ApexPost.Domain.Tests.Entities.TransactionLineItemTests
+      9 ApexPost.Domain.Tests.Reporting.DomainReportServiceTests
+      8 ApexPost.Domain.Tests.Rules.MoneyOrderIdentityVerificationRuleTests
+      7 ApexPost.Domain.Tests.Rules.NotificationRuleTests
+     37 ApexPost.Domain.Tests.Rules.ShipmentStatusTransitionRuleTests
+      8 ApexPost.Domain.Tests.Rules.ShippingWeightLimitRuleTests
+      8 ApexPost.Domain.Tests.Rules.TransactionAccessRuleTests
+     12 ApexPost.Domain.Tests.Rules.TransactionProcessingRuleTests
+     29 ApexPost.Domain.Tests.Rules.TransactionVoidRefundRuleTests
+     14 ApexPost.Domain.Tests.Services.SaleProcessingServiceTests
+      7 ApexPost.Domain.Tests.Services.ShippingPricingServiceTests
+      9 ApexPost.Domain.Tests.ValueObjects.BranchCodeTests
+      2 ApexPost.Domain.Tests.ValueObjects.DimensionsTests
+      7 ApexPost.Domain.Tests.ValueObjects.IdentityVerificationTests
+      7 ApexPost.Domain.Tests.ValueObjects.MoneyTests
+      6 ApexPost.Domain.Tests.ValueObjects.ShippingRateTests
+      8 ApexPost.Domain.Tests.ValueObjects.SkuTests
+      7 ApexPost.Domain.Tests.ValueObjects.WeightTests
+      2 ApexPost.Infrastructure.Tests.Persistence.DemoDataInitializerTests
+      5 ApexPost.Infrastructure.Tests.Persistence.SqlServerConnectivityHealthCheckTests
+      5 ApexPost.Infrastructure.Tests.Sql.DisposableSqlDatabaseTests
+     17 ApexPost.Infrastructure.Tests.Sql.IndexDefinitionTests
+     10 ApexPost.Infrastructure.Tests.Sql.ProcedureMigrationTests
+     15 ApexPost.Infrastructure.Tests.Sql.RepositoryTranslationTests
+      2 ApexPost.Infrastructure.Tests.Sql.SaleRollbackTests
+     49 ApexPost.Infrastructure.Tests.Sql.SqlPersistenceTests
+     37 ApexPost.Infrastructure.Tests.Sql.SqlScriptTests
+     97 ApexPost.Infrastructure.Tests.Sql.SqlTestSettingsTests
+      9 ApexPost.Web.IntegrationTests.ApiKeyAndIpRestrictionMiddlewareTests
+      3 ApexPost.Web.IntegrationTests.ApplicationExceptionHandlerTests
+      9 ApexPost.Web.IntegrationTests.AuditActionFilterTests
+      4 ApexPost.Web.IntegrationTests.BranchAuditorReportsControllerTests
+      6 ApexPost.Web.IntegrationTests.CorrelationIdMiddlewareTests
+     23 ApexPost.Web.IntegrationTests.CounterScreensIntegrationTests
+      7 ApexPost.Web.IntegrationTests.DailySalesReportsControllerTests
+      5 ApexPost.Web.IntegrationTests.DatabaseHealthEndpointTests
+      5 ApexPost.Web.IntegrationTests.DemoProfileTests
+     10 ApexPost.Web.IntegrationTests.LowStockReportsControllerTests
+      5 ApexPost.Web.IntegrationTests.MaintenanceModeMiddlewareTests
+     12 ApexPost.Web.IntegrationTests.MoneyOrdersControllerTests
+      4 ApexPost.Web.IntegrationTests.PartnerSecurityEndpointsTests
+     11 ApexPost.Web.IntegrationTests.PerformanceActionFilterTests
+      3 ApexPost.Web.IntegrationTests.PersistenceRegistrationTests
+      5 ApexPost.Web.IntegrationTests.ProblemDetailsExceptionHandlingTests
+     29 ApexPost.Web.IntegrationTests.RunDemoScriptTests
+      2 ApexPost.Web.IntegrationTests.SecurityHeadersMiddlewareTests
+      7 ApexPost.Web.IntegrationTests.ShippingVolumeReportsControllerTests
+     18 ApexPost.Web.IntegrationTests.StaffAuthenticationIntegrationTests
+     10 ApexPost.Web.IntegrationTests.StartupConfigurationTests
+     12 ApexPost.Web.IntegrationTests.StockControllerTests
+     98 ApexPost.Web.IntegrationTests.TransactionsControllerTests
+      4 ApexPost.Web.IntegrationTests.ValidationActionFilterTests
+      2 ApexPost.Web.IntegrationTests.ValidationFilterIntegrationTests
+# total: 1610 tests in 108 classes (the input of TESTING-STRATEGY.md Appendix A)
