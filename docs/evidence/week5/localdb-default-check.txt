@@ -1,0 +1,23 @@
+One-off check of the "another machine" defaults (no APEXPOST_TEST_* variables set,
+E:\SqlData\ApexPost absent). The development machine always has that folder, so the
+check called SqlTestSettings.Resolve with developmentFolderExists: false and the real
+SERVERPROPERTY('InstanceDefaultDataPath') query, then DisposableSqlDatabase.Create(settings)
+and Dispose(). The temporary test was removed after the run; the resolution rules are
+pinned permanently by SqlTestSettingsTests (Unset_OnAnotherMachine_UsesLocalDbAndItsDefaultDataFolder
+and the InstanceFolder_* tests).
+
+Date: 2026-11-18, branch week5-review-fixes
+Command: dotnet test tests/ApexPost.Infrastructure.Tests --filter "FullyQualifiedName~TemporaryOtherMachineCheck" --logger "console;verbosity=detailed"
+
+  Passed ApexPost.Infrastructure.Tests.Sql.TemporaryOtherMachineCheck.OtherMachineDefaults_CreateMigrateAndDropOnLocalDb [6 s]
+  Standard Output Messages:
+ Server: (localdb)\MSSQLLocalDB
+ Data folder (instance default): C:\Users\Administrator
+ Database: ApexPost_Test_cef37dad111947008c175d92643e43a6
+ File type 0: C:\Users\Administrator\ApexPost_Test_cef37dad111947008c175d92643e43a6.mdf
+ File type 1: C:\Users\Administrator\ApexPost_Test_cef37dad111947008c175d92643e43a6_log.ldf
+ Applied migrations: 5
+ Dropped: yes
+Test Run Successful.
+Total tests: 1
+     Passed: 1

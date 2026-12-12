@@ -1,0 +1,29 @@
+Replay of the Week 5 TDD commits (Task 4), to show the Red -> Green -> Refactor
+cycle in the Git history. Each commit was checked out in a separate worktree on
+2026-11-18 and the same focused test command was run. Paths are shown relative to
+the repository root.
+
+Repository: https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform
+The commits are on master (merged through pull request #33, branch week5-testing):
+  e626e73923487c080d8d59a8d413cf1c4c130a7c  RED: add heavy parcel surcharge pricing tests
+  79de4759f33493426957f9575ec580380b0d3508  GREEN: implement heavy parcel surcharge pricing
+  0abc52833071db0601309915d1ac315d487f3079  REFACTOR: improve heavy parcel pricing clarity
+
+To repeat it:
+  git worktree add --detach ../tdd-replay e626e73
+  cd ../tdd-replay
+  dotnet test tests/ApexPost.Domain.Tests --filter "FullyQualifiedName~ShippingPricingServiceTests"
+  git checkout --detach 79de475   (then run the same command; then 0abc528)
+
+== e626e73 RED: add heavy parcel surcharge pricing tests ==
+> dotnet test tests/ApexPost.Domain.Tests --filter "FullyQualifiedName~ShippingPricingServiceTests"
+tests\ApexPost.Domain.Tests\Services\ShippingPricingServiceTests.cs(206,4): error CS1739: The best overload for 'ShippingPricingService' does not have a parameter named 'heavyParcelSurcharge' [tests\ApexPost.Domain.Tests\ApexPost.Domain.Tests.csproj]
+(Build failed, so no test ran: the expected RED recorded in TDD-LOG.md.)
+
+== 79de475 GREEN: implement heavy parcel surcharge pricing ==
+> dotnet test tests/ApexPost.Domain.Tests --filter "FullyQualifiedName~ShippingPricingServiceTests"
+Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14, Duration: 228 ms - ApexPost.Domain.Tests.dll (net10.0)
+
+== 0abc528 REFACTOR: improve heavy parcel pricing clarity ==
+> dotnet test tests/ApexPost.Domain.Tests --filter "FullyQualifiedName~ShippingPricingServiceTests"
+Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14, Duration: 91 ms - ApexPost.Domain.Tests.dll (net10.0)

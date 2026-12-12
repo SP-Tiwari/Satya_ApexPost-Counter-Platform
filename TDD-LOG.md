@@ -2,6 +2,28 @@
 
 This log records one business rule built test-first, as RED → GREEN → REFACTOR. The testing strategy is in [TESTING-STRATEGY.md](TESTING-STRATEGY.md#3-tdd-the-inner-loop-m3-moq-m4-tdd).
 
+## Git history and how to verify it
+
+**Repository:** https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform. The three commits are on `master`, merged through pull request #33 from the branch `week5-testing`. A ZIP download from GitHub has no `.git` folder, so clone the repository to see the history.
+
+| Phase | Commit | Files changed | Result of the focused test command at that commit |
+|---|---|---|---|
+| RED | [`e626e73`](https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform/commit/e626e73923487c080d8d59a8d413cf1c4c130a7c) `RED: add heavy parcel surcharge pricing tests` | `ShippingPricingServiceTests.cs` (+107) and this log only: **no production code** | Build fails: `error CS1739: The best overload for 'ShippingPricingService' does not have a parameter named 'heavyParcelSurcharge'` |
+| GREEN | [`79de475`](https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform/commit/79de4759f33493426957f9575ec580380b0d3508) `GREEN: implement heavy parcel surcharge pricing` | `ShippingPricingService.cs` and this log only: **no test changes** | 14 passed, 0 failed |
+| REFACTOR | [`0abc528`](https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform/commit/0abc52833071db0601309915d1ac315d487f3079) `REFACTOR: improve heavy parcel pricing clarity` | `ShippingPricingService.cs` and this log only: **the same 14 tests** | 14 passed, 0 failed |
+
+```powershell
+git clone https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform.git
+cd Satya_ApexPost-Counter-Platform
+git log --oneline --grep "^RED:" --grep "^GREEN:" --grep "^REFACTOR:"
+git show --stat e626e73 79de475 0abc528
+# Replay one phase: check it out, then run the focused tests
+git checkout --detach e626e73
+dotnet test tests/ApexPost.Domain.Tests --filter "FullyQualifiedName~ShippingPricingServiceTests"
+```
+
+The replay of all three commits on 2026-11-18, with its output, is in [docs/evidence/week5/tdd-commit-replay.txt](docs/evidence/week5/tdd-commit-replay.txt).
+
 ## Requirement
 
 **A parcel strictly over 30 kg pays a heavy-parcel surcharge.**

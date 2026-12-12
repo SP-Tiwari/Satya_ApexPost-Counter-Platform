@@ -6,8 +6,9 @@ using Microsoft.EntityFrameworkCore;
 namespace ApexPost.Testing;
 
 // A uniquely named SQL Server database for one test run, built by the real
-// migrations. Its files go in the SqlTestSettings folder, never the instance
-// default, and it is dropped when the run ends. Only ApexPost_Test_* names are
+// migrations. Its files are placed explicitly in the SqlTestSettings folder (on
+// another machine with no folder set, that is the instance's own default data
+// folder), and it is dropped when the run ends. Only ApexPost_Test_* names are
 // accepted, so it can never touch ApexPostDb. Migrate() would create a missing
 // database in the instance's default location, so it runs only after the database
 // is confirmed to exist with exactly the requested files.
@@ -87,14 +88,20 @@ internal sealed class DisposableSqlDatabase : IDisposable
 		ConnectionString = settings.DatabaseConnectionString(name);
 	}
 
-	public static DisposableSqlDatabase Create()
-	{
-		var settings = SqlTestSettings.FromEnvironment();
-		if (!Directory.Exists(Path.GetPathRoot(settings.DataDirectory)))
-			throw new InvalidOperationException(
-				$"The test database drive is unavailable. On another machine, set {SqlTestSettings.DataDirectoryVariable} and {SqlTestSettings.OtherMachineVariable}. Tests never fall back to the instance default.");
+	public static DisposableSqlDatabase Create() =>
+		Create(SqlTestSettings.FromEnvironment());
 
-		Directory.CreateDirectory(settings.DataDirectory);
+	internal static DisposableSqlDatabase Create(SqlTestSettings settings)
+	{
+		if (!settings.UsesInstanceDataFolder)
+		{
+			if (!Directory.Exists(Path.GetPathRoot(settings.DataDirectory)))
+				throw new InvalidOperationException(
+					$"The test database drive is unavailable. Set {SqlTestSettings.DataDirectoryVariable} and {SqlTestSettings.OtherMachineVariable}, or leave both unset on another machine to use the instance's default data folder.");
+
+			Directory.CreateDirectory(settings.DataDirectory);
+		}
+
 		var database = new DisposableSqlDatabase(
 			settings, $"{SqlTestSettings.NamePrefix}{Guid.NewGuid():N}");
 		RunCreateStatement(settings, database.Name, settings.DataDirectory);
