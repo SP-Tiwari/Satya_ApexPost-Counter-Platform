@@ -1,0 +1,5 @@
+@* Every page needs a signed-in member of staff unless it says [AllowAnonymous]
+   (sign-in, access denied, error and not found). For a static page the
+   authorization middleware enforces it before the page renders, redirecting
+   to /login; the router does the same for interactive navigation. *@
+@attribute [Authorize]

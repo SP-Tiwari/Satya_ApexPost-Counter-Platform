@@ -1,0 +1,131 @@
+@page "/shipments/{TrackingNumber}/edit"
+@attribute [Authorize(Roles = StaffPrincipal.AdminRole)]
+@inject IApexPostApiClient Api
+@inject NavigationManager Navigation
+
+@* Static server-side rendering of the generated UpdateShipmentRequest (PUT,
+   replace the editable details). On GET the form is filled from the API; on
+   POST it is bound from the posted form, so the user's input is kept when the
+   API refuses it. The status is changed only by couriers in the field
+   (PATCH .../status needs the Courier role), so it is not editable here. *@
+
+<PageTitle>Edit @TrackingNumber · ApexPost Admin</PageTitle>
+
+<p><a href="@($"shipments/{TrackingNumber}")">&larr; @TrackingNumber</a></p>
+<h1 class="h3 mb-3">Edit @TrackingNumber</h1>
+
+<ApiErrorAlert Problem="problem" />
+
+@if (Input is not null && editContext is not null)
+{
+    <EditForm EditContext="editContext" FormName="edit-shipment" OnValidSubmit="SaveAsync" method="post" class="row g-3">
+        <DataAnnotationsValidator />
+        @* API errors that belong to no field of this form. *@
+        <ValidationSummary Model="Input" class="col-12" />
+        <FormField Id="recipient-name" Label="Recipient name" Field="() => Input.RecipientName">
+            <InputText id="recipient-name" class="form-control" @bind-Value="Input.RecipientName" />
+        </FormField>
+        <FormField Id="recipient-phone" Label="Recipient phone (E.164)" Field="() => Input.RecipientPhone">
+            <InputText id="recipient-phone" class="form-control" @bind-Value="Input.RecipientPhone" />
+        </FormField>
+        <FormField Id="recipient-address" Label="Recipient address" Field="() => Input.RecipientAddress">
+            <InputText id="recipient-address" class="form-control" @bind-Value="Input.RecipientAddress" />
+        </FormField>
+        <FormField Id="recipient-city" Label="Recipient city" Field="() => Input.RecipientCity">
+            <InputText id="recipient-city" class="form-control" @bind-Value="Input.RecipientCity" />
+        </FormField>
+        <FormField Id="weight" Label="Weight (kg, 0.1 to 70)" Field="() => Input.WeightKg">
+            <InputNumber id="weight" class="form-control" step="0.001" @bind-Value="Input.WeightKg" />
+        </FormField>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="@($"shipments/{TrackingNumber}")" class="btn btn-link">Cancel</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    [SupplyParameterFromForm(FormName = "edit-shipment")]
+    private UpdateShipmentRequest? Input { get; set; }
+
+    private EditContext? editContext;
+    private ValidationMessageStore? apiMessages;
+    private ApiProblem? problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!TrackingNumbers.IsValid(TrackingNumber))
+        {
+            Input = null;
+            Navigation.NotFound();
+            return;
+        }
+
+        // A posted form is bound before this runs; only a GET loads the shipment.
+        if (Input is null)
+        {
+            try
+            {
+                var shipment = await Api.GetShipmentAsync(TrackingNumber);
+                Input = new UpdateShipmentRequest
+                {
+                    RecipientName = shipment.Recipient.Name,
+                    RecipientPhone = shipment.Recipient.Phone,
+                    RecipientAddress = shipment.Recipient.Address,
+                    RecipientCity = shipment.Recipient.City,
+                    WeightKg = shipment.WeightKg
+                };
+            }
+            catch (Exception exception) when (ApiProblem.From(exception) is { } failure)
+            {
+                if (failure.IsUnauthorized)
+                    await StaffSession.EndExpiredAsync(HttpContext, Navigation);
+                else
+                    ShowFailure(failure);
+                return;
+            }
+        }
+
+        editContext = new EditContext(Input);
+        apiMessages = new ValidationMessageStore(editContext);
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            await Api.ReplaceShipmentAsync(TrackingNumber, Input!);
+            Navigation.NavigateTo($"shipments/{TrackingNumber}?saved=updated");
+        }
+        catch (Exception exception) when (ApiProblem.From(exception) is { } failure)
+        {
+            if (failure.IsUnauthorized)
+            {
+                await StaffSession.EndExpiredAsync(HttpContext, Navigation);
+                return;
+            }
+            ApiValidation.Apply(apiMessages!, editContext!, failure);
+            ShowFailure(failure);
+        }
+    }
+
+    // A 404 shows the Not Found page, which names the missing shipment; any
+    // other refusal is shown above the form, which keeps the user's input.
+    private void ShowFailure(ApiProblem failure)
+    {
+        if (failure.IsNotFound)
+        {
+            Input = null;
+            Navigation.NotFound();
+            return;
+        }
+        problem = failure;
+        PageStatus.Set(HttpContext, failure.Status);
+    }
+}

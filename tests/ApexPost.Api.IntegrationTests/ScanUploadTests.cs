@@ -123,6 +123,21 @@ public sealed class ScanUploadTests : IDisposable
 		Assert.Equal(0, await StoredScanCountAsync());
 	}
 
+	// A4 investigation 1: the route and SQL Server ignore case, so a lowercase
+	// tracking number in the URL finds the shipment, and its scans are accepted.
+	[Fact]
+	public async Task Upload_LowercaseTrackingNumberInTheRoute_AcceptsTheScan()
+	{
+		await _client.CreateAsync(TrackingNumber);
+
+		var response = await _client.UploadAsync(
+			TrackingNumber.ToLowerInvariant(),
+			Api.Scan(Api.NewScanId(), TrackingNumber, Now.AddHours(-1)));
+
+		Assert.Equal(new UploadCounts(1, 0, 0), await CountsAsync(response));
+		Assert.Equal(1, await StoredScanCountAsync());
+	}
+
 	[Fact]
 	public async Task Upload_ScanIdStoredUnderAnotherShipment_IsRejected()
 	{
@@ -233,7 +248,9 @@ public sealed class ScanUploadTests : IDisposable
 	};
 
 	[Theory]
-	[MemberData(nameof(InvalidScanFields))]
+	// Not enumerated at discovery: the values are of several JSON types, so the
+	// rows cannot be serialized; each row still runs and reports separately.
+	[MemberData(nameof(InvalidScanFields), DisableDiscoveryEnumeration = true)]
 	public async Task Upload_InvalidScanField_Returns400(string field, object? value, string errorKey)
 	{
 		await _client.CreateAsync(TrackingNumber);

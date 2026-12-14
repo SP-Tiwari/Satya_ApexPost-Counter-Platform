@@ -1,0 +1,16 @@
+@* One API failure, as the user sees it. A permission problem is a warning;
+   everything else is an error. The status is shown for support, not the
+   API's internal details. *@
+@if (Problem is not null)
+{
+    <div class="alert @(Problem.Status == 403 ? "alert-warning" : "alert-danger")" role="alert" data-testid="api-error" data-status="@Problem.Status">
+        @Problem.Message
+        <span class="small text-body-secondary">(HTTP @Problem.Status)</span>
+    </div>
+}
+
+@code {
+    /// <summary>The failure to show, or null for none.</summary>
+    [Parameter]
+    public ApiProblem? Problem { get; set; }
+}

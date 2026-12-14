@@ -1,0 +1,62 @@
+A4 investigation 3 - memory dump analysis of the running API (2026-12-14)
+
+LAB EXERCISE: the leak was reproduced on purpose (src/ApexPost.Api/Lab/LabScanHistoryCache.cs,
+Development only) and removed after the analysis. It was never a production defect.
+The dump files were written outside the repository and deleted after the analysis;
+no dump file is committed.
+
+Tool: dotnet-dump 10.0.750501
+API:  dotnet run --project src/ApexPost.Api --launch-profile https   (PID 14880)
+
+== Load and capture
+100 x GET /api/v1/shipments/APX-90000001/scans   -> 100 x HTTP 200
+dotnet-dump collect -p 14880 --type Heap -o <scratch>/api-1.dmp   -> Complete
+300 x GET /api/v1/shipments/APX-90000001/scans   -> 300 x HTTP 200
+dotnet-dump collect -p 14880 --type Heap -o <scratch>/api-2.dmp   -> Complete
+
+== dumpheap -type ApexPost.Api.Lab -stat   (dump 1, after 100 requests)
+          MT Count TotalSize Class Name
+7ffa936e3198     1        80 System.Collections.Generic.Dictionary<System.String, ApexPost.Api.Lab.LabScanHistoryEntry>
+7ffa9295dfc8   100     4,800 ApexPost.Api.Lab.LabScanHistoryEntry
+7ffa936e3988     3     7,824 System.Collections.Generic.Dictionary<System.String, ApexPost.Api.Lab.LabScanHistoryEntry>+Entry[]
+Total 104 objects, 12,704 bytes
+
+== dumpheap -type ApexPost.Api.Lab -stat   (dump 2, after 400 requests)
+          MT Count TotalSize Class Name
+7ffa936e3198     1        80 System.Collections.Generic.Dictionary<System.String, ApexPost.Api.Lab.LabScanHistoryEntry>
+7ffa936e3988     1    10,368 System.Collections.Generic.Dictionary<System.String, ApexPost.Api.Lab.LabScanHistoryEntry>+Entry[]
+7ffa9295dfc8   400    19,200 ApexPost.Api.Lab.LabScanHistoryEntry
+Total 402 objects, 29,648 bytes
+
+== dumpheap -stat, System.Byte[] and totals
+dump 1: 7ffa91da35f8  4,202  6,274,116 System.Byte[]    Total 345,001 objects, 35,234,938 bytes
+dump 2: 7ffa91da35f8  3,759 17,213,811 System.Byte[]    Total 248,057 objects, 42,436,809 bytes
+(dump 2, largest types)
+7ffa92c31880     33  4,757,544 OpenTelemetry.Metrics.MetricPoint[]
+7ffa91da35f8  3,759 17,213,811 System.Byte[]
+
+Reading: between the dumps the heap lost about 97,000 objects (ordinary garbage was
+collected) but grew by 7.2 MB. Byte[] grew by 10.9 MB, matching 300 more requests x
+a 32 KB payload. The number of LabScanHistoryEntry objects equals the number of
+scan-history requests served: one per request, never released.
+
+== dumpobj 0180a2c0d400   (one LabScanHistoryEntry from dump 2)
+Name:        ApexPost.Api.Lab.LabScanHistoryEntry
+MethodTable: 00007ffa9295dfc8
+Size:        48(0x30) bytes
+Fields:
+00007ffa91c9dd88 04000092        8        System.String   No instance 00000180a2c04370 <Path>k__BackingField
+00007ffa91e79f40 04000093       18 ...em.DateTimeOffset  Yes instance 00000180a2c0d418 <RequestedAtUtc>k__BackingField
+0000000000000000 04000094       10              SZARRAY   No instance 00000180a2c053e8 <Payload>k__BackingField
+
+== gcroot 0180a2c0d400
+          -> 01809a802020     System.Object[]
+          -> 0180a349e7d0     System.Collections.Generic.Dictionary<System.String, ApexPost.Api.Lab.LabScanHistoryEntry>
+          -> 0180a45cad38     System.Collections.Generic.Dictionary<System.String, ApexPost.Api.Lab.LabScanHistoryEntry>+Entry[]
+          -> 0180a2c0d400     ApexPost.Api.Lab.LabScanHistoryEntry
+Found 1 unique roots.
+
+Reading: the System.Object[] is the runtime's storage for static fields. The only
+path keeping the entry alive is the static LabScanHistoryCache.Entries dictionary,
+so the garbage collector can never release it. Root cause: a static, unbounded
+dictionary keyed by TraceIdentifier, a value that is new on every request.

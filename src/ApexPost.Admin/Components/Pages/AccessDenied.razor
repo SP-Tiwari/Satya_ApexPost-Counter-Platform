@@ -1,0 +1,18 @@
+@page "/access-denied"
+@attribute [AllowAnonymous]
+
+@* The cookie handler sends a signed-in user here when a page needs a role
+   they do not have (an administrator page for read-only staff). The page
+   answers 403, so the refusal is visible in the status code too. *@
+
+<PageTitle>Access denied · ApexPost Admin</PageTitle>
+
+<AccessDeniedMessage />
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    protected override void OnInitialized() =>
+        PageStatus.Set(HttpContext, StatusCodes.Status403Forbidden);
+}

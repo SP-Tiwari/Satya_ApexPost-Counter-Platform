@@ -1,0 +1,45 @@
+/* ApexPost admin panel. Bootstrap 5 does the layout; these rules connect
+   Blazor's form validation classes to Bootstrap's look and style the error bar
+   Blazor shows when an interactive component fails. */
+
+h1:focus {
+    outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+    border-color: var(--bs-success);
+}
+
+.invalid {
+    border-color: var(--bs-danger);
+}
+
+.validation-message {
+    color: var(--bs-danger);
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+.validation-errors {
+    color: var(--bs-danger);
+    padding-left: 1.25rem;
+}
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}

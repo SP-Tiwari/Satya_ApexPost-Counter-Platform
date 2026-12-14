@@ -1,0 +1,68 @@
+@inject IApexPostApiClient Api
+@inject NavigationManager Navigation
+
+@* The panel's Interactive Server component (rendered with
+   @rendermode="InteractiveServer" on the details page). The confirmation
+   opens and closes in place, and a refusal (409 when the shipment has left
+   Created status meanwhile, 403, 404) is shown without leaving the page. It
+   runs in a circuit, so it calls the API with the circuit user's token
+   (StaffAccessTokenHandler); when that token has expired the API answers 401
+   and the component reloads the sign-in page. *@
+
+@if (!confirming)
+{
+    <button type="button" class="btn btn-outline-danger" disabled="@(!CanDelete)" @onclick="() => confirming = true" data-testid="delete-button">
+        Delete
+    </button>
+    @if (!CanDelete)
+    {
+        <span class="small text-body-secondary align-self-center">Only shipments in Created status can be deleted.</span>
+    }
+}
+else
+{
+    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2 py-2 mb-0" role="alertdialog" aria-label="Confirm delete">
+        <span>Delete @TrackingNumber? This cannot be undone.</span>
+        <button type="button" class="btn btn-danger btn-sm" disabled="@busy" @onclick="DeleteAsync">Yes, delete</button>
+        <button type="button" class="btn btn-secondary btn-sm" disabled="@busy" @onclick="() => confirming = false">Cancel</button>
+    </div>
+}
+<div class="w-100">
+    <ApiErrorAlert Problem="problem" />
+</div>
+
+@code {
+    /// <summary>The shipment to delete.</summary>
+    [Parameter, EditorRequired]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    /// <summary>The shipment's status when the page was rendered.</summary>
+    [Parameter]
+    public ShipmentStatus Status { get; set; }
+
+    private bool CanDelete => Status == ShipmentStatus.Created;
+    private bool confirming;
+    private bool busy;
+    private ApiProblem? problem;
+
+    private async Task DeleteAsync()
+    {
+        busy = true;
+        problem = null;
+        var result = await new ShipmentDeletion(Api).DeleteAsync(TrackingNumber);
+        busy = false;
+        switch (result.Outcome)
+        {
+            case ShipmentDeletionOutcome.Deleted:
+                Navigation.NavigateTo($"shipments?deleted={TrackingNumber}", forceLoad: true);
+                break;
+            case ShipmentDeletionOutcome.SessionExpired:
+                await StaffSession.EndExpiredAsync(null, Navigation);
+                break;
+            default:
+                confirming = false;
+                problem = result.Problem;
+                break;
+        }
+    }
+}

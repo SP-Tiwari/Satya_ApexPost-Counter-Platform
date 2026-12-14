@@ -1,0 +1,32 @@
+A4 investigation 1 - regression test, before and after the fix (2026-12-14)
+
+Test: ApexPost.Api.IntegrationTests.ScanUploadTests.Upload_LowercaseTrackingNumberInTheRoute_AcceptsTheScan
+Fix:  TrackedShipmentApplicationService.UploadOnceAsync compares each scan with
+      shipment.TrackingNumber (the stored value) instead of the route value.
+
+== BEFORE the fix (test added, service unchanged)
+command: dotnet test tests/ApexPost.Api.IntegrationTests --filter "FullyQualifiedName~ScanUploadTests.Upload_LowercaseTrackingNumberInTheRoute_AcceptsTheScan"
+
+[INF] HTTP POST /api/v1/shipments responded 201
+[INF] HTTP POST /api/v1/shipments/apx-50000001/scans responded 200
+  Failed ApexPost.Api.IntegrationTests.ScanUploadTests.Upload_LowercaseTrackingNumberInTheRoute_AcceptsTheScan [8 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: UploadCounts { Accepted = 1, DuplicatesSkipped = 0, Rejected = 0 }
+Actual:   UploadCounts { Accepted = 0, DuplicatesSkipped = 0, Rejected = 1 }
+Test Run Failed.
+Total tests: 1
+     Failed: 1
+
+== AFTER the fix
+command: dotnet test tests/ApexPost.Api.IntegrationTests --filter "FullyQualifiedName~ScanUploadTests.Upload_LowercaseTrackingNumberInTheRoute_AcceptsTheScan"
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 4 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+command: dotnet test tests/ApexPost.Api.IntegrationTests --no-build --filter "FullyQualifiedName~ScanUploadTests"
+Passed!  - Failed:     0, Passed:    36, Skipped:     0, Total:    36, Duration: 10 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+command: dotnet test tests/ApexPost.Api.IntegrationTests --no-build
+Passed!  - Failed:     0, Passed:   368, Skipped:     0, Total:   368, Duration: 48 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+command: dotnet test tests/ApexPost.Application.Tests
+Passed!  - Failed:     0, Passed:   162, Skipped:     0, Total:   162, Duration: 1 s - ApexPost.Application.Tests.dll (net10.0)

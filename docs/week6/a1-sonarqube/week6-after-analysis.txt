@@ -1,0 +1,51 @@
+# SonarQube analysis 'week6' of project ApexPost (after the A1 fixes), CE task SUCCESS
+# Read from the SonarQube Web API on 2026-12-13T12:56Z
+
+alert_status = ERROR
+bugs = 1
+code_smells = 187
+cognitive_complexity = 1421
+coverage = 90.3
+duplicated_blocks = 13
+duplicated_lines_density = 1.1
+line_coverage = 93.0
+ncloc = 19257
+security_hotspots = 0
+software_quality_blocker_issues = 0
+software_quality_high_issues = 3
+software_quality_low_issues = 31
+software_quality_maintainability_issues = 182
+software_quality_maintainability_rating = 1.0
+software_quality_medium_issues = 41
+software_quality_reliability_issues = 6
+software_quality_reliability_rating = 4.0
+software_quality_security_issues = 0
+software_quality_security_rating = 1.0
+sqale_debt_ratio = 0.1
+sqale_index = 554
+vulnerabilities = 0
+
+## Quality gate: ERROR
+new_coverage LT 80: actual 82.6 -> OK
+coverage LT 80: actual 90.3 -> OK
+new_duplicated_lines_density GT 3: actual 2.27273 -> OK
+duplicated_lines_density GT 3: actual 1.1 -> OK
+new_violations GT 0: actual 0 -> OK
+software_quality_maintainability_rating GT 1: actual 1 -> OK
+software_quality_reliability_rating GT 1: actual 4 -> ERROR
+software_quality_security_issues GT 0: actual 0 -> OK
+
+## Blocker and high impact issues: 3
+csharpsquid:S8949 | RELIABILITY:HIGH | src/ApexPost.Courier.Sync/SyncCoordinator.cs:99 | Pass the 'this._shutdown.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.
+csharpsquid:S3776 | MAINTAINABILITY:HIGH | src/ApexPost.Web/Controllers/TransactionsController.cs:114 | Refactor this method to reduce its Cognitive Complexity from 65 to the 15 allowed.
+csharpsquid:S3776 | MAINTAINABILITY:HIGH | src/ApexPost.Web/Program.cs: | Refactor this top-level file to reduce its Cognitive Complexity from 86 to the 15 allowed.
+
+## Reliability issues: 6
+csharpsquid:S8949 | RELIABILITY:HIGH | src/ApexPost.Courier.Sync/SyncCoordinator.cs:99 | Pass the 'this._shutdown.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/AdministrationViewModels.cs:27 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:25 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:8 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:16 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:49 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+
+## New code issues: 0

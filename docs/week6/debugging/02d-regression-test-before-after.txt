@@ -1,0 +1,26 @@
+A4 investigation 2 - regression test, before and after the fix (2026-12-14)
+
+Test: ApexPost.Api.IntegrationTests.ShipmentListTests.List_LoadsOnlyTheLatestScanOfEachShipment
+Fix:  SqlTrackedShipmentRepository.GetPageAsync loads one scan per shipment (filtered
+      include: scan time descending, then scan ID descending in the Latin1_General_BIN2
+      collation, Take(1)) instead of every scan.
+
+== BEFORE the fix (test added, repository unchanged)
+command: dotnet test tests/ApexPost.Api.IntegrationTests --filter "FullyQualifiedName~ShipmentListTests.List_LoadsOnlyTheLatestScanOfEachShipment"
+  Failed ApexPost.Api.IntegrationTests.ShipmentListTests.List_LoadsOnlyTheLatestScanOfEachShipment [5 s]
+  Error Message:
+   Assert.Single() Failure: The collection contained 3 items
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 5 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+== AFTER the fix
+command: dotnet test tests/ApexPost.Api.IntegrationTests --filter "FullyQualifiedName~ShipmentListTests.List_LoadsOnlyTheLatestScanOfEachShipment"
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 5 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+command: dotnet test tests/ApexPost.Api.IntegrationTests --no-build
+Passed!  - Failed:     0, Passed:   369, Skipped:     0, Total:   369, Duration: 50 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+command: dotnet test tests/ApexPost.Infrastructure.Tests
+Passed!  - Failed:     0, Passed:   264, Skipped:     0, Total:   264, Duration: 25 s - ApexPost.Infrastructure.Tests.dll (net10.0)
+
+command: dotnet test tests/ApexPost.Admin.Tests
+Passed!  - Failed:     0, Passed:    82, Skipped:     0, Total:    82, Duration: 9 s - ApexPost.Admin.Tests.dll (net10.0)

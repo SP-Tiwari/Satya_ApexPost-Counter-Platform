@@ -1,0 +1,127 @@
+﻿@page "/login"
+@attribute [AllowAnonymous]
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject IApexPostApiClient Api
+@inject NavigationManager Navigation
+
+@* Static server-side rendering: the staff ID and password are posted to the
+   panel's own server (with the antiforgery token), which exchanges them for an
+   API access token. The password is never written back into the page. *@
+
+<PageTitle>Sign in · ApexPost Admin</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <h1 class="h3 mb-3">Sign in</h1>
+        <p class="text-body-secondary">Use your ApexPost staff ID and password.</p>
+
+        @if (Notice is not null)
+        {
+            <div class="alert alert-info" role="status" data-testid="login-notice">@Notice</div>
+        }
+        @if (error is not null)
+        {
+            <div class="alert alert-danger" role="alert" data-testid="login-error">@error</div>
+        }
+
+        <EditForm Model="Input" FormName="login" OnValidSubmit="SignInAsync" method="post">
+            <DataAnnotationsValidator />
+            <div class="mb-3">
+                <label for="staff-id" class="form-label">Staff ID</label>
+                <InputText id="staff-id" class="form-control" autocomplete="username" @bind-Value="Input!.StaffId" />
+                <ValidationMessage For="() => Input!.StaffId" />
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                @* A plain input, so the value is never rendered back. *@
+                <input id="password" name="Input.Password" type="password" class="form-control" autocomplete="current-password" />
+                <ValidationMessage For="() => Input!.Password" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign in</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "login")]
+    private SignInInput? Input { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Input ??= new SignInInput();
+
+        // A signed-in user is not shown a sign-in form: its antiforgery token
+        // would belong to this session and fail once the session ended.
+        if (HttpMethods.IsGet(HttpContext.Request.Method) && HttpContext.User.Identity?.IsAuthenticated == true)
+            Navigation.NavigateTo(StaffSession.SafeReturnUrl(ReturnUrl));
+    }
+
+    [SupplyParameterFromQuery(Name = "ReturnUrl")]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "reason")]
+    private string? Reason { get; set; }
+
+    private string? error;
+
+    private string? Notice => Reason switch
+    {
+        "expired" => "Your session has expired. Please sign in again.",
+        "signed-out" => "You have signed out.",
+        StaleSignInFormMiddleware.FormExpiredReason => "The sign-in form expired. Please sign in again.",
+        _ => null
+    };
+
+    private async Task SignInAsync()
+    {
+        try
+        {
+            var token = await Api.CreateStaffTokenAsync(new StaffTokenRequest
+            {
+                StaffId = Input!.StaffId,
+                Password = Input!.Password
+            });
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                StaffPrincipal.Create(token),
+                new AuthenticationProperties
+                {
+                    // The session ends when the API token does.
+                    ExpiresUtc = token.ExpiresAtUtc,
+                    IsPersistent = false,
+                    AllowRefresh = false
+                });
+            Navigation.NavigateTo(StaffSession.SafeReturnUrl(ReturnUrl));
+        }
+        catch (Exception exception) when (ApiProblem.From(exception) is { } problem)
+        {
+            error = problem.Status switch
+            {
+                401 => "The staff ID or password is incorrect.",
+                400 => "Enter a valid staff ID and password.",
+                _ => problem.Message
+            };
+            PageStatus.Set(HttpContext, problem.Status is 401 or 400 or 429 ? problem.Status : StatusCodes.Status503ServiceUnavailable);
+        }
+        finally
+        {
+            Input!.Password = null;
+        }
+    }
+
+    private sealed class SignInInput
+    {
+        [Required(ErrorMessage = "Enter your staff ID.")]
+        [StringLength(50)]
+        public string? StaffId { get; set; }
+
+        [Required(ErrorMessage = "Enter your password.")]
+        [StringLength(256)]
+        public string? Password { get; set; }
+    }
+}

@@ -1,0 +1,85 @@
+# SonarQube analysis 'week6-baseline' of project ApexPost (current working tree of week6-security-admin, not a clean Week 5 baseline)
+# Read from the SonarQube Web API on 2026-12-13T12:42Z
+
+alert_status = ERROR
+bugs = 1
+code_smells = 220
+cognitive_complexity = 1419
+coverage = 90.3
+duplicated_blocks = 11
+duplicated_lines_density = 1.0
+line_coverage = 93.0
+ncloc = 19240
+security_hotspots = 0
+software_quality_blocker_issues = 8
+software_quality_high_issues = 5
+software_quality_low_issues = 34
+software_quality_maintainability_issues = 203
+software_quality_maintainability_rating = 1.0
+software_quality_medium_issues = 54
+software_quality_reliability_issues = 18
+software_quality_reliability_rating = 4.0
+software_quality_security_issues = 0
+software_quality_security_rating = 1.0
+sqale_debt_ratio = 0.1
+sqale_index = 774
+vulnerabilities = 0
+
+## Quality gate: ERROR
+new_coverage LT 80: actual 87.1 -> OK
+coverage LT 80: actual 90.3 -> OK
+new_duplicated_lines_density GT 3: actual 0.0 -> OK
+duplicated_lines_density GT 3: actual 1.0 -> OK
+new_violations GT 0: actual 12 -> ERROR
+software_quality_maintainability_rating GT 1: actual 1 -> OK
+software_quality_reliability_rating GT 1: actual 4 -> ERROR
+software_quality_security_issues GT 0: actual 0 -> OK
+
+## Blocker and high impact issues: 13
+csharpsquid:S8949 | RELIABILITY:HIGH | src/ApexPost.Courier.Sync/SyncCoordinator.cs:95 | Pass the 'this._shutdown.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Courier.Offline.Tests/CourierDatabaseTests.cs:45 | Add at least one assertion to this test case.
+csharpsquid:S3776 | MAINTAINABILITY:HIGH | src/ApexPost.Web/Controllers/TransactionsController.cs:114 | Refactor this method to reduce its Cognitive Complexity from 65 to the 15 allowed.
+csharpsquid:S3776 | MAINTAINABILITY:HIGH | src/ApexPost.Web/Program.cs: | Refactor this top-level file to reduce its Cognitive Complexity from 84 to the 15 allowed.
+csharpsquid:S3776 | MAINTAINABILITY:HIGH | src/ApexPost.Application/Services/MixedBasketApplicationService.cs:302 | Refactor this method to reduce its Cognitive Complexity from 27 to the 15 allowed.
+csharpsquid:S1994 | MAINTAINABILITY:HIGH | src/ApexPost.Infrastructure/Persistence/Sql/SqlUnitOfWork.cs:25 | This loop's stop incrementer updates 'attempt' but the stop condition doesn't test any variables.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Domain.Tests/Rules/MoneyOrderIdentityVerificationRuleTests.cs:7 | Add at least one assertion to this test case.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Domain.Tests/Rules/MoneyOrderIdentityVerificationRuleTests.cs:15 | Add at least one assertion to this test case.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Domain.Tests/Rules/MoneyOrderIdentityVerificationRuleTests.cs:45 | Add at least one assertion to this test case.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Domain.Tests/Rules/ShippingWeightLimitRuleTests.cs:7 | Add at least one assertion to this test case.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Domain.Tests/Rules/ShippingWeightLimitRuleTests.cs:32 | Add at least one assertion to this test case.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Domain.Tests/Rules/ShippingWeightLimitRuleTests.cs:43 | Add at least one assertion to this test case.
+csharpsquid:S2699 | MAINTAINABILITY:BLOCKER | tests/ApexPost.Domain.Tests/Rules/ShippingWeightLimitRuleTests.cs:67 | Add at least one assertion to this test case.
+
+## Reliability issues: 18
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Admin/Program.cs:84 | Await RunAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Courier.Console/Program.cs:88 | Await WriteLineAsync instead.
+csharpsquid:S8949 | RELIABILITY:HIGH | src/ApexPost.Courier.Sync/SyncCoordinator.cs:95 | Pass the 'this._shutdown.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Client.Consumer/Program.cs:32 | Await WriteLineAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Client.Consumer/ShipmentClientDemo.cs:31 | Await WriteLineAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Client.Consumer/ShipmentClientDemo.cs:36 | Await WriteLineAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Client.Consumer/ShipmentClientDemo.cs:52 | Await WriteLineAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Client.Consumer/ShipmentClientDemo.cs:59 | Await WriteLineAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Client.Consumer/ShipmentClientDemo.cs:63 | Await WriteLineAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Api/Program.cs:197 | Await RunAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Courier.Harness/Program.cs:48 | Await WriteLineAsync instead.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Web/Views/Shared/_Layout.cshtml:122 | Await RenderSectionAsync instead.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/AdministrationViewModels.cs:27 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:25 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:8 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:16 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6964 | RELIABILITY:MEDIUM | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:49 | Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Web/Program.cs:625 | Await RunAsync instead.
+
+## New code issues: 12
+csharpsquid:S1075 | MAINTAINABILITY:LOW | src/ApexPost.Admin/Authentication/StaffSession.cs:27 | Remove this hardcoded path-delimiter.
+csharpsquid:S1075 | MAINTAINABILITY:LOW | src/ApexPost.Admin/Components/Shared/RedirectToLogin.razor:10 | Remove this hardcoded path-delimiter.
+csharpsquid:S6966 | RELIABILITY:MEDIUM | src/ApexPost.Admin/Program.cs:84 | Await RunAsync instead.
+csharpsquid:S1118 | MAINTAINABILITY:MEDIUM | src/ApexPost.Admin/Program.cs:90 | Add a 'protected' constructor or the 'static' keyword to the class declaration.
+external_roslyn:ASP0027 | MAINTAINABILITY:INFO | src/ApexPost.Admin/Program.cs:90 | Using public partial class Program { } to make the generated Program class public is no longer required in ASP.NET Core apps. See https://aka.ms/aspnetcore-warnings/ASP0027 for more details.
+csharpsquid:S1192 | MAINTAINABILITY:LOW | src/ApexPost.Infrastructure/Persistence/DemoTrackedShipmentData.cs:170 | Define a constant instead of using this literal 'Mumbai' 4 times.
+external_roslyn:CA1873 | MAINTAINABILITY:INFO | src/ApexPost.Web/Program.cs:568 | Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)
+external_roslyn:CA1826 | MAINTAINABILITY:INFO | tests/ApexPost.Admin.Tests/AuthenticationTests.cs:242 | Do not use Enumerable methods on indexable collections. Instead use the collection directly.
+external_roslyn:CA1826 | MAINTAINABILITY:INFO | tests/ApexPost.Admin.Tests/AuthenticationTests.cs:244 | Do not use Enumerable methods on indexable collections. Instead use the collection directly.
+external_roslyn:SYSLIB1045 | MAINTAINABILITY:INFO | tests/ApexPost.Infrastructure.Tests/Persistence/DemoTrackedShipmentDataTests.cs:17 | Use 'GeneratedRegexAttribute' to generate the regular expression implementation at compile-time.
+external_roslyn:CA1826 | MAINTAINABILITY:INFO | tests/ApexPost.Infrastructure.Tests/Persistence/DemoTrackedShipmentDataTests.cs:99 | Do not use Enumerable methods on indexable collections. Instead use the collection directly.
+external_roslyn:CA1859 | MAINTAINABILITY:INFO | tests/ApexPost.Infrastructure.Tests/Sql/SqlDemoTrackedShipmentSeederTests.cs:143 | Change return type of method 'AddManualShipmentAsync' from 'System.Threading.Tasks.Task' to 'System.Threading.Tasks.Task<bool>' for improved performance

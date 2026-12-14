@@ -6,9 +6,10 @@ public class HomeController(BranchDashboardApplicationService dashboard) : Contr
 {
     // Signed-in staff see their branch dashboard; anonymous visitors see a
     // sign-in prompt.
+    [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var staffId = User.FindFirst("StaffId")?.Value;
+        var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
         if (string.IsNullOrWhiteSpace(staffId))
             return View(model: null);
 
@@ -27,11 +28,13 @@ public class HomeController(BranchDashboardApplicationService dashboard) : Contr
         }
     }
 
+    [HttpGet]
     public IActionResult Privacy()
     {
         return View();
     }
 
+    [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

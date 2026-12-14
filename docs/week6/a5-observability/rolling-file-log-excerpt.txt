@@ -1,0 +1,13 @@
+# Excerpt of the API rolling log file src/ApexPost.Api/logs/apexpost-api-20261213.log (Serilog CompactJsonFormatter, one event per line)
+# Captured 2026-12-13T14:18Z from the running API (https profile, Development)
+
+## 1. A courier scan upload sent with the W3C header traceparent: 00-2bce61ad23f56ae5c36425ecc3726a31-00f067aa0ba902b7-01
+#    The API continued that trace: @tr (trace ID) and CorrelationId are the trace ID from the header. UserId is the courier ID.
+{"@t":"2026-12-13T14:18:16.8954282Z","@mt":"HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0} ms","@r":["198.9"],"@tr":"2bce61ad23f56ae5c36425ecc3726a31","@sp":"cfb475de4e095edd","CorrelationId":"2bce61ad23f56ae5c36425ecc3726a31","UserId":"COURIER-DEMO-07","RequestMethod":"POST","RequestPath":"/api/v2/shipments/APX-90000009/scans","StatusCode":200,"Elapsed":198.8847,"SourceContext":"Serilog.AspNetCore.RequestLoggingMiddleware","RequestId":"0HNQP3SN85G74:00000003","ConnectionId":"0HNQP3SN85G74","MachineName":"DESKTOP-FB55L35","EnvironmentName":"Development","Service":"ApexPost.Api"}
+
+## 2. A refused staff sign-in posted with password 'masking-probe-password-7731': the staff ID is logged, the password is not
+{"@t":"2026-12-13T14:18:16.5640704Z","@mt":"A staff sign-in was refused for staff ID {StaffId}.","@l":"Warning","@tr":"d9a083f335810213b22ac3f80273194e","@sp":"fd43bd6a93be0bf1","StaffId":"no-such-staff","SourceContext":"ApexPost.Api.Controllers.V2.StaffTokensController","ActionId":"f1b0ac29-b416-4113-92a0-e24c0152ce66","ActionName":"ApexPost.Api.Controllers.V2.StaffTokensController.Create (ApexPost.Api)","RequestId":"0HNQP3SN85G74:00000001","RequestPath":"/api/v2/auth/token","ConnectionId":"0HNQP3SN85G74","MachineName":"DESKTOP-FB55L35","EnvironmentName":"Development","Service":"ApexPost.Api"}
+
+## 3. Searches over both rolling log files (API and admin panel)
+Occurrences of 'masking-probe-password-7731': 0
+JWT-like strings (eyJ...): 0

@@ -1,0 +1,140 @@
+@page "/shipments/{TrackingNumber}"
+@inject IApexPostApiClient Api
+@inject NavigationManager Navigation
+
+@* Static server-side rendering of one shipment and its scan history (the
+   read view of scans). For administrators, the Edit link and the delete
+   confirmation, which is the panel's one Interactive Server component. *@
+
+<PageTitle>@TrackingNumber · ApexPost Admin</PageTitle>
+
+<p><a href="shipments">&larr; Shipments</a></p>
+
+@if (Saved is "created" or "updated")
+{
+    <div class="alert alert-success" role="status" data-testid="saved-notice">
+        Shipment @TrackingNumber was @(Saved == "created" ? "created" : "updated").
+    </div>
+}
+
+<ApiErrorAlert Problem="problem" />
+
+@if (shipment is not null)
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">@shipment.TrackingNumber <StatusBadge Status="shipment.Status" /></h1>
+        <AuthorizeView Roles="@StaffPrincipal.AdminRole">
+            <div class="d-flex gap-2" data-testid="admin-actions">
+                <a class="btn btn-outline-primary" href="@($"shipments/{shipment.TrackingNumber}/edit")">Edit</a>
+                <DeleteShipment TrackingNumber="@shipment.TrackingNumber" Status="shipment.Status" @rendermode="InteractiveServer" />
+            </div>
+        </AuthorizeView>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Recipient</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Name</dt><dd class="col-sm-8">@shipment.Recipient.Name</dd>
+                        <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@shipment.Recipient.Phone</dd>
+                        <dt class="col-sm-4">Address</dt><dd class="col-sm-8">@shipment.Recipient.Address</dd>
+                        <dt class="col-sm-4">City</dt><dd class="col-sm-8">@shipment.Recipient.City</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Parcel</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Weight</dt><dd class="col-sm-8">@shipment.WeightKg.ToString("0.###") kg</dd>
+                        <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@shipment.Status</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5">Scan history</h2>
+    @if (scans is null || scans.Count == 0)
+    {
+        <p class="text-body-secondary" data-testid="no-scans">No scans have been recorded for this shipment.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" data-testid="scan-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Scanned (UTC)</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Courier</th>
+                        <th scope="col">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var scan in scans)
+                    {
+                        <tr>
+                            <td>@scan.ScannedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@scan.ScanType</td>
+                            <td>@scan.Location</td>
+                            <td>@scan.CourierId</td>
+                            <td>@scan.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    [SupplyParameterFromQuery(Name = "saved")]
+    private string? Saved { get; set; }
+
+    private ShipmentResponse? shipment;
+    private IReadOnlyList<ScanResponse>? scans;
+    private ApiProblem? problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!TrackingNumbers.IsValid(TrackingNumber))
+        {
+            ShowNotFound();
+            return;
+        }
+
+        try
+        {
+            shipment = await Api.GetShipmentAsync(TrackingNumber);
+            scans = (await Api.GetShipmentScansAsync(TrackingNumber)).ToArray();
+        }
+        catch (Exception exception) when (ApiProblem.From(exception) is { } failure)
+        {
+            if (failure.IsUnauthorized)
+            {
+                await StaffSession.EndExpiredAsync(HttpContext, Navigation);
+                return;
+            }
+            shipment = null;
+            if (failure.IsNotFound)
+                ShowNotFound();
+            else
+                problem = failure;
+        }
+    }
+
+    // A 404 with the Not Found page, which names the missing shipment.
+    private void ShowNotFound() => Navigation.NotFound();
+}

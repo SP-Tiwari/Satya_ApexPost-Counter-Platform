@@ -49,12 +49,18 @@ public sealed class SqlTrackedShipmentRepository(ApexPostDbContext database)
 		}
 
 		var totalCount = await filtered.CountAsync(cancellationToken).ConfigureAwait(false);
-		// Split, so a shipment's columns are not repeated for each of its scans.
+		// A list shows only the latest scan, so one scan per shipment is loaded,
+		// chosen in the order TrackedShipment.LatestScan uses: scan time, then
+		// scan ID by ordinal (the BIN2 collation), not the column's
+		// case-insensitive order. Split, so a shipment's columns are not repeated.
 		var items = await filtered
 			.OrderBy(shipment => shipment.TrackingNumber)
 			.Skip((page - 1) * pageSize)
 			.Take(pageSize)
-			.Include(shipment => shipment.Scans)
+			.Include(shipment => shipment.Scans
+				.OrderByDescending(scan => scan.ScannedAtUtc)
+				.ThenByDescending(scan => EF.Functions.Collate(scan.ScanId, "Latin1_General_BIN2"))
+				.Take(1))
 			.AsSplitQuery()
 			.ToArrayAsync(cancellationToken)
 			.ConfigureAwait(false);

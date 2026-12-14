@@ -1,0 +1,15 @@
+<span class="badge @CssClass">@Status</span>
+
+@code {
+    /// <summary>The shipment status to show.</summary>
+    [Parameter]
+    public ShipmentStatus Status { get; set; }
+
+    private string CssClass => Status switch
+    {
+        ShipmentStatus.Created => "text-bg-secondary",
+        ShipmentStatus.Delivered => "text-bg-success",
+        ShipmentStatus.Failed => "text-bg-danger",
+        _ => "text-bg-primary"
+    };
+}

@@ -1,0 +1,20 @@
+A4 investigation 3 - regression test, before and after the fix (2026-12-14)
+
+Test: ApexPost.Api.IntegrationTests.MemoryRetentionTests.ApiAssembly_HasNoStaticFieldHoldingAGrowableCollection
+Fix:  the lab leak (src/ApexPost.Api/Lab/LabScanHistoryCache.cs and its Development-only
+      middleware in Program.cs) removed; per-request data is no longer kept in a static field.
+
+== BEFORE the fix (lab leak present)
+command: dotnet test tests/ApexPost.Api.IntegrationTests --filter "FullyQualifiedName~MemoryRetentionTests"
+  Failed ApexPost.Api.IntegrationTests.MemoryRetentionTests.ApiAssembly_HasNoStaticFieldHoldingAGrowableCollection [26 ms]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["ApexPost.Api.Lab.LabScanHistoryCache.Entries"]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 51 ms - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+== AFTER the fix
+command: dotnet test tests/ApexPost.Api.IntegrationTests --filter "FullyQualifiedName~MemoryRetentionTests"
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 32 ms - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+command: dotnet test tests/ApexPost.Api.IntegrationTests --no-build
+Passed!  - Failed:     0, Passed:   370, Skipped:     0, Total:   370, Duration: 52 s - ApexPost.Api.IntegrationTests.dll (net10.0)

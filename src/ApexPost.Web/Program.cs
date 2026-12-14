@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using ApexPost.Application.Persistence;
 using ApexPost.Application.Caching;
@@ -15,6 +16,17 @@ using ApexPost.Web.Middleware;
 using ApexPost.Web.Notifications;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Threading.RateLimiting;
+
+// The composition root: service registration and the middleware pipeline as
+// top-level statements, each block guarded by its own configuration switch.
+// Its cognitive complexity is the sum of those independent switches, not
+// nested logic, so it is kept in one place where the startup order is visible.
+[assembly: SuppressMessage(
+	"Critical Code Smell",
+	"S3776:Cognitive Complexity of methods should not be too high",
+	Scope = "member",
+	Target = "~M:Program.<Main>$(System.String[])",
+	Justification = "Composition root: independent configuration switches in startup order, not nested logic.")]
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -560,6 +572,14 @@ if (app.Configuration.GetValue<bool>("DemoData:Initialize"))
 		.GetRequiredService<SqlDemoDataSeeder>()
 		.InitializeAsync();
 
+	// Separate from the seed above, which skips a database that already has
+	// branches: the demo tracked shipments are added once, all or nothing.
+	var seededShipments = await seedScope.ServiceProvider
+		.GetRequiredService<SqlDemoTrackedShipmentSeeder>()
+		.InitializeAsync();
+	if (app.Logger.IsEnabled(LogLevel.Information))
+		app.Logger.LogInformation("Seeded {Count} demo tracked shipment(s).", seededShipments);
+
 	if (demoStaffPassword is null)
 	{
 		app.Logger.LogWarning(
@@ -570,8 +590,9 @@ if (app.Configuration.GetValue<bool>("DemoData:Initialize"))
 		var added = await seedScope.ServiceProvider
 			.GetRequiredService<DemoCredentialProvisioner>()
 			.ProvisionAsync(demoStaffPassword);
-		app.Logger.LogInformation(
-			"Provisioned {Count} demo staff login(s).", added);
+		if (app.Logger.IsEnabled(LogLevel.Information))
+			app.Logger.LogInformation(
+				"Provisioned {Count} demo staff login(s).", added);
 	}
 }
 
@@ -614,6 +635,4 @@ app.MapControllerRoute(
 	pattern: "{controller=Home}/{action=Index}/{id?}")
 	.WithStaticAssets();
 
-app.Run();
-
-public partial class Program { }
+await app.RunAsync();

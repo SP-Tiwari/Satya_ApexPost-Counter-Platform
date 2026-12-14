@@ -1,14 +1,20 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using ApexPost.Domain.Entities;
+using ApexPost.Domain.Enums;
+using ApexPost.Infrastructure.Persistence.Sql;
 using Microsoft.EntityFrameworkCore;
 
 namespace ApexPost.Web.IntegrationTests;
 
 // The documented demo starts the "demo" launch profile. These tests read that
 // profile's real settings, so a sale keeps working on the seed alone.
-public sealed class DemoProfileTests
+public sealed partial class DemoProfileTests
 {
 	private const string Password = "fictional-demo-test-password";
+
+	[GeneratedRegex("Password|ApiKey|ConnectionStrings|Secret", RegexOptions.IgnoreCase)]
+	private static partial Regex SecretSettingName();
 	private const string Clerk = "demo-staff-01";
 	private const string Auditor = "demo-staff-03";
 
@@ -24,8 +30,7 @@ public sealed class DemoProfileTests
 		await SignInAsync(client);
 
 		var page = await client.GetStringAsync("/Transactions/Create");
-		var transactionId = Regex.Match(
-			page, "name=\"TransactionId\" value=\"([^\"]+)\"").Groups[1].Value;
+		var transactionId = HtmlPatterns.TransactionId().Match(page).Groups[1].Value;
 		Assert.False(string.IsNullOrEmpty(transactionId));
 		Assert.Contains("value=\"DEMO Cash\"", page, StringComparison.Ordinal);
 
@@ -73,6 +78,42 @@ public sealed class DemoProfileTests
 	}
 
 	[Fact]
+	public async Task DemoProfile_SeedsTheDemoTrackedShipmentsOnce()
+	{
+		await using var factory = CreateDemoFactory();
+		_ = factory.Server;
+
+		await using var context = TestSqlServer.Database.CreateContext();
+		var counts = await context.Set<TrackedShipment>()
+			.GroupBy(shipment => shipment.Status)
+			.Select(group => new { group.Key, Count = group.Count() })
+			.ToDictionaryAsync(group => group.Key, group => group.Count);
+		Assert.Equal(5, counts[ShipmentStatus.Created]);
+		Assert.Equal(3, counts[ShipmentStatus.PickedUp]);
+		Assert.Equal(5, counts[ShipmentStatus.InTransit]);
+		Assert.Equal(7, counts[ShipmentStatus.OutForDelivery]);
+		Assert.Equal(6, counts[ShipmentStatus.Delivered]);
+		Assert.False(counts.ContainsKey(ShipmentStatus.Failed));
+
+		// The startup seed already ran, so a further run on this database adds nothing.
+		await using var scope = factory.Services.CreateAsyncScope();
+		Assert.Equal(0, await scope.ServiceProvider
+			.GetRequiredService<SqlDemoTrackedShipmentSeeder>()
+			.InitializeAsync());
+		Assert.Equal(26, await context.Set<TrackedShipment>().CountAsync());
+	}
+
+	[Fact]
+	public async Task WithoutTheDemoProfile_NoTrackedShipmentsAreSeeded()
+	{
+		await using var factory = new ApexPostWebApplicationFactory();
+		_ = factory.Server;
+
+		await using var context = TestSqlServer.Database.CreateContext();
+		Assert.False(await context.Set<TrackedShipment>().AnyAsync());
+	}
+
+	[Fact]
 	public void DemoProfile_RunsInDevelopmentAndHoldsNoSecrets()
 	{
 		var settings = DemoSettings();
@@ -80,7 +121,7 @@ public sealed class DemoProfileTests
 		Assert.Equal("Development", settings["ASPNETCORE_ENVIRONMENT"]);
 		Assert.DoesNotContain(
 			settings.Keys,
-			key => Regex.IsMatch(key, "Password|ApiKey|ConnectionStrings|Secret", RegexOptions.IgnoreCase));
+			key => SecretSettingName().IsMatch(key));
 	}
 
 	[Theory]
@@ -122,8 +163,7 @@ public sealed class DemoProfileTests
 
 	private static string Token(string html)
 	{
-		var token = Regex.Match(
-			html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+		var token = HtmlPatterns.AntiforgeryToken().Match(html).Groups[1].Value;
 		Assert.False(string.IsNullOrEmpty(token));
 		return token;
 	}

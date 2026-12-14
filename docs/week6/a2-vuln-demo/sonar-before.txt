@@ -1,0 +1,133 @@
+Week 6 A2 - vulnerability demo, SonarQube analysis BEFORE remediation
+=====================================================================
+
+Branch:          week6-vuln-demo (never merged), commit adffea3
+                 "DEMO: add deliberately vulnerable demo app (never merge)"
+Checkout:        E:\DotNetTraining\ApexPost-vuln-demo (a separate Git worktree)
+SonarQube:       Community Build 26.11.0.134175, http://localhost:9000
+Project key:     ApexPost-VulnDemo (a separate project, so the main ApexPost
+                 project and its final analysis are not changed)
+Analysis date:   2026-12-14 15:30:08 UTC (submitted), 15:30:25 UTC (processed)
+Analysis status: SUCCESS (background task b438352f-faf1-401d-84d3-9a44fc456920,
+                 analysis 10a51f29-b848-4f4b-9d93-928655f84808)
+Token:           a project analysis token for ApexPost-VulnDemo only, read from
+                 the environment; never written to any file
+
+Commands (run in the demo worktree)
+-----------------------------------
+dotnet build ApexPost.slnx --no-incremental -c Release
+  -> Build succeeded, 0 warnings, 0 errors
+dotnet test ApexPost.slnx --no-build -c Release --settings tests/coverage.runsettings
+    --collect "XPlat Code Coverage" --results-directory TestResults/coverage --logger trx
+  -> 1,719 tests: 1,711 passed, 8 failed. The 8 failures are exactly the demo tests
+     that state the secure behaviour (expected before the fixes); every other
+     test project passed. 10 OpenCover reports written.
+./scripts/run-sonar-analysis.ps1 -ProjectKey ApexPost-VulnDemo -Configuration Release -ReuseCoverage
+  -> "ANALYSIS SUCCESSFUL"; coverage imported for 214 files
+
+Quality gate: FAILED (status ERROR)
+-----------------------------------
+Condition (gate "Apex")                    Result   Actual   Fails when
+coverage                                   OK       88.6 %   < 80 %
+duplicated_lines_density                   OK       1.0 %    > 3 %
+software_quality_maintainability_rating    OK       A (1)    worse than A
+software_quality_reliability_rating        ERROR    D (4)    worse than A
+software_quality_security_issues           ERROR    6        > 0
+
+- Security issues = 6: all six are the demo findings below (the expected detection).
+- Reliability rating D: caused by production code, not by the demo. The worst
+  reliability issue is S8949 (High) at src/ApexPost.Courier.Sync/SyncCoordinator.cs:99,
+  one of the six issues already resolved as "False positive" in the main ApexPost
+  project (QUALITY-REPORT.md). They are open here because ApexPost-VulnDemo is a
+  new project.
+
+Measures
+--------
+Coverage                  88.6 %
+Duplicated lines          1.0 %
+Lines of code             20,366
+Security issues           6      (security rating E)
+Reliability issues        11     (rating D)    - all in production code
+Maintainability issues    33     (rating A)    - 6 in the demo, 27 in production code
+Security hotspots         0
+Open issues in total      46     - 11 in demos/, 35 in production code
+
+DEMO FINDINGS (demos/ApexPost.VulnDemo), grouped by demonstration
+-----------------------------------------------------------------
+D1 SQL injection - DETECTED
+  csharpsquid:S2077  Security Medium (also Maintainability Low)
+    Controllers/ParcelSearchController.cs:21
+    "Use a parameterized query instead of string formatting."
+
+D2 Cross-site scripting - NOT DETECTED by SonarQube
+  Views/Greeting/Index.cshtml: @Html.Raw(Model.Name) produced no issue.
+  (The .NET security analyzers did not flag it either.)
+
+D3 Insecure storage - PARTLY DETECTED
+  csharpsquid:S4790  Security High
+    Controllers/RememberedSessionController.cs:45
+    "Use a stronger hashing algorithm."  (the unsalted MD5 password hash)
+
+D4 Hardcoded secrets - PARTLY DETECTED
+  secrets:S6703  Security Blocker
+    DemoSecrets.cs:13
+    "Make sure this database password gets changed and removed from the code."
+  secrets:S6703  Security Blocker
+    appsettings.json:12
+    "Make sure this database password gets changed and removed from the code."
+  csharpsquid:S2068  Security Medium
+    DemoSecrets.cs:12
+    "\"password\" detected here, make sure this is not a hard-coded credential."
+  csharpsquid:S2068  Security Medium
+    appsettings.json:12
+    "\"password\" detected here, make sure this is not a hard-coded credential."
+
+Other demo issues (not security):
+  csharpsquid:S6934 x4  Maintainability Medium  - route attribute on the action:
+    GreetingController.cs:9, ParcelSearchController.cs:10,
+    RememberedSessionController.cs:20, SignatureController.cs:15
+  external_roslyn:CA1873  Maintainability Info  - RememberedSessionController.cs:40
+    (logging-argument performance note on the line that logs the token)
+
+FINDINGS MISSED BY SONARQUBE, and what detects them instead
+-----------------------------------------------------------
+D2  Html.Raw of the query-string name (Views/Greeting/Index.cshtml)
+      -> failing test D2CrossSiteScriptingTests.Greeting_ScriptInTheName_IsEncoded_NotExecutable
+D3  Access token written to a file in plain text (RememberedSessionController.cs:35-36)
+      -> failing test D3InsecureStorageTests.Remember_StoresTheToken_NotInPlainText
+D3  Access token written to the log (RememberedSessionController.cs:40-41); only the
+    performance note CA1873 was reported for that line
+      -> failing test D3InsecureStorageTests.Remember_NeverWritesTheTokenToTheLog
+D4  Signing key in source code (DemoSecrets.SigningKey, DemoSecrets.cs:8)
+      -> failing tests D4HardcodedSecretTests.Sign_UsesTheConfiguredKey and
+         D4HardcodedSecretTests.DemoAssembly_DeclaresNoSecretConstant
+
+The other failing tests confirm the detected findings:
+  D1SqlInjectionTests.Search_InjectionPayload_IsTreatedAsACityName_AndReturnsNothing (D1)
+  D3InsecureStorageTests.Remember_HashesThePasswordWithSaltedPbkdf2 (D3, MD5)
+  D4HardcodedSecretTests.CommittedAppSettings_HoldNoPassword (D4, appsettings.json)
+
+UNRELATED PRODUCTION FINDINGS (35 issues; not part of the demo)
+---------------------------------------------------------------
+The branch starts at commit 0b3241e of week6-security-admin. These issues are
+already known from the main ApexPost analysis (QUALITY-REPORT.md) or are fixed in
+week6-security-admin work that is not in that commit. They are listed for
+completeness only.
+
+Reliability (11):
+  csharpsquid:S8949 x1   SyncCoordinator.cs:99            (False positive in ApexPost)
+  csharpsquid:S6964 x5   AdministrationViewModels.cs:27,
+                         CreateTransactionViewModel.cs:8, 16, 25, 49
+                                                          (False positives in ApexPost)
+  csharpsquid:S6966 x1   src/ApexPost.Web/Program.cs:617
+  javascript:S8786 x1, S7781 x1, S7773 x2   src/ApexPost.Web/wwwroot/js/site.js
+Maintainability (27):
+  csharpsquid:S3776, S1118; external_roslyn:ASP0027, CA1873   src/ApexPost.Web/Program.cs
+  external_roslyn:CA1859 x2   TrackedShipmentApplicationService.cs:253-254
+  external_roslyn:xUnit1045   tests/ApexPost.Api.IntegrationTests/ScanUploadTests.cs:236
+  external_roslyn:SYSLIB1045 x3   tests/ApexPost.Web.IntegrationTests/DemoProfileTests.cs
+  css:S7924 x1, S9423 x4   src/ApexPost.Web/wwwroot/css/site.css
+  javascript:S7761 x4, S7768, S6582 x3, S3358   src/ApexPost.Web/wwwroot/js/site.js
+  (S7781 and S7773 x2 on site.js also carry a Low maintainability impact.)
+The JavaScript and CSS files are analysed in this run because
+-SkipFrontEndAnalysis was not used.
