@@ -4,8 +4,8 @@ namespace ApexPost.VulnDemo.Controllers;
 
 public sealed record GreetingModel(string Name);
 
-// D2, cross-site scripting. The page greets the name from the query string;
-// the vulnerable output is in Views/Greeting/Index.cshtml.
+// D2, cross-site scripting: FIXED. The page greets the name from the query
+// string; Views/Greeting/Index.cshtml now HTML-encodes it.
 public sealed class GreetingController : Controller
 {
 	[HttpGet("demo/greeting")]

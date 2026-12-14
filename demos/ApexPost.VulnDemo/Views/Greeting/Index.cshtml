@@ -6,8 +6,9 @@
 	<title>Vulnerability demo D2</title>
 </head>
 <body>
-	@* DELIBERATELY VULNERABLE (D2, XSS): Html.Raw writes the name without HTML
-	   encoding, so a name such as <script>…</script> runs in the browser. *@
-	<p>Hello, @Html.Raw(Model.Name)!</p>
+	@* Fix for D2 (XSS): the name was written with Html.Raw, without encoding. A plain
+	   Razor expression HTML-encodes it, so markup in the name is shown as text and
+	   never runs. User input is never passed to Html.Raw. *@
+	<p>Hello, @Model.Name!</p>
 </body>
 </html>

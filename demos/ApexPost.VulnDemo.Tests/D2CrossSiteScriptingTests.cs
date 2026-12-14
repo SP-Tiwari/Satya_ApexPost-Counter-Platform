@@ -22,6 +22,16 @@ public sealed class D2CrossSiteScriptingTests
 		Assert.Contains("&lt;script&gt;", html, StringComparison.Ordinal);
 	}
 
+	// An event-handler payload needs no <script> tag, so it is checked as well.
+	[Fact]
+	public async Task Greeting_EventHandlerInTheName_IsEncoded_NotAnElement()
+	{
+		var html = await GreetAsync("<img src=x onerror=alert('demo')>");
+
+		Assert.DoesNotContain("<img", html, StringComparison.OrdinalIgnoreCase);
+		Assert.Contains("&lt;img src=x onerror=", html, StringComparison.Ordinal);
+	}
+
 	private static async Task<string> GreetAsync(string name)
 	{
 		await using var factory = new VulnDemoFactory(new Dictionary<string, string?>());
