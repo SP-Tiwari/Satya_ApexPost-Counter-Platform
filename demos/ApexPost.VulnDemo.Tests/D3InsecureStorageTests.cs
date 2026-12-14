@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using ApexPost.VulnDemo.Controllers;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ApexPost.VulnDemo.Tests;
 
@@ -18,28 +21,63 @@ public sealed class D3InsecureStorageTests : IDisposable
 	[Fact]
 	public async Task Remember_StoresTheToken_NotInPlainText()
 	{
-		await RememberAsync();
+		await using var factory = CreateFactory();
+		await RememberAsync(factory);
 
-		var stored = await File.ReadAllTextAsync(Path.Combine(_directory, RememberedSessionController.TokenFileName));
+		var stored = await ReadStoredAsync(RememberedSessionController.TokenFileName);
 		Assert.DoesNotContain(AccessToken, stored, StringComparison.Ordinal);
+	}
+
+	// The token is encrypted, not lost: the app's own protector reads it back.
+	[Fact]
+	public async Task Remember_StoredToken_IsReadableOnlyThroughDataProtection()
+	{
+		await using var factory = CreateFactory();
+		await RememberAsync(factory);
+
+		var stored = await ReadStoredAsync(RememberedSessionController.TokenFileName);
+		var protector = factory.Services.GetRequiredService<IDataProtectionProvider>()
+			.CreateProtector(RememberedSessionController.TokenProtectionPurpose);
+		Assert.Equal(AccessToken, protector.Unprotect(stored));
 	}
 
 	[Fact]
 	public async Task Remember_NeverWritesTheTokenToTheLog()
 	{
-		var logs = await RememberAsync();
+		await using var factory = CreateFactory();
+		await RememberAsync(factory);
 
-		Assert.DoesNotContain(logs.Messages, message => message.Contains(AccessToken, StringComparison.Ordinal));
+		Assert.Contains(factory.Logs.Messages, message => message.Contains("DEMO-STAFF-01", StringComparison.Ordinal));
+		Assert.DoesNotContain(factory.Logs.Messages, message => message.Contains(AccessToken, StringComparison.Ordinal));
+		Assert.DoesNotContain(factory.Logs.Messages, message => message.Contains(Password, StringComparison.Ordinal));
 	}
 
 	[Fact]
 	public async Task Remember_HashesThePasswordWithSaltedPbkdf2()
 	{
-		await RememberAsync();
+		await using var factory = CreateFactory();
+		await RememberAsync(factory);
 
-		var stored = await File.ReadAllTextAsync(Path.Combine(_directory, RememberedSessionController.PasswordHashFileName));
+		var stored = await ReadStoredAsync(RememberedSessionController.PasswordHashFileName);
 		Assert.StartsWith("PBKDF2-SHA256$", stored, StringComparison.Ordinal);
 		Assert.DoesNotContain(Password, stored, StringComparison.Ordinal);
+	}
+
+	// A real salted PBKDF2 hash: a new salt each time, and the stored hash is
+	// reproduced from the password, the salt and the iteration count.
+	[Fact]
+	public void HashPassword_UsesANewSaltEachTime_AndCanBeVerified()
+	{
+		var first = RememberedSessionController.HashPassword(Password);
+		var second = RememberedSessionController.HashPassword(Password);
+
+		Assert.NotEqual(first, second);
+		var parts = first.Split('$');
+		Assert.Equal(4, parts.Length);
+		Assert.Equal(RememberedSessionController.Pbkdf2Iterations, int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+		var salt = Convert.FromBase64String(parts[2]);
+		var expected = Rfc2898DeriveBytes.Pbkdf2(Password, salt, RememberedSessionController.Pbkdf2Iterations, HashAlgorithmName.SHA256, 32);
+		Assert.Equal(Convert.ToBase64String(expected), parts[3]);
 	}
 
 	public void Dispose()
@@ -48,15 +86,16 @@ public sealed class D3InsecureStorageTests : IDisposable
 			Directory.Delete(_directory, recursive: true);
 	}
 
-	private async Task<CapturedLogs> RememberAsync()
+	private VulnDemoFactory CreateFactory() =>
+		new(new Dictionary<string, string?> { ["VulnDemo:Storage:Directory"] = _directory });
+
+	private static async Task RememberAsync(VulnDemoFactory factory)
 	{
-		await using var factory = new VulnDemoFactory(new Dictionary<string, string?>
-		{
-			["VulnDemo:Storage:Directory"] = _directory
-		});
 		var response = await factory.CreateClient().PostAsJsonAsync(
 			"/demo/session", new RememberedSession("DEMO-STAFF-01", Password, AccessToken));
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-		return factory.Logs;
 	}
+
+	private Task<string> ReadStoredAsync(string fileName) =>
+		File.ReadAllTextAsync(Path.Combine(_directory, fileName));
 }

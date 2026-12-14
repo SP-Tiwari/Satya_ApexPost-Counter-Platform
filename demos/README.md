@@ -15,7 +15,7 @@ catching it, and then fixes it, one commit per finding.
 |---|---|---|---|
 | D1 | SQL injection | `Controllers/ParcelSearchController.cs`: the city was concatenated into the SQL text. **Fixed**: a constant query with the typed parameter `@city` | `D1SqlInjectionTests` |
 | D2 | XSS | `Views/Greeting/Index.cshtml`: the name was written with `Html.Raw`. **Fixed**: a plain Razor expression, which HTML-encodes the name | `D2CrossSiteScriptingTests` |
-| D3 | Insecure storage | `Controllers/RememberedSessionController.cs`: the access token is written to a file in plain text and logged; the password is hashed with MD5 | `D3InsecureStorageTests` |
+| D3 | Insecure storage | `Controllers/RememberedSessionController.cs`: the access token was written to a file in plain text and logged; the password was hashed with unsalted MD5. **Fixed**: the token is encrypted with ASP.NET Core Data Protection and never logged; the password is a salted PBKDF2-SHA256 hash (600,000 iterations) | `D3InsecureStorageTests` |
 | D4 | Hardcoded secrets | `DemoSecrets.cs` and `appsettings.json`: a signing key and a database password in source and configuration | `D4HardcodedSecretTests` |
 
 Every line that is still vulnerable carries a `DELIBERATELY VULNERABLE` comment.
