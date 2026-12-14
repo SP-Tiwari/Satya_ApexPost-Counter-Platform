@@ -75,7 +75,23 @@ public sealed class D4HardcodedSecretTests
 	[Fact]
 	public void DemoAssembly_DeclaresNoSecretConstant()
 	{
-		var secrets = typeof(Program).Assembly.GetTypes()
+		// Only the demo's own types: the ApexPost.VulnDemo namespaces and the global
+		// namespace, which holds Program (top-level statements). Coverage collection
+		// (coverlet) adds a hit tracker type to the instrumented assembly under its
+		// own namespace; it is not application code and must not be reported as a
+		// secret.
+		var applicationTypes = typeof(Program).Assembly.GetTypes()
+			.Where(type => type.Namespace is null ||
+				type.Namespace == "ApexPost.VulnDemo" ||
+				type.Namespace.StartsWith("ApexPost.VulnDemo.", StringComparison.Ordinal))
+			.ToArray();
+
+		// Guard: the filter must still cover the application, so the check below
+		// cannot pass by scanning nothing.
+		Assert.Contains(typeof(Program), applicationTypes);
+		Assert.Contains(typeof(SignatureController), applicationTypes);
+
+		var secrets = applicationTypes
 			.SelectMany(type => type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
 			.Where(field => field.IsLiteral && field.FieldType == typeof(string))
 			.Where(field =>
