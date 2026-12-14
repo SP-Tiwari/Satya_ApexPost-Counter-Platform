@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/demos/">
+    <Project Path="demos/ApexPost.VulnDemo/ApexPost.VulnDemo.csproj" />
+    <Project Path="demos/ApexPost.VulnDemo.Tests/ApexPost.VulnDemo.Tests.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/ApexPost.Api/ApexPost.Api.csproj" />
     <Project Path="src/ApexPost.Application/ApexPost.Application.csproj" />

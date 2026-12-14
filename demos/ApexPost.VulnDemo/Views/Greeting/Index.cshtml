@@ -1,0 +1,13 @@
+@model ApexPost.VulnDemo.Controllers.GreetingModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Vulnerability demo D2</title>
+</head>
+<body>
+	@* DELIBERATELY VULNERABLE (D2, XSS): Html.Raw writes the name without HTML
+	   encoding, so a name such as <script>…</script> runs in the browser. *@
+	<p>Hello, @Html.Raw(Model.Name)!</p>
+</body>
+</html>
