@@ -9,6 +9,10 @@ namespace ApexPost.Api.IntegrationTests;
 // /openapi/v2.json), and Swagger UI: served in Development only.
 public sealed partial class OpenApiDocumentationTests
 {
+	// The schemas that carry a shipment weight in kilograms.
+	private static readonly string[] SchemasWithWeight =
+		["ShipmentResponse", "CreateShipmentRequest", "UpdateShipmentRequest"];
+
 	[Theory]
 	[InlineData("v1")]
 	[InlineData("v2")]
@@ -108,7 +112,8 @@ public sealed partial class OpenApiDocumentationTests
 	// does not have it). C5: each version's document has its own operations
 	// under its own path prefix. Part D: every operation can return 401, those
 	// limited to a role also 403 (the list is open to any signed-in user since
-	// the Week 4 review), and version 2 adds the partner operation.
+	// the Week 4 review), and version 2 adds the partner operation and, in
+	// Week 6, the anonymous staff sign-in (which cannot return 403).
 	private static readonly (string Method, string Path, string OperationId, string Tag, string Summary, string? V1Codes, string? V2Codes)[] OperationTable =
 	[
 		("get", "shipments", "ListShipments", "Shipments", "List shipments by page, status and city", "200 400 401 500", "200 400 401 500"),
@@ -119,7 +124,9 @@ public sealed partial class OpenApiDocumentationTests
 		("delete", "shipments/{trackingNumber}", "DeleteShipment", "Shipments", "Delete a shipment in Created status", "204 401 403 404 409 500", "204 401 403 404 409 500"),
 		("post", "shipments/{trackingNumber}/scans", "UploadShipmentScans", "Scans", "Upload offline courier scans", "200 400 401 403 404 409 415 500", "200 400 401 403 404 409 415 500"),
 		("get", "shipments/{trackingNumber}/scans", "GetShipmentScans", "Scans", "Get a shipment's scan history", "200 401 404 500", "200 401 404 500"),
-		("get", "partner/shipments/{trackingNumber}", "GetPartnerShipment", "Partner", "Track a shipment as a partner", null, "200 401 404 500")
+		("get", "partner/shipments/{trackingNumber}", "GetPartnerShipment", "Partner", "Track a shipment as a partner", null, "200 401 404 500"),
+		// Week 6 Part B: the staff sign-in, version 2 only (VERSIONING.md change 22).
+		("post", "auth/token", "CreateStaffToken", "Authentication", "Sign in as a member of staff", null, "200 400 401 415 429 500")
 	];
 
 	private static IEnumerable<(string Method, string Path, string OperationId, string Tag, string Summary, string StatusCodes)> OperationsOf(string version) =>
@@ -310,7 +317,7 @@ public sealed partial class OpenApiDocumentationTests
 		}
 
 		Assert.All(
-			new[] { "ShipmentResponse", "CreateShipmentRequest", "UpdateShipmentRequest" },
+			SchemasWithWeight,
 			schema => Assert.Equal(
 				"decimal",
 				schemas.GetProperty(schema).GetProperty("properties").GetProperty("weightKg").GetProperty("format").GetString()));

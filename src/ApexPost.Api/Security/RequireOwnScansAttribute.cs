@@ -28,11 +28,11 @@ public sealed class RequireOwnScansAttribute : Attribute, IActionFilter
 			return;
 
 		var courierId = context.HttpContext.User.FindFirst(ApexPostClaims.CourierId)?.Value;
-		var refusal = string.IsNullOrWhiteSpace(courierId)
-			? "The access token has no courierId claim, so it cannot upload scans."
-			: upload.Scans.Any(scan => !string.Equals(scan.CourierId, courierId, StringComparison.Ordinal))
-				? $"Every scan must be recorded under your own courierId, {courierId}. No scan in the batch was stored."
-				: null;
+		string? refusal = null;
+		if (string.IsNullOrWhiteSpace(courierId))
+			refusal = "The access token has no courierId claim, so it cannot upload scans.";
+		else if (upload.Scans.Any(scan => !string.Equals(scan.CourierId, courierId, StringComparison.Ordinal)))
+			refusal = $"Every scan must be recorded under your own courierId, {courierId}. No scan in the batch was stored.";
 		if (refusal is null)
 			return;
 

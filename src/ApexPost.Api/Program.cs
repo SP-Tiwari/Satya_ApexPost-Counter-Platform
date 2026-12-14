@@ -1,6 +1,8 @@
 using ApexPost.Api.Controllers;
 using ApexPost.Api.Errors;
+using ApexPost.Api.Observability;
 using ApexPost.Api.OpenApi;
+using ApexPost.Observability;
 using ApexPost.Api.Persistence;
 using ApexPost.Api.Security;
 using ApexPost.Api.Versioning;
@@ -8,11 +10,26 @@ using ApexPost.Application.Persistence;
 using ApexPost.Application.Services;
 using ApexPost.Infrastructure.Persistence.Sql;
 using Asp.Versioning;
+using System.Globalization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Rewrite;
+using Microsoft.Extensions.Options;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 
 // Minimal hosting: this file is the composition root; there is no Startup class.
 var builder = WebApplication.CreateBuilder(args);
+
+// Week 6 A5: Serilog (masked, console and rolling file) and OpenTelemetry.
+// SQL Server calls appear as child spans of the request; the scan upload has
+// its own span and counter (ApiTelemetry). See OBSERVABILITY.md.
+builder.AddApexPostObservability(
+	ApiTelemetry.Name,
+	tracing => tracing
+		.AddSource(ApiTelemetry.Name)
+		.AddSqlClientInstrumentation(),
+	metrics => metrics.AddMeter(ApiTelemetry.Name));
 
 var databaseConnectionString =
 	builder.Configuration.GetConnectionString("ApexPostDb");
@@ -21,6 +38,7 @@ if (string.IsNullOrWhiteSpace(databaseConnectionString))
 	throw new InvalidOperationException(
 		"ConnectionStrings:ApexPostDb must be configured, for example in User Secrets.");
 }
+
 
 // The Week 3 SQL Server persistence: ApexPostDbContext, its repositories and
 // the unit of work, registered exactly as the MVC application registers them.
@@ -41,11 +59,56 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 // required role a 403; UseStatusCodePages below writes both as Problem Details.
 // The fallback policy requires a signed-in user for every endpoint and request
 // that states no rule of its own, so a new endpoint is protected by default.
-// Only the partner route (its API key), the Development token endpoint and the
-// Development OpenAPI documents opt out with AllowAnonymous.
+// Only the partner route (its API key), the staff sign-in, the Development
+// token endpoint and the Development OpenAPI documents opt out with
+// AllowAnonymous.
 builder.Services.AddApexPostJwtAuthentication();
 builder.Services.AddAuthorizationBuilder()
 	.SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+// Week 6 Part B: staff sign-in for the admin panel (StaffTokensController).
+// The password check is the Week 2 StaffAuthenticationService on the SQL
+// credential store registered above; AccessTokenIssuer signs the token with the
+// bearer scheme's own issuer, audience and key. The sign-in is rate limited per
+// client address; a refused request is a 429 Problem Details.
+builder.Services.AddScoped<StaffAuthenticationService>();
+builder.Services.AddSingleton<AccessTokenIssuer>();
+builder.Services.AddOptions<StaffTokenOptions>()
+	.BindConfiguration(StaffTokenOptions.ConfigurationSection)
+	.ValidateDataAnnotations()
+	.ValidateOnStart();
+builder.Services.AddRateLimiter(options =>
+{
+	options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+	// The built-in Problem Details defaults have no title for 429, so the
+	// refusal writes its own, with Retry-After when the limiter knows it.
+	options.OnRejected = async (context, cancellationToken) =>
+	{
+		if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+			context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+		await context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
+		{
+			HttpContext = context.HttpContext,
+			ProblemDetails =
+			{
+				Status = StatusCodes.Status429TooManyRequests,
+				Title = "Too many sign-in attempts. Please try again later."
+			}
+		}).ConfigureAwait(false);
+	};
+	options.AddPolicy(StaffTokenOptions.RateLimitPolicy, context =>
+	{
+		var limits = context.RequestServices.GetRequiredService<IOptions<StaffTokenOptions>>().Value;
+		return RateLimitPartition.GetFixedWindowLimiter(
+			context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+			_ => new FixedWindowRateLimiterOptions
+			{
+				PermitLimit = limits.PermitLimit,
+				Window = TimeSpan.FromSeconds(limits.WindowSeconds),
+				QueueLimit = 0
+			});
+	});
+});
 
 // URL-segment versioning: /api/v1/... (deprecated) and /api/v2/.... Every
 // response reports the supported and deprecated versions in the
@@ -84,6 +147,8 @@ foreach (var documentName in new[] { "v1", "v2" })
 
 var app = builder.Build();
 
+// First, so the request log sees the final status, including a handled 500.
+app.UseApexPostRequestLogging();
 app.UseExceptionHandler();
 // Writes Problem Details for an error status that has no body, such as a 404
 // for a route that does not match, or the 401 and 403 of the bearer scheme.
@@ -134,6 +199,8 @@ if (app.Environment.IsDevelopment())
 app.UseRewriter(new RewriteOptions()
 	.AddRewrite(ShipmentRoutes.UnversionedAliasPattern, ShipmentRoutes.UnversionedAliasTarget, skipRemainingRules: true));
 app.UseRouting();
+// After routing, so the sign-in endpoint's policy is known.
+app.UseRateLimiter();
 
 app.UseAuthentication();
 // D3: the partner route authenticates with its API key, after routing has
@@ -143,10 +210,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
-
-/// <summary>
-/// The API host. Declared partial so that WebApplicationFactory&lt;Program&gt; can
-/// start it in the integration tests.
-/// </summary>
-public partial class Program;
+await app.RunAsync();

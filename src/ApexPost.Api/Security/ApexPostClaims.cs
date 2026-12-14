@@ -19,6 +19,19 @@ public static class ApexPostClaims
 	/// <summary>A courier in the field: uploads scans and moves shipments along.</summary>
 	public const string CourierRole = "Courier";
 
-	/// <summary>An administrator: may delete shipments.</summary>
+	/// <summary>An administrator: creates, replaces and deletes shipments.</summary>
 	public const string AdminRole = "Admin";
+
+	/// <summary>
+	/// A member of staff who is not an administrator, signed in through
+	/// POST /api/v2/auth/token: read-only access. No endpoint requires this
+	/// role; it names the token's holder, and every write refuses it with 403.
+	/// </summary>
+	public const string StaffRole = "Staff";
+
+	/// <summary>The staff member's name, in a staff token.</summary>
+	public const string Name = "name";
+
+	/// <summary>The staff member's role at the counter, such as BranchManager, in a staff token.</summary>
+	public const string StaffRoleName = "staffRole";
 }

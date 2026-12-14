@@ -61,8 +61,8 @@ internal static class JwtAuthentication
 	private static bool HasAny(IEnumerable<string>? values) =>
 		values?.Any(value => !string.IsNullOrWhiteSpace(value)) == true;
 
-	// The validated options of the bearer scheme, for the Development token
-	// endpoint, which signs with the same issuer, audience and key.
+	// The validated options of the bearer scheme, for AccessTokenIssuer, which
+	// signs the API's own tokens with the same issuer, audience and key.
 	public static TokenSettings ReadTokenSettings(IOptionsMonitor<JwtBearerOptions> monitor)
 	{
 		var parameters = monitor.Get(JwtBearerDefaults.AuthenticationScheme).TokenValidationParameters;

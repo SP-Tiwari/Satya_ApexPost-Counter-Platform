@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Net.Mime;
 using ApexPost.Api.Models;
+using ApexPost.Api.Observability;
 using ApexPost.Api.Security;
 using ApexPost.Application.Services;
 using Asp.Versioning;
@@ -76,11 +78,25 @@ public sealed class ShipmentScansController(TrackedShipmentApplicationService sh
 		ScanUploadRequest request,
 		CancellationToken cancellationToken)
 	{
+		// A5: a custom span around the batch, a child of the request span, so
+		// the trace shows the upload and its SQL calls under one name.
+		using var activity = ApiTelemetry.Source.StartActivity(ApiTelemetry.ScanUploadActivity);
+		activity?.SetTag("apexpost.tracking_number", trackingNumber);
+		activity?.SetTag("apexpost.scan.batch_size", request.Scans?.Count ?? 0);
+
 		var result = await shipments.UploadScansAsync(
 			trackingNumber, request.ToUploadedScans(), cancellationToken);
-		return result is null
-			? this.ShipmentNotFound(trackingNumber)
-			: Ok(result.ToResponse());
+		if (result is null)
+		{
+			activity?.SetStatus(ActivityStatusCode.Error, "Shipment not found");
+			return this.ShipmentNotFound(trackingNumber);
+		}
+
+		activity?.SetTag("apexpost.scan.accepted", result.Accepted);
+		activity?.SetTag("apexpost.scan.duplicates", result.DuplicatesSkipped);
+		activity?.SetTag("apexpost.scan.rejected", result.Rejected.Count);
+		ApiTelemetry.RecordScanBatch(result.Accepted, result.DuplicatesSkipped, result.Rejected.Count);
+		return Ok(result.ToResponse());
 	}
 
 	/// <summary>Get a shipment's scan history</summary>

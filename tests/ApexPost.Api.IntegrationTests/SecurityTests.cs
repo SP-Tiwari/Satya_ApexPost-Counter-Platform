@@ -480,10 +480,17 @@ public sealed class SecurityTests : IDisposable
 		var operations = document.GetProperty("paths").EnumerateObject()
 			.SelectMany(path => path.Value.EnumerateObject().Select(operation => (Path: path.Name, Operation: operation.Value)))
 			.ToArray();
-		Assert.All(operations, item => Assert.Equal(
+		// Week 6: the staff sign-in (version 2 only) is the one anonymous
+		// operation; it must declare no scheme, and every other exactly one.
+		Assert.All(operations.Where(item => item.Path != StaffSignInPath), item => Assert.Equal(
 			item.Path.StartsWith("/api/v2/partner/", StringComparison.Ordinal) ? "PartnerApiKey" : "Bearer",
 			Assert.Single(Assert.Single(item.Operation.GetProperty("security").EnumerateArray()).EnumerateObject()).Name));
+		var signIn = operations.Where(item => item.Path == StaffSignInPath).ToArray();
+		Assert.Equal(version == "v2" ? 1 : 0, signIn.Length);
+		Assert.All(signIn, item => Assert.False(item.Operation.TryGetProperty("security", out _)));
 	}
+
+	private const string StaffSignInPath = "/api/v2/auth/token";
 
 	// The approved authorization matrix, in both versions: no token is a 401,
 	// a token without the required role a 403, both as Problem Details, and

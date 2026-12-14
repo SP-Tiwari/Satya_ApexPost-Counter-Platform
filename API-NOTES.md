@@ -99,8 +99,9 @@ The rules are the same in version 1 and version 2, so the deprecated version can
 | POST | `…/shipments/{trackingNumber}/scans` | Bearer token with the Courier role; every scan's `courierId` must equal the token's `courierId` claim, or the whole batch is refused | 401, 403 |
 | GET | `…/shipments/{trackingNumber}/scans` | Any valid bearer token | 401 |
 | GET | `/api/v2/partner/shipments/{trackingNumber}` (v2 only) | A partner key in the `X-Api-Key` header; no bearer token (`[AllowAnonymous]` exempts it from the fallback policy) | 401; 500 when no partner key is configured |
+| POST | `/api/v2/auth/token` (v2 only, Week 6) | Nothing: the staff sign-in is anonymous. The body is `{ staffId, password }`; the answer is an access token (see [Staff sign-in](#staff-sign-in-week-6-part-b)) | 400, 401, 415, 429 |
 
-**Fallback policy:** any other request, including one that matches no route, needs a signed-in user. An anonymous request to an unknown route, an unsupported version or a malformed tracking number is therefore a 401, while a signed-in caller gets the 404 described above. Only the partner route, `POST /dev/token` and the Development OpenAPI documents and Swagger UI are anonymous.
+**Fallback policy:** any other request, including one that matches no route, needs a signed-in user. An anonymous request to an unknown route, an unsupported version or a malformed tracking number is therefore a 401, while a signed-in caller gets the 404 described above. Only the partner route, the staff sign-in (`POST /api/v2/auth/token`), `POST /dev/token` and the Development OpenAPI documents and Swagger UI are anonymous.
 
 **Partner route:** `PartnerShipmentsController.Get` returns `PartnerShipmentResponse { trackingNumber, status, destinationCity, latestScan }`, with `status` as its name and `latestScan` as in the v2 shipment. It is a deliberately minimal view: the recipient's name, phone number and address are not returned. Its `operationId` is `GetPartnerShipment` and its tag `Partner`.
 
@@ -108,9 +109,25 @@ The rules are the same in version 1 and version 2, so the deprecated version can
 
 **HTTPS:** a plain `http://` request is redirected (307) to `https://` in every environment, and responses outside Development carry `Strict-Transport-Security`.
 
-**OpenAPI security:** the v2 document's `components.securitySchemes` declares `Bearer` and `PartnerApiKey`, and every operation lists the one it requires, so Swagger UI shows an Authorize button for both. The v1 document declares `Bearer` only, because all its operations need a token too.
+**OpenAPI security:** the v2 document's `components.securitySchemes` declares `Bearer` and `PartnerApiKey`, and every operation lists the one it requires, so Swagger UI shows an Authorize button for both. The staff sign-in is the one operation that lists none, because it is anonymous. The v1 document declares `Bearer` only, because all its operations need a token too.
 
 **Verification:** `tests/ApexPost.Api.IntegrationTests/SecurityTests.cs`. Its `AuthorizationMatrix` test runs every operation of both versions with no token, a Courier token and an Admin token (48 cases). The mapping from each requirement to its tests is in [SECURITY.md](SECURITY.md#requirement-traceability).
+
+## Staff sign-in (Week 6 Part B)
+
+`POST /api/v2/auth/token` (`StaffTokensController.Create`, operation `CreateStaffToken`, tag `Authentication`) lets a member of staff sign in with the staff ID and password of the counter application. It is what the admin panel ([ADMIN-PANEL.md](ADMIN-PANEL.md)) uses, and it exists in every environment, unlike `POST /dev/token`, which checks no password and is Development-only.
+
+| Item | Behaviour |
+|---|---|
+| Password check | The Week 2 `StaffAuthenticationService` on the SQL credential store: PBKDF2 hashes, a dummy check for unknown IDs so timing does not reveal which IDs exist, inactive staff refused |
+| Request | `StaffTokenRequest { staffId (1–50), password (1–256) }`; both required (400 `ValidationProblemDetails` otherwise) |
+| Refusal | 401 Problem Details, title `The staff ID or password is incorrect.`, the same for an unknown ID, a wrong password and an inactive account. The password is never logged or returned |
+| Token | Signed by `AccessTokenIssuer` with the bearer scheme's own issuer, audience and key, so the API accepts it like any other token. Claims: `sub` (staff ID), `role`, `name`, `staffRole` (CounterClerk, BranchManager, Auditor or Administrator) and a unique `jti`. Lifetime `Authentication:StaffTokens:LifetimeMinutes` (60 by default, 1–480); there is no refresh token |
+| Roles | An Administrator gets `Admin`, which the shipment writes require. Any other staff member gets `Staff`, which no endpoint requires, so their token can only read (GET list, one shipment, scans) and every write is a 403 |
+| Rate limit | Fixed window per client address: `Authentication:StaffTokens:PermitLimit` attempts (5) per `WindowSeconds` (60). Above it, 429 Problem Details with `Retry-After` |
+| Response | `StaffTokenResponse { accessToken, tokenType: "Bearer", expiresAtUtc, staffId, name, role, staffRole }` |
+
+**Verification:** `tests/ApexPost.Api.IntegrationTests/StaffTokenTests.cs`: an administrator's token creates a shipment; each other role reads and gets 403 on create and delete; the claims and the configured lifetime; the same 401 for a wrong password, an unknown ID and an inactive account, without the password in the answer; 400 for missing values; 429 above the limit; outside Development; and not in version 1.
 
 ## OpenAPI metadata (Week 4 Part C, C3)
 

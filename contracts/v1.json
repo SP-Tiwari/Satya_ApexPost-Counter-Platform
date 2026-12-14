@@ -1440,7 +1440,7 @@
     "securitySchemes": {
       "Bearer": {
         "type": "http",
-        "description": "A JWT access token with a Courier or Admin role claim and, for couriers, a courierId claim. In Development, issue one with dotnet user-jwts or POST /dev/token.",
+        "description": "A JWT access token with a Courier, Admin or Staff role claim and, for couriers, a courierId claim. Staff sign in with POST /api/v2/auth/token. In Development, a token can also be issued with dotnet user-jwts or POST /dev/token.",
         "scheme": "bearer",
         "bearerFormat": "JWT"
       }

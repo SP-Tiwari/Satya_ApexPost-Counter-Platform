@@ -21,6 +21,11 @@ internal static class ShipmentMapping
 			shipment.Status,
 			shipment.ToLatestScanResponse());
 
+	public static ShipmentPageResponse ToV2Response(
+		this TrackedShipmentPage page,
+		ShipmentListQuery query) =>
+		new([.. page.Items.Select(ToV2Response)], query.Page, query.PageSize, page.TotalCount);
+
 	// The partner view leaves out the recipient's name, phone and address.
 	public static PartnerShipmentResponse ToPartnerResponse(this TrackedShipment shipment) =>
 		new(
@@ -44,9 +49,4 @@ internal static class ShipmentMapping
 		ShipmentScanType.Failed => LatestScanType.Failed,
 		_ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, "Unknown scan type.")
 	};
-
-	public static ShipmentPageResponse ToV2Response(
-		this TrackedShipmentPage page,
-		ShipmentListQuery query) =>
-		new([.. page.Items.Select(ToV2Response)], query.Page, query.PageSize, page.TotalCount);
 }
