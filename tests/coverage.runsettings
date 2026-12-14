@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Week 6 A1: code coverage for the SonarQube analysis.
+  coverlet.collector (the VSTest "XPlat Code Coverage" data collector) writes one
+  OpenCover report per test project, which SonarQube imports through
+  sonar.cs.opencover.reportsPaths. scripts/run-sonar-analysis.ps1 passes this
+  file to dotnet test together with the "XPlat Code Coverage" collector and the
+  results directory TestResults/coverage.
+  Code marked [GeneratedCode] (the NSwag client) or [CompilerGenerated] is not
+  instrumented. Handwritten code is never excluded here; the SonarQube coverage
+  exclusions are listed in QUALITY-REPORT.md.
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>opencover</Format>
+          <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
