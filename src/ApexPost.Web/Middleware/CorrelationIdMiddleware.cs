@@ -32,15 +32,18 @@ public sealed class CorrelationIdMiddleware(
 		}
 		finally
 		{
-			var elapsedMilliseconds =
-				Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
-			logger.LogInformation(
-				"HTTP {RequestMethod} {RequestPath} responded {ResponseStatusCode} in {ElapsedMilliseconds} ms with correlation ID {CorrelationId}",
-				context.Request.Method,
-				context.Request.Path.Value ?? string.Empty,
-				context.Response.StatusCode,
-				elapsedMilliseconds,
-				correlationId);
+			if (logger.IsEnabled(LogLevel.Information))
+			{
+				var elapsedMilliseconds =
+					Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
+				logger.LogInformation(
+					"HTTP {RequestMethod} {RequestPath} responded {ResponseStatusCode} in {ElapsedMilliseconds} ms with correlation ID {CorrelationId}",
+					context.Request.Method,
+					context.Request.Path.Value ?? string.Empty,
+					context.Response.StatusCode,
+					elapsedMilliseconds,
+					correlationId);
+			}
 		}
 	}
 
@@ -56,13 +59,9 @@ public sealed class CorrelationIdMiddleware(
 			return null;
 		}
 
-		foreach (var character in value)
-		{
-			if (!IsAllowedCharacter(character))
-				return null;
-		}
-
-		return value;
+		return value.Any(character => !IsAllowedCharacter(character))
+			? null
+			: value;
 	}
 
 	private static bool IsAllowedCharacter(char character) =>

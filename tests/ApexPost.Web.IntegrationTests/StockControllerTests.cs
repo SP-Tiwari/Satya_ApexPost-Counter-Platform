@@ -2,7 +2,6 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using ApexPost.Application.Auditing;
 using ApexPost.Application.Persistence;
 using ApexPost.Domain.Entities;
@@ -400,10 +399,7 @@ public sealed class StockControllerTests : IAsyncLifetime
 		var response = await client.GetAsync("/Stock/Adjust");
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 		var html = await response.Content.ReadAsStringAsync();
-		var token = Regex.Match(
-			html,
-			"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")
-			.Groups[1].Value;
+		var token = HtmlPatterns.AntiforgeryToken().Match(html).Groups[1].Value;
 		Assert.False(string.IsNullOrWhiteSpace(token));
 		return token;
 	}

@@ -18,7 +18,7 @@ public sealed class MoneyOrdersController(
 				StatusCodes.Status503ServiceUnavailable,
 				"Money-order high-value threshold is not configured.");
 
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 

@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ApexPost.Application.Persistence;
 
@@ -13,6 +15,10 @@ public sealed class ApexPostSnapshot
 	public IReadOnlyList<IdentityVerification> IdentityVerifications { get; }
 	public IReadOnlyList<TransactionBasket> TransactionBaskets { get; }
 
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = "One parameter per aggregate collection of the persisted snapshot; a parameter object would only repeat these nine collections.")]
 	public ApexPostSnapshot(
 		IEnumerable<Branch> branches,
 		IEnumerable<Staff> staff,
@@ -39,11 +45,14 @@ public sealed class ApexPostSnapshot
 	public static ApexPostSnapshot Empty { get; } = new(
 		[], [], [], [], [], [], [], [], []);
 
-	private static IReadOnlyList<T> Copy<T>(
+	// parameterName is the constructor parameter the collection came from, so
+	// errors name that parameter rather than "values".
+	private static ReadOnlyCollection<T> Copy<T>(
 		IEnumerable<T> values,
 		string parameterName) where T : class
 	{
-		ArgumentNullException.ThrowIfNull(values, parameterName);
+		if (values is null)
+			throw new ArgumentNullException(parameterName);
 		var copy = values.ToArray();
 
 		if (copy.Any(value => value is null))

@@ -47,7 +47,7 @@ internal static class ShipmentScanDocument
 				ScanType = Parse<ScanType>(Text(values, ScanType), ScanType),
 				CourierId = Text(values, CourierId),
 				Location = Text(values, Location),
-				ScannedAtUtc = ParseTimestamp(Text(values, ScannedAtUtc)),
+				ScannedAtUtc = ParseTimestamp(Text(values, ScannedAtUtc), ScannedAtUtc),
 				Notes = values.GetString(Notes),
 				SyncStatus = Parse<SyncStatus>(Text(values, SyncStatus), SyncStatus)
 			};
@@ -71,7 +71,7 @@ internal static class ShipmentScanDocument
 			? Enum.Parse<TEnum>(text)
 			: throw new ArgumentException($"{key} has an unknown value.", key);
 
-	private static DateTimeOffset ParseTimestamp(string text) =>
+	private static DateTimeOffset ParseTimestamp(string text, string key) =>
 		DateTimeOffset.TryParseExact(
 			text,
 			TimestampFormat,
@@ -79,7 +79,5 @@ internal static class ShipmentScanDocument
 			DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
 			out var value)
 			? value
-			: throw new ArgumentException(
-				$"{ScannedAtUtc} is not a UTC timestamp.",
-				ScannedAtUtc);
+			: throw new ArgumentException($"{key} is not a UTC timestamp.", key);
 }

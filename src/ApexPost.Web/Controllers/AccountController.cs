@@ -74,7 +74,7 @@ public sealed class AccountController : Controller, IInvalidModelStateHandler
 
 		var claims = new[]
 		{
-			new Claim("StaffId", staff.Id),
+			new Claim(StaffClaimTypes.StaffId, staff.Id),
 			new Claim("Role", staff.Role.ToString()),
 			new Claim("BranchCode", staff.HomeBranchCode.Value),
 			new Claim(ClaimTypes.Name, staff.Name)
@@ -82,7 +82,7 @@ public sealed class AccountController : Controller, IInvalidModelStateHandler
 		var identity = new ClaimsIdentity(
 			claims,
 			CookieAuthenticationDefaults.AuthenticationScheme,
-			"StaffId",
+			StaffClaimTypes.StaffId,
 			"Role");
 		var properties = new AuthenticationProperties
 		{
@@ -132,14 +132,14 @@ public sealed class AccountController : Controller, IInvalidModelStateHandler
 
 	Task<IActionResult?> IInvalidModelStateHandler.HandleInvalidModelStateAsync(
 		ActionExecutingContext context) =>
-		Task.FromResult(
+		Task.FromResult<IActionResult?>(
 			context.ActionArguments.Values.OfType<StaffSignInViewModel>()
 				.FirstOrDefault() is { } model
 				? RedisplayInvalidSignIn(model)
 				: null);
 
 	// The password is never echoed back into the redisplayed form.
-	private IActionResult RedisplayInvalidSignIn(StaffSignInViewModel model)
+	private ViewResult RedisplayInvalidSignIn(StaffSignInViewModel model)
 	{
 		ModelState.Remove(nameof(model.Password));
 		model.Password = string.Empty;

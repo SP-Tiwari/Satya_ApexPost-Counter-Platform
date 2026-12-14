@@ -95,7 +95,7 @@ public sealed class LowStockReportApplicationServiceTests
 		Staff staff) =>
 		TestServices.LowStockReport(CreateRepository(staff, []), 2);
 
-	private static IApexPostRepository CreateRepository(
+	private static FakeApexPostRepository CreateRepository(
 		Staff staff,
 		IEnumerable<BranchStock> stocks) =>
 		new FakeApexPostRepository(new ApexPostSnapshot(

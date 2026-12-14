@@ -251,10 +251,10 @@ public sealed class SqlCounterTransactionRepository(ApexPostDbContext database)
 
 	// One query for all the money orders, so loading a list is not N+1.
 	private async Task RestoreVerificationsAsync(
-		IReadOnlyCollection<MoneyOrder> moneyOrders,
+		MoneyOrder[] moneyOrders,
 		CancellationToken cancellationToken)
 	{
-		if (moneyOrders.Count == 0)
+		if (moneyOrders.Length == 0)
 			return;
 
 		var moneyOrderIds = moneyOrders.Select(order => order.Id).ToArray();

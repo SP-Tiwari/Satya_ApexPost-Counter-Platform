@@ -1,7 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Domain;
 
 namespace ApexPost.Domain.Services;
 
+[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = DesignJustifications.StatelessDomainObject)]
+[SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = DesignJustifications.StatelessDomainObject)]
 public sealed class SaleReversalService
 {
 	public void Void(
@@ -53,7 +56,7 @@ public sealed class SaleReversalService
 		}
 	}
 
-	private static IReadOnlyList<MoneyOrder> PrepareCancellations(
+	private static MoneyOrder[] PrepareCancellations(
 		TransactionBasket basket)
 	{
 		var moneyOrders = basket.LineItems
@@ -75,7 +78,7 @@ public sealed class SaleReversalService
 				nameof(reason));
 	}
 
-	private static IReadOnlyList<(BranchStock Stock, int Quantity)>
+	private static List<(BranchStock Stock, int Quantity)>
 		PrepareRestorations(
 			TransactionBasket basket,
 			IEnumerable<BranchStock> branchStocks)

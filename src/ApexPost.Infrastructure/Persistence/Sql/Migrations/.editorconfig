@@ -1,0 +1,6 @@
+# EF Core migrations (dotnet ef migrations add). Every analyzer rule still
+# applies here except CA1861: the generated Up and Down methods pass constant
+# arrays such as column lists, and each migration runs once, so a static
+# readonly field would gain nothing.
+[*.cs]
+dotnet_diagnostic.CA1861.severity = none

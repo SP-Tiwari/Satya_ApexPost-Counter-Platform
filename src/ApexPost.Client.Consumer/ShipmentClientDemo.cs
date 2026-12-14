@@ -28,12 +28,12 @@ public static class ShipmentClientDemo
 				WeightKg = 2.5m
 			},
 			cancellationToken);
-		output.WriteLine(
+		await output.WriteLineAsync(
 			$"1. Created {created.TrackingNumber}: status {created.Status}, " +
 			$"recipient {created.Recipient.Name}, {created.Recipient.City}, {created.WeightKg} kg");
 
 		var fetched = await client.GetShipmentAsync(trackingNumber, cancellationToken);
-		output.WriteLine(
+		await output.WriteLineAsync(
 			$"2. Fetched {fetched.TrackingNumber}: status {fetched.Status}, " +
 			$"latest scan {fetched.LatestScan?.ScanType.ToString() ?? "none"}");
 
@@ -49,18 +49,18 @@ public static class ShipmentClientDemo
 				]
 			},
 			cancellationToken);
-		output.WriteLine(
+		await output.WriteLineAsync(
 			$"3. Uploaded two scans: accepted {upload.Accepted}, " +
 			$"duplicates skipped {upload.DuplicatesSkipped}, rejected {upload.Rejected}");
 
 		try
 		{
 			await client.GetShipmentAsync(UnknownTrackingNumber, cancellationToken);
-			output.WriteLine($"4. {UnknownTrackingNumber} was found, but no shipment was expected.");
+			await output.WriteLineAsync($"4. {UnknownTrackingNumber} was found, but no shipment was expected.");
 		}
 		catch (ApiException<ProblemDetails> notFound) when (notFound.StatusCode == 404)
 		{
-			output.WriteLine(
+			await output.WriteLineAsync(
 				$"4. {UnknownTrackingNumber}: {notFound.StatusCode} {notFound.Result.Title} " +
 				$"(handled as ApiException<ProblemDetails>)");
 		}

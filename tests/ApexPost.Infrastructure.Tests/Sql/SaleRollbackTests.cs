@@ -84,7 +84,7 @@ public sealed class SaleRollbackTests(SqlTestHost host) : IAsyncLifetime
 		return () => published;
 	}
 
-	private Task ExecuteAsync(string sql) =>
+	private Task<int> ExecuteAsync(string sql) =>
 		host.QueryAsync(context => context.Database.ExecuteSqlRawAsync(sql));
 
 	private static async Task<SaleRows> ReadRowsAsync(ApexPostDbContext context) => new(

@@ -32,7 +32,7 @@ public sealed class MaintenanceModeMiddleware(
 			StatusCodes.Status503ServiceUnavailable;
 
 		context.Response.ContentType = "application/problem+json";
-		context.Response.Headers["Retry-After"] = "300";
+		context.Response.Headers.RetryAfter = "300";
 
 		var message = configuration["Maintenance:Message"]
 			?? "The service is temporarily unavailable.";

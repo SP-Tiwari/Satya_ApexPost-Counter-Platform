@@ -65,7 +65,8 @@ public sealed class DpapiTokenStore : ITokenStore
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
-				_logger.LogWarning("The stored access token could not be read; sign-in is required.");
+				// The exception names the file and the I/O error; it never holds the token.
+				_logger.LogWarning(exception, "The stored access token could not be read; sign-in is required.");
 				return null;
 			}
 
@@ -179,7 +180,7 @@ public sealed class DpapiTokenStore : ITokenStore
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			_logger.LogWarning("The stored access token file could not be deleted.");
+			_logger.LogWarning(exception, "The stored access token file could not be deleted.");
 		}
 	}
 }

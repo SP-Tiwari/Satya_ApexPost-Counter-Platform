@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
-using System.Text.RegularExpressions;
 using ApexPost.Application.Persistence;
 using ApexPost.Domain.Entities;
 using ApexPost.Domain.Enums;
@@ -131,10 +130,7 @@ public sealed partial class TransactionsControllerTests : IAsyncLifetime
 		var page = await client.GetAsync("/Transactions");
 		Assert.Equal(System.Net.HttpStatusCode.OK, page.StatusCode);
 		var html = await page.Content.ReadAsStringAsync();
-		var token = Regex.Match(
-			html,
-			"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")
-			.Groups[1].Value;
+		var token = HtmlPatterns.AntiforgeryToken().Match(html).Groups[1].Value;
 		Assert.False(string.IsNullOrWhiteSpace(token));
 
 		var invalidRequest = await client.PostAsync(
@@ -918,15 +914,9 @@ public sealed partial class TransactionsControllerTests : IAsyncLifetime
 		var response = await client.GetAsync("/Transactions/Create");
 		Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
 		var html = await response.Content.ReadAsStringAsync();
-		var token = Regex.Match(
-			html,
-			"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")
-			.Groups[1].Value;
+		var token = HtmlPatterns.AntiforgeryToken().Match(html).Groups[1].Value;
 		Assert.False(string.IsNullOrWhiteSpace(token));
-		var transactionId = Regex.Match(
-			html,
-			"name=\"TransactionId\"[^>]*value=\"([A-Fa-f0-9-]+)\"")
-			.Groups[1].Value;
+		var transactionId = HtmlPatterns.TransactionId().Match(html).Groups[1].Value;
 		Assert.True(Guid.TryParse(transactionId, out var parsedTransactionId));
 		return (parsedTransactionId, token);
 	}
@@ -1033,10 +1023,7 @@ public sealed partial class TransactionsControllerTests : IAsyncLifetime
 		var response = await client.GetAsync($"/Transactions/{transactionId}");
 		Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
 		var html = await response.Content.ReadAsStringAsync();
-		var token = Regex.Match(
-			html,
-			"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")
-			.Groups[1].Value;
+		var token = HtmlPatterns.AntiforgeryToken().Match(html).Groups[1].Value;
 		Assert.False(string.IsNullOrWhiteSpace(token));
 		return token;
 	}

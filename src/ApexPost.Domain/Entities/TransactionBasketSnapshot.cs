@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ApexPost.Domain.Entities;
 
@@ -17,6 +18,10 @@ public sealed class TransactionBasketSnapshot
 	public DateTimeOffset? OccurredAtUtc { get; }
 	public CounterSaleDetails? SaleDetails { get; }
 
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = DesignJustifications.AggregateReconstitution)]
 	internal TransactionBasketSnapshot(
 		Guid id,
 		string currency,

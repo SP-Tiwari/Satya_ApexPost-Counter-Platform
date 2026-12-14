@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 using ApexPost.Web.Filters;
@@ -154,11 +155,13 @@ public sealed class ValidationActionFilterTests
 		new(context, context.Filters, context.Controller);
 
 	[ApiController]
+	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "MVC only discovers instance methods as controller actions.")]
 	private sealed class ApiValidationProbeController
 	{
 		public void Action() { }
 	}
 
+	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "MVC only discovers instance methods as controller actions.")]
 	private sealed class MvcValidationProbeController
 	{
 		public void Action() { }

@@ -48,7 +48,9 @@ public sealed class CourierDatabaseTests
 		var database = new CourierDatabase(folder.Path);
 
 		database.Dispose();
-		database.Dispose();
+		var secondDispose = Record.Exception(database.Dispose);
+
+		Assert.Null(secondDispose);
 	}
 
 	[Fact]

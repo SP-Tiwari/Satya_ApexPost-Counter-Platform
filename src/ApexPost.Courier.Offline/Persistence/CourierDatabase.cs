@@ -60,7 +60,8 @@ public sealed class CourierDatabase : IDisposable
 		}
 
 		_database = database;
-		_logger.LogInformation("Opened {DatabaseName} at {Path}.", DatabaseName, _database.Path);
+		if (_logger.IsEnabled(LogLevel.Information))
+			_logger.LogInformation("Opened {DatabaseName} at {Path}.", DatabaseName, _database.Path);
 	}
 
 	public string Path
@@ -168,7 +169,8 @@ public sealed class CourierDatabase : IDisposable
 		}
 
 		_processLock.Dispose();
-		_logger.LogInformation("Closed {DatabaseName}.", DatabaseName);
+		if (_logger.IsEnabled(LogLevel.Information))
+			_logger.LogInformation("Closed {DatabaseName}.", DatabaseName);
 	}
 
 	private void OnCollectionChanged(
@@ -185,10 +187,13 @@ public sealed class CourierDatabase : IDisposable
 			pending = CountPendingCore();
 		}
 
-		_logger.LogInformation(
-			"Changed documents: {DocumentIds}. Pending scans: {PendingCount}.",
-			string.Join(", ", documentIds),
-			pending);
+		if (_logger.IsEnabled(LogLevel.Information))
+		{
+			_logger.LogInformation(
+				"Changed documents: {DocumentIds}. Pending scans: {PendingCount}.",
+				string.Join(", ", documentIds),
+				pending);
+		}
 
 		try
 		{

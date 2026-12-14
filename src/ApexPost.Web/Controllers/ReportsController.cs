@@ -14,7 +14,7 @@ public sealed class ReportsController(
 		DateOnly? businessDate,
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -40,7 +40,7 @@ public sealed class ReportsController(
 	public async Task<IActionResult> BranchAuditor(
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -62,7 +62,7 @@ public sealed class ReportsController(
 	public async Task<IActionResult> ShippingVolume(
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -83,7 +83,7 @@ public sealed class ReportsController(
 	public async Task<IActionResult> LowStock(
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 

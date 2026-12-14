@@ -14,7 +14,7 @@ namespace ApexPost.Infrastructure.Tests.Sql;
 // A migration keeps deploying the procedure text it was written with, whatever
 // happens to the current files in sql/procedures. See ADR 0023.
 [Collection(SqlCollection.Name)]
-public sealed class ProcedureMigrationTests
+public sealed partial class ProcedureMigrationTests
 {
 	internal const string RecompileId = "20261031184702_AddDailyBranchSalesRecompile";
 
@@ -177,14 +177,20 @@ public sealed class ProcedureMigrationTests
 		[.. operations.Cast<SqlOperation>().Select(operation => operation.Sql.ReplaceLineEndings("\n"))];
 
 	private static string Procedure(string sql) =>
-		Regex.Match(sql, @"PROCEDURE dbo\.(\w+)").Groups[1].Value;
+		ProcedureName().Match(sql).Groups[1].Value;
 
 	// EF Core indents each script block, including inside the EXEC string.
 	private static string Flatten(string sql) =>
-		Regex.Replace(sql.ReplaceLineEndings("\n"), @"^[ \t]+", "", RegexOptions.Multiline);
+		LeadingIndentation().Replace(sql.ReplaceLineEndings("\n"), "");
 
 	private static Task<string> DefinitionAsync(DbContext context, string procedure) =>
 		context.Database
 			.SqlQuery<string>($"SELECT OBJECT_DEFINITION(OBJECT_ID({"dbo." + procedure})) AS Value")
 			.SingleAsync();
+
+	[GeneratedRegex(@"PROCEDURE dbo\.(\w+)")]
+	private static partial Regex ProcedureName();
+
+	[GeneratedRegex(@"^[ \t]+", RegexOptions.Multiline)]
+	private static partial Regex LeadingIndentation();
 }

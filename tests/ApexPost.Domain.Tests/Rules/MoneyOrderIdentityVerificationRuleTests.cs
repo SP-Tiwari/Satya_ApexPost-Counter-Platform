@@ -8,7 +8,9 @@ public class MoneyOrderIdentityVerificationRuleTests
 	{
 		var rule = CreateRule();
 
-		rule.EnsureVerification(CreateMoneyOrder(99m), null);
+		var exception = Record.Exception(() => rule.EnsureVerification(CreateMoneyOrder(99m), null));
+
+		Assert.Null(exception);
 	}
 
 	[Fact]
@@ -16,7 +18,9 @@ public class MoneyOrderIdentityVerificationRuleTests
 	{
 		var rule = CreateRule();
 
-		rule.EnsureVerification(CreateMoneyOrder(100m), null);
+		var exception = Record.Exception(() => rule.EnsureVerification(CreateMoneyOrder(100m), null));
+
+		Assert.Null(exception);
 	}
 
 	[Fact]
@@ -50,7 +54,9 @@ public class MoneyOrderIdentityVerificationRuleTests
 			"ABCD1234",
 			true);
 
-		rule.EnsureVerification(CreateMoneyOrder(101m), verification);
+		var exception = Record.Exception(() => rule.EnsureVerification(CreateMoneyOrder(101m), verification));
+
+		Assert.Null(exception);
 	}
 
 	[Fact]

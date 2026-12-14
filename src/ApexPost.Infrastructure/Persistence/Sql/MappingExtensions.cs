@@ -9,6 +9,7 @@ namespace ApexPost.Infrastructure.Persistence.Sql;
 internal static class MappingExtensions
 {
 	private const int EnumCodeLength = 20;
+	private const string UtcDateTimeColumnType = "datetime2(3)";
 
 	public static PropertyBuilder<BranchCode> IsBranchCode(
 		this PropertyBuilder<BranchCode> property,
@@ -73,7 +74,7 @@ internal static class MappingExtensions
 		property
 			.HasConversion(new UtcDateTimeOffsetConverter())
 			.HasColumnName(columnName)
-			.HasColumnType("datetime2(3)");
+			.HasColumnType(UtcDateTimeColumnType);
 
 	// Defaults to true while still storing a deliberate false: EF Core leaves
 	// out a value equal to the sentinel, so the sentinel must be true here.
@@ -91,7 +92,7 @@ internal static class MappingExtensions
 		where TEntity : class
 	{
 		builder.Property<DateTime>("CreatedAtUtc")
-			.HasColumnType("datetime2(3)")
+			.HasColumnType(UtcDateTimeColumnType)
 			.HasDefaultValueSql("SYSUTCDATETIME()");
 		builder.Property<string>("CreatedBy")
 			.IsUnicode(false)
@@ -99,7 +100,7 @@ internal static class MappingExtensions
 			.HasDefaultValueSql("SUSER_SNAME()")
 			.IsRequired();
 		builder.Property<DateTime?>("ModifiedAtUtc")
-			.HasColumnType("datetime2(3)");
+			.HasColumnType(UtcDateTimeColumnType);
 		return builder;
 	}
 
@@ -109,7 +110,7 @@ internal static class MappingExtensions
 		where TOwned : class
 	{
 		builder.Property<DateTime>("CreatedAtUtc")
-			.HasColumnType("datetime2(3)")
+			.HasColumnType(UtcDateTimeColumnType)
 			.HasDefaultValueSql("SYSUTCDATETIME()");
 		builder.Property<string>("CreatedBy")
 			.IsUnicode(false)
@@ -117,7 +118,7 @@ internal static class MappingExtensions
 			.HasDefaultValueSql("SUSER_SNAME()")
 			.IsRequired();
 		builder.Property<DateTime?>("ModifiedAtUtc")
-			.HasColumnType("datetime2(3)");
+			.HasColumnType(UtcDateTimeColumnType);
 		return builder;
 	}
 }

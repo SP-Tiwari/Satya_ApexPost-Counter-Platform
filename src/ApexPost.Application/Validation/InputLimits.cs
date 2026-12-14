@@ -40,6 +40,7 @@ public static class InputLimits
 	}
 }
 
+[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
 public sealed class MaximumLengthAttribute(int maximumLength) : RequestRuleAttribute
 {
 	public override string? Validate(object? value, string memberName) =>

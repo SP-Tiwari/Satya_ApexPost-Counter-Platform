@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 
@@ -119,6 +120,7 @@ public sealed class ProblemDetailsExceptionHandlingTests : IAsyncLifetime
 
 [ApiController]
 [Route("__test")]
+[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "MVC only discovers instance methods as controller actions.")]
 public sealed class ProblemDetailsExceptionController : ControllerBase
 {
 	[HttpGet("unhandled-error")]

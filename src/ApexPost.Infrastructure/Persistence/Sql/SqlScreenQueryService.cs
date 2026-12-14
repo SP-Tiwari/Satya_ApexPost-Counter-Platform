@@ -13,7 +13,6 @@ public sealed class SqlScreenQueryService(ApexPostDbContext database)
 {
 	private const string TaxRatesField = "_taxRates";
 	private const string ReversalReasonField = "_reversalReason";
-	private const string TransactionId = "TransactionId";
 	private const string ShipmentId = "ShipmentId";
 
 	// One expression for one transaction and for a branch's list. Tax rates are
@@ -74,7 +73,7 @@ public sealed class SqlScreenQueryService(ApexPostDbContext database)
 				branch.Region,
 				branch.OpeningHours,
 				branch.IsActive,
-				branch.CounterTerminals.Count(),
+				branch.CounterTerminals.Count,
 				branch.CounterTerminals.Count(terminal => terminal.IsActive)))
 			.SingleOrDefaultAsync(cancellationToken);
 

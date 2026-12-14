@@ -71,7 +71,7 @@ public sealed class AdministrationController(AdministrationApplicationService ad
 		}
 	}
 
-	private string StaffId() => User.FindFirst("StaffId")?.Value ?? throw new UnauthorizedAccessException();
+	private string StaffId() => User.FindFirst(StaffClaimTypes.StaffId)?.Value ?? throw new UnauthorizedAccessException();
 	// A duplicate or a state conflict is 409 and a missing record is 404, as on the
 	// other forms. Everything else on these forms is an invalid value.
 	private Task<IActionResult> RejectAsync(Exception exception, CancellationToken cancellationToken)

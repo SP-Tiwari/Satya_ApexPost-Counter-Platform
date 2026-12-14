@@ -40,15 +40,14 @@ public sealed partial class IntegrationController(
 			status.DestinationZone,
 			status.AcceptedAtUtc,
 			TransactionStatus = status.TransactionStatus.ToString(),
-			Courier = status.Courier is { } courier
-				? new
-				{
-					Outcome = courier.Outcome.ToString(),
-					Status = courier.Outcome == CourierLookupOutcome.Available
-						? courier.Status
-						: null
-				}
-				: new { Outcome = "NotConfigured", Status = (string?)null }
+			Courier = new
+			{
+				Outcome = status.Courier?.Outcome.ToString() ?? "NotConfigured",
+				// A courier status is shown only when the lookup found one.
+				Status = status.Courier is { Outcome: CourierLookupOutcome.Available } courier
+					? courier.Status
+					: null
+			}
 		});
 	}
 

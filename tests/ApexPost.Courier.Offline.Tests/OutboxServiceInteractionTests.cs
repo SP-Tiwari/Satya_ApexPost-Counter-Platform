@@ -150,7 +150,7 @@ public sealed class OutboxServiceInteractionTests
 		var exception = await Record.ExceptionAsync(() => _outbox.SyncPendingAsync(cancellation.Token));
 
 		// Assert
-		Assert.IsAssignableFrom<OperationCanceledException>(exception);
+		Assert.IsType<OperationCanceledException>(exception, exactMatch: false);
 		_uploader.Verify(uploader => uploader.UploadAsync(
 			It.IsAny<IReadOnlyList<ShipmentScan>>(), It.IsAny<CancellationToken>()), Times.Never);
 		_scans.Verify(repository => repository.Update(It.IsAny<ShipmentScan>()), Times.Never);

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using ApexPost.Application.Auditing;
@@ -245,6 +246,7 @@ public sealed class AuditProbeController : ControllerBase
 	[AllowAnonymous]
 	[HttpGet("failure")]
 	[Audited]
+	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "MVC only discovers instance methods as controller actions.")]
 	public IActionResult Failure() =>
 		throw new InvalidOperationException("private action failure");
 

@@ -18,10 +18,10 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
 	public static void ApplyHeaders(HttpResponse response)
 	{
-		response.Headers["X-Content-Type-Options"] = "nosniff";
-		response.Headers["X-Frame-Options"] = "DENY";
+		response.Headers.XContentTypeOptions = "nosniff";
+		response.Headers.XFrameOptions = "DENY";
 		response.Headers["Referrer-Policy"] = "no-referrer";
-		response.Headers["Content-Security-Policy"] =
+		response.Headers.ContentSecurityPolicy =
 			"default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 	}
 }

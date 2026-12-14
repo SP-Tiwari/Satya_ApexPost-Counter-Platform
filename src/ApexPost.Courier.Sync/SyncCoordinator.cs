@@ -90,7 +90,11 @@ public sealed class SyncCoordinator(
 			if (_running is { IsCompleted: false } running)
 				return running;
 
-			// Task.Run: the run starts outside this lock.
+			// Task.Run: the run starts outside this lock. The token goes to
+			// RunAsync, which handles cancellation itself, and deliberately not
+			// to Task.Run: a run cancelled before it starts would then be a
+			// cancelled task, and DisposeAsync, which awaits it after cancelling,
+			// would throw (SyncCoordinatorTests cover this).
 			var cancellationToken = _shutdown.Token;
 			_running = Task.Run(() => RunAsync(cancellationToken));
 			return _running;
@@ -132,10 +136,10 @@ public sealed class SyncCoordinator(
 				: null;
 		}
 
-		logger.LogInformation(
-			available
-				? "Network available; syncing Pending scans if it stays available."
-				: "Network lost; scans are saved on the device until it returns.");
+		if (available)
+			logger.LogInformation("Network available; syncing Pending scans if it stays available.");
+		else
+			logger.LogInformation("Network lost; scans are saved on the device until it returns.");
 	}
 
 	private void OnReconnected()
@@ -162,9 +166,9 @@ public sealed class SyncCoordinator(
 			state.RecordRun(result, timeProvider.GetUtcNow());
 			return result;
 		}
-		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested)
 		{
-			logger.LogInformation("Sync cancelled by shutdown; unsent scans stay Pending.");
+			logger.LogInformation(exception, "Sync cancelled by shutdown; unsent scans stay Pending.");
 			return null;
 		}
 		catch (Exception exception)

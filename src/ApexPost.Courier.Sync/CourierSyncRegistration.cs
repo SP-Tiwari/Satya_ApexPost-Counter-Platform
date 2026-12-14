@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Courier.Offline.Application;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -63,6 +64,10 @@ public static class CourierSyncRegistration
 	// Bearer tokens must never travel over plain HTTP (SECURITY.md, D5), so the
 	// base URL must be https. A missing trailing slash is added, so relative
 	// paths such as api/v2/... keep any path in the base URL.
+	[SuppressMessage(
+		"Minor Code Smell",
+		"S1075:URIs should not be hardcoded",
+		Justification = "The '/' is URL syntax that ends the configured base path; it is not a file path or an environment-specific address.")]
 	private static Uri ReadBaseAddress(IConfiguration configuration)
 	{
 		var configured = configuration[BaseUrlKey];

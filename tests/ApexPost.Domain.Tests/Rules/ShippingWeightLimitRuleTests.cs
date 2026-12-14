@@ -8,10 +8,12 @@ public class ShippingWeightLimitRuleTests
 	{
 		var rule = CreateRule();
 
-		rule.EnsureWithinLimit(CreateShippingItem(
+		var exception = Record.Exception(() => rule.EnsureWithinLimit(CreateShippingItem(
 			ShippingItemType.Parcel,
 			4m,
-			ShippingServiceLevel.Standard));
+			ShippingServiceLevel.Standard)));
+
+		Assert.Null(exception);
 	}
 
 	[Fact]
@@ -33,10 +35,12 @@ public class ShippingWeightLimitRuleTests
 	{
 		var rule = CreateRule();
 
-		rule.EnsureWithinLimit(CreateShippingItem(
+		var exception = Record.Exception(() => rule.EnsureWithinLimit(CreateShippingItem(
 			ShippingItemType.Parcel,
 			5m,
-			ShippingServiceLevel.Standard));
+			ShippingServiceLevel.Standard)));
+
+		Assert.Null(exception);
 	}
 
 	[Fact]
@@ -44,10 +48,12 @@ public class ShippingWeightLimitRuleTests
 	{
 		var rule = CreateRule();
 
-		rule.EnsureWithinLimit(CreateShippingItem(
+		var exception = Record.Exception(() => rule.EnsureWithinLimit(CreateShippingItem(
 			ShippingItemType.Letter,
 			10m,
-			ShippingServiceLevel.Standard));
+			ShippingServiceLevel.Standard)));
+
+		Assert.Null(exception);
 	}
 
 	[Fact]
@@ -69,10 +75,12 @@ public class ShippingWeightLimitRuleTests
 		var rule = new ShippingWeightLimitRule(
 			new Dictionary<ShippingServiceLevel, Weight>());
 
-		rule.EnsureWithinLimit(CreateShippingItem(
+		var exception = Record.Exception(() => rule.EnsureWithinLimit(CreateShippingItem(
 			ShippingItemType.Letter,
 			10m,
-			ShippingServiceLevel.Registered));
+			ShippingServiceLevel.Registered)));
+
+		Assert.Null(exception);
 	}
 
 	[Fact]

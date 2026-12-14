@@ -1,4 +1,4 @@
-
+using System.Diagnostics.CodeAnalysis;
 namespace ApexPost.Domain.Reporting;
 
 public sealed record ShippingVolumeReportRow(
@@ -6,6 +6,8 @@ public sealed record ShippingVolumeReportRow(
 	ShippingServiceLevel ServiceLevel,
 	int ShipmentCount);
 
+[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = DesignJustifications.StatelessDomainObject)]
+[SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = DesignJustifications.StatelessDomainObject)]
 public sealed class ShippingVolumeReportService
 {
 	public IReadOnlyList<ShippingVolumeReportRow> CreateReport(

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 
 namespace ApexPost.Domain.Entities;
 
@@ -36,12 +37,6 @@ public sealed class TransactionLineItem
 	{
 	}
 
-	private static MoneyOrder Required(MoneyOrder moneyOrder)
-	{
-		ArgumentNullException.ThrowIfNull(moneyOrder);
-		return moneyOrder;
-	}
-
 	public TransactionLineItem(
 		string description,
 		TransactionItemType type,
@@ -52,6 +47,10 @@ public sealed class TransactionLineItem
 	{
 	}
 
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = DesignJustifications.AggregateReconstitution)]
 	public TransactionLineItem(
 		string description,
 		TransactionItemType type,
@@ -126,4 +125,10 @@ public sealed class TransactionLineItem
 
 	public Money Subtotal =>
 		new(UnitPrice.Amount * Quantity, UnitPrice.Currency);
+
+	private static MoneyOrder Required(MoneyOrder moneyOrder)
+	{
+		ArgumentNullException.ThrowIfNull(moneyOrder);
+		return moneyOrder;
+	}
 }

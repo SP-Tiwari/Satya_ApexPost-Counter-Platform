@@ -2,7 +2,6 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using ApexPost.Application.Auditing;
 using ApexPost.Application.Persistence;
 using ApexPost.Domain.Entities;
@@ -301,8 +300,7 @@ public sealed class CounterScreensIntegrationTests : IAsyncLifetime
 
 		var html = await (await client.GetAsync(
 			$"/Transactions/{transactionId}/label")).Content.ReadAsStringAsync();
-		var scriptPath = Regex.Match(
-			html, "<script src=\"(/js/site\\.js[^\"]*)\"").Groups[1].Value;
+		var scriptPath = HtmlPatterns.SiteScript().Match(html).Groups[1].Value;
 		var script = await client.GetAsync(scriptPath);
 		var source = await script.Content.ReadAsStringAsync();
 
@@ -563,12 +561,8 @@ public sealed class CounterScreensIntegrationTests : IAsyncLifetime
 	{
 		var html = await (await client.GetAsync("/Transactions/Create"))
 			.Content.ReadAsStringAsync();
-		var token = Regex.Match(
-			html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")
-			.Groups[1].Value;
-		var transactionId = Regex.Match(
-			html, "name=\"TransactionId\"[^>]*value=\"([A-Fa-f0-9-]+)\"")
-			.Groups[1].Value;
+		var token = HtmlPatterns.AntiforgeryToken().Match(html).Groups[1].Value;
+		var transactionId = HtmlPatterns.TransactionId().Match(html).Groups[1].Value;
 		return (Guid.Parse(transactionId), token);
 	}
 

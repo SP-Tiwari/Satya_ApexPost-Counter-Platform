@@ -120,14 +120,8 @@ public sealed class AdministrationApplicationService
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(command);
-		return AddBranchAsync(administratorId, command.Code, command.Name, command.Region,
-			command.OpeningHours, command.TerminalId, command.TerminalName, cancellationToken);
-	}
-
-	public Task AddBranchAsync(string administratorId, string code, string name,
-		string region, string openingHours, string terminalId, string terminalName,
-		CancellationToken cancellationToken = default) =>
-		_unitOfWork.ExecuteInTransactionAsync(async token =>
+		var (code, name, region, openingHours, terminalId, terminalName) = command;
+		return _unitOfWork.ExecuteInTransactionAsync(async token =>
 		{
 			await EnsureAdministratorAsync(administratorId, token).ConfigureAwait(false);
 			var branchCode = new BranchCode(code);
@@ -142,6 +136,7 @@ public sealed class AdministrationApplicationService
 				[new CounterTerminal(terminalId, terminalName)]));
 			await _unitOfWork.SaveChangesAsync(token).ConfigureAwait(false);
 		}, cancellationToken);
+	}
 
 	public Task SetBranchStatusAsync(string administratorId, SetBranchStatusCommand command,
 		CancellationToken cancellationToken = default)
@@ -163,18 +158,11 @@ public sealed class AdministrationApplicationService
 			await _unitOfWork.SaveChangesAsync(token).ConfigureAwait(false);
 		}, cancellationToken);
 
-	public Task AddProductAsync(string administratorId, CreateProductCommand command,
+	public async Task AddProductAsync(string administratorId, CreateProductCommand command,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(command);
-		return AddProductAsync(administratorId, command.Sku, command.Name, command.Category,
-			command.UnitPrice, command.Currency, command.TaxCategory, cancellationToken);
-	}
-
-	public async Task AddProductAsync(string administratorId, string sku, string name,
-		ProductCategory category, decimal unitPrice, string currency, TaxCategory taxCategory,
-		CancellationToken cancellationToken = default)
-	{
+		var (sku, name, category, unitPrice, currency, taxCategory) = command;
 		await _unitOfWork.ExecuteInTransactionAsync(async token =>
 		{
 			await EnsureAdministratorAsync(administratorId, token).ConfigureAwait(false);

@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Domain;
 
 namespace ApexPost.Domain.Entities;
@@ -188,6 +190,10 @@ public sealed class TransactionBasket
 			branchCode,
 			occurredAtUtc);
 
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = DesignJustifications.AggregateReconstitution)]
 	public static TransactionBasket Reconstitute(
 		Guid id,
 		string currency,
@@ -326,7 +332,7 @@ public sealed class TransactionBasket
 		}
 	}
 
-	private IReadOnlyList<TransactionLineItem> GetLineItems()
+	private ReadOnlyCollection<TransactionLineItem> GetLineItems()
 	{
 		lock (DomainMutationLock.Gate)
 			return _lineItems.AsReadOnly();
@@ -378,10 +384,10 @@ public sealed class TransactionBasket
 		};
 
 	private static string GetRequiredReason<TNotification>(
-		IReadOnlyList<DomainNotification> notifications)
+		DomainNotification[] notifications)
 		where TNotification : DomainNotification
 	{
-		if (notifications.Count != 1 ||
+		if (notifications.Length != 1 ||
 			notifications[0] is not TNotification notification)
 		{
 			throw new ArgumentException(
@@ -398,9 +404,9 @@ public sealed class TransactionBasket
 	}
 
 	private static void EnsureNoNotifications(
-		IReadOnlyCollection<DomainNotification> notifications)
+		DomainNotification[] notifications)
 	{
-		if (notifications.Count != 0)
+		if (notifications.Length != 0)
 			throw new ArgumentException(
 				"Open and Paid transaction baskets cannot contain void/refund notifications.");
 	}

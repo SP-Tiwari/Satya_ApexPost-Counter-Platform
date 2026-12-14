@@ -71,7 +71,9 @@ public sealed class ShipmentEndpointsTests : IDisposable
 	};
 
 	[Theory]
-	[MemberData(nameof(InvalidFields))]
+	// Not enumerated at discovery: the values are of several JSON types, so the
+	// rows cannot be serialized; each row still runs and reports separately.
+	[MemberData(nameof(InvalidFields), DisableDiscoveryEnumeration = true)]
 	public async Task Create_InvalidField_Returns400ValidationProblem_AndStoresNothing(
 		string field,
 		object? value,
