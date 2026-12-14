@@ -1,8 +1,10 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using ApexPost.VulnDemo.Controllers;
+using Microsoft.Extensions.Options;
 
 namespace ApexPost.VulnDemo.Tests;
 
@@ -28,6 +30,48 @@ public sealed class D4HardcodedSecretTests
 		Assert.Equal(expected, result!.Signature);
 	}
 
+	// Without a key the app does not start, instead of falling back to a built-in one.
+	[Fact]
+	public void App_WithoutASigningKey_RefusesToStart()
+	{
+		using var factory = new VulnDemoFactory(new Dictionary<string, string?>
+		{
+			["VulnDemo:SigningKey"] = ""
+		});
+
+		var exception = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+
+		var validation = FindInChain<OptionsValidationException>(exception);
+		Assert.NotNull(validation);
+		Assert.Contains("SigningKey", validation.Message, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public async Task AuditTarget_ReadsTheConnectionStringFromConfiguration()
+	{
+		await using var factory = new VulnDemoFactory(new Dictionary<string, string?>
+		{
+			["ConnectionStrings:VulnDemoAudit"] = "Server=audit-test.apexpost.example;Database=AuditTest;Integrated Security=True"
+		});
+
+		var target = await factory.CreateClient().GetFromJsonAsync<DemoAuditTarget>("/demo/audit-target");
+
+		Assert.Equal(new DemoAuditTarget("audit-test.apexpost.example", "AuditTest"), target);
+	}
+
+	[Fact]
+	public async Task AuditTarget_WithoutConfiguration_Returns503_InsteadOfABuiltInValue()
+	{
+		await using var factory = new VulnDemoFactory(new Dictionary<string, string?>
+		{
+			["ConnectionStrings:VulnDemoAudit"] = ""
+		});
+
+		var response = await factory.CreateClient().GetAsync("/demo/audit-target");
+
+		Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+	}
+
 	[Fact]
 	public void DemoAssembly_DeclaresNoSecretConstant()
 	{
@@ -49,6 +93,19 @@ public sealed class D4HardcodedSecretTests
 		var settings = File.ReadAllText(Path.Combine(DemoProjectDirectory(), "appsettings.json"));
 
 		Assert.DoesNotContain("Password=", settings, StringComparison.OrdinalIgnoreCase);
+	}
+
+	private static T? FindInChain<T>(Exception? exception) where T : Exception
+	{
+		for (; exception is not null; exception = exception.InnerException)
+		{
+			if (exception is T match)
+				return match;
+			if (exception is AggregateException aggregate)
+				return aggregate.InnerExceptions.Select(FindInChain<T>).FirstOrDefault(found => found is not null);
+		}
+
+		return null;
 	}
 
 	// The demo project's folder in the repository, found from the test output.

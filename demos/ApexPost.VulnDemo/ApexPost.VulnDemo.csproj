@@ -1,15 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <!-- DELIBERATELY VULNERABLE DEMO: Week 6 A2, week6-vuln-demo branch only.
-       Never merge. Referenced by no ApexPost application project. See demos/README.md. -->
+  <!-- VULNERABILITY DEMO: Week 6 A2, week6-vuln-demo branch only. Never merge.
+       Referenced by no ApexPost application project. See demos/README.md. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
-    <!-- Until the last fix only: the vulnerable code must build so that the
-         analyzer warnings can be recorded. The repository default is true. -->
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- All four examples are fixed, so the repository default applies again
+         (it was false while the vulnerable code had to build). -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- D4: the signing key and the audit connection string live in User Secrets
+         (outside the repository) in Development. -->
+    <UserSecretsId>apexpost-vulndemo-week6</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
