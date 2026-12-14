@@ -13,7 +13,7 @@ catching it, and then fixes it, one commit per finding.
 
 | ID | Category | Vulnerable code | Test that proves the fix |
 |---|---|---|---|
-| D1 | SQL injection | `Controllers/ParcelSearchController.cs`: the city is concatenated into the SQL text | `D1SqlInjectionTests` |
+| D1 | SQL injection | `Controllers/ParcelSearchController.cs`: the city was concatenated into the SQL text. **Fixed**: a constant query with the typed parameter `@city` | `D1SqlInjectionTests` |
 | D2 | XSS | `Views/Greeting/Index.cshtml`: the name is written with `Html.Raw` | `D2CrossSiteScriptingTests` |
 | D3 | Insecure storage | `Controllers/RememberedSessionController.cs`: the access token is written to a file in plain text and logged; the password is hashed with MD5 | `D3InsecureStorageTests` |
 | D4 | Hardcoded secrets | `DemoSecrets.cs` and `appsettings.json`: a signing key and a database password in source and configuration | `D4HardcodedSecretTests` |
