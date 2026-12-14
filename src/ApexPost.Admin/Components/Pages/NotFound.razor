@@ -1,0 +1,39 @@
+@page "/not-found"
+@attribute [AllowAnonymous]
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Diagnostics
+
+@* Every 404: an unknown address, and a shipment the API does not have (the
+   shipment pages call NavigationManager.NotFound(), which keeps the 404
+   status). For a shipment address the message names the tracking number. *@
+
+<PageTitle>Not found · ApexPost Admin</PageTitle>
+
+@if (missingTrackingNumber is not null)
+{
+    <h1 class="h3">Shipment not found</h1>
+    <div class="alert alert-danger" role="alert" data-testid="api-error" data-status="404">
+        No shipment has tracking number @missingTrackingNumber.
+    </div>
+    <p><a href="shipments">Back to shipments</a></p>
+}
+else
+{
+    <h1 class="h3">Page not found</h1>
+    <p>The page you asked for does not exist. <a href="">Go to the dashboard</a>.</p>
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? missingTrackingNumber;
+
+    protected override void OnInitialized()
+    {
+        var path = HttpContext?.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath ?? HttpContext?.Request.Path.Value;
+        var match = path is null ? Match.Empty : Regex.Match(path, @"^/shipments/(?<tracking>[^/]+)(/edit)?$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        if (match.Success && match.Groups["tracking"].Value != "new")
+            missingTrackingNumber = Uri.UnescapeDataString(match.Groups["tracking"].Value);
+    }
+}

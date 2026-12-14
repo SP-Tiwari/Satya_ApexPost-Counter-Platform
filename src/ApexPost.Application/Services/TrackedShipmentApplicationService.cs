@@ -218,7 +218,9 @@ public sealed class TrackedShipmentApplicationService(
 			var rejected = new List<RejectedScan>();
 			foreach (var uploaded in scans)
 			{
-				var rejection = RejectionReason(uploaded, trackingNumber, recorded, storedElsewhere);
+				// Compare with the stored tracking number, not the route value: the
+				// route and the database both ignore case, so "apx-…" finds the shipment.
+				var rejection = RejectionReason(uploaded, shipment.TrackingNumber, recorded, storedElsewhere);
 				if (rejection is not null)
 				{
 					rejected.Add(new RejectedScan(uploaded.ScanId, rejection));
@@ -250,8 +252,8 @@ public sealed class TrackedShipmentApplicationService(
 	private static string? RejectionReason(
 		UploadedScan scan,
 		string trackingNumber,
-		IReadOnlySet<string> recorded,
-		IReadOnlySet<string> storedElsewhere)
+		HashSet<string> recorded,
+		HashSet<string> storedElsewhere)
 	{
 		if (!TrackedShipmentScan.IsValidScanId(scan.ScanId))
 			return "The scan ID must have the format scan::{Guid}.";

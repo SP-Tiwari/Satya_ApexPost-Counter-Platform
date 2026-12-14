@@ -225,9 +225,9 @@
                                 <div class="col-sm-6 mb-3">
                                     <label for="staff-branch" class="form-label required">Home branch</label>
                                     <select id="staff-branch" name="HomeBranchCode" class="form-select">
-                                        @foreach (var branch in Model.Branches)
+                                        @foreach (var branchCode in Model.Branches.Select(branch => branch.Code))
                                         {
-                                            <option value="@branch.Code">@branch.Code</option>
+                                            <option value="@branchCode">@branchCode</option>
                                         }
                                     </select>
                                 </div>
@@ -290,9 +290,9 @@
                                                                     <div class="mb-3">
                                                                         <label for="@dialogId-branch" class="form-label required">Home branch</label>
                                                                         <select id="@dialogId-branch" name="HomeBranchCode" class="form-select">
-                                                                            @foreach (var branch in Model.Branches)
+                                                                            @foreach (var branchCode in Model.Branches.Select(branch => branch.Code))
                                                                             {
-                                                                                <option value="@branch.Code" selected="@(branch.Code == staff.HomeBranchCode)">@branch.Code</option>
+                                                                                <option value="@branchCode" selected="@(branchCode == staff.HomeBranchCode)">@branchCode</option>
                                                                             }
                                                                         </select>
                                                                     </div>

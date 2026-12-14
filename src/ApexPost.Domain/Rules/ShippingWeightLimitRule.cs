@@ -3,7 +3,7 @@ namespace ApexPost.Domain.Rules;
 
 public sealed class ShippingWeightLimitRule
 {
-	private readonly IReadOnlyDictionary<ShippingServiceLevel, Weight> _maximumWeights;
+	private readonly Dictionary<ShippingServiceLevel, Weight> _maximumWeights;
 
 	public ShippingWeightLimitRule(
 		IReadOnlyDictionary<ShippingServiceLevel, Weight> maximumWeights)

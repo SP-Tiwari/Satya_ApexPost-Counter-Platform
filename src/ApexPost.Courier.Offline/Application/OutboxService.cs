@@ -46,7 +46,8 @@ public sealed class OutboxService(
 					case ShipmentUploadOutcome.Synced:
 						scans.Update(scan.MarkSynced());
 						synced++;
-						logger.LogInformation("Scan {ScanId} synced.", scan.Id);
+						if (logger.IsEnabled(LogLevel.Information))
+							logger.LogInformation("Scan {ScanId} synced.", scan.Id);
 						break;
 
 					case ShipmentUploadOutcome.Rejected:

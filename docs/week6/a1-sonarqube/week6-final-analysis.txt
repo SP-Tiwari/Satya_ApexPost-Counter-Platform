@@ -1,0 +1,98 @@
+# SonarQube analysis 'week6' of project ApexPost (final run after remediating the 182 open issues), ANALYSIS SUCCESSFUL at 2026-12-14 07:53 local
+# Read from the SonarQube Web API on 2026-12-14T04:10Z
+
+alert_status = OK
+bugs = 0
+code_smells = 0
+cognitive_complexity = 1417
+coverage = 90.2
+duplicated_blocks = 13
+duplicated_lines_density = 1.1
+line_coverage = 93.0
+ncloc = 19584
+new_coverage = 84.7
+new_duplicated_lines_density = 0.33812
+new_violations = 0
+security_hotspots = 0
+security_review_rating = 1.0
+software_quality_blocker_issues = 0
+software_quality_high_issues = 0
+software_quality_low_issues = 0
+software_quality_maintainability_issues = 0
+software_quality_maintainability_rating = 1.0
+software_quality_medium_issues = 0
+software_quality_reliability_issues = 0
+software_quality_reliability_rating = 1.0
+software_quality_security_issues = 0
+software_quality_security_rating = 1.0
+sqale_debt_ratio = 0.0
+sqale_index = 0
+vulnerabilities = 0
+
+## Quality gate: OK
+new_coverage LT 80: actual 84.7 -> OK
+coverage LT 80: actual 90.2 -> OK
+new_duplicated_lines_density GT 3: actual 0.33812 -> OK
+duplicated_lines_density GT 3: actual 1.1 -> OK
+new_violations GT 0: actual 0 -> OK
+software_quality_maintainability_rating GT 1: actual 1 -> OK
+software_quality_reliability_rating GT 1: actual 1 -> OK
+software_quality_security_issues GT 0: actual 0 -> OK
+
+## Open issues (OPEN, CONFIRMED): 0
+
+## The 182 issues open before this run: status now
+182 x FIXED (status CLOSED, resolution FIXED)
+By rule:
+  24 x external_roslyn:SYSLIB1045
+  24 x external_roslyn:CA1859
+  23 x external_roslyn:CA1822
+  15 x external_roslyn:CA1861
+  14 x csharpsquid:S2325
+  11 x csharpsquid:S107
+  9 x external_roslyn:CA1873
+  6 x csharpsquid:S3358
+  5 x Web:S6819
+  5 x csharpsquid:S3267
+  4 x external_roslyn:ASP0015
+  4 x Web:S5255
+  4 x csharpsquid:S3993
+  3 x csharpsquid:S6667
+  3 x external_roslyn:CA1512
+  3 x csharpsquid:S1192
+  2 x csharpsquid:S1118
+  2 x csharpsquid:S3776
+  2 x csharpsquid:S3928
+  2 x external_roslyn:xUnit2032
+  2 x external_roslyn:CA1826
+  2 x external_roslyn:xUnit1045
+  2 x external_roslyn:ASP0027
+  2 x csharpsquid:S1075
+  2 x csharpsquid:S4136
+  1 x csharpsquid:S1172
+  1 x csharpsquid:S1144
+  1 x external_roslyn:CA2254
+  1 x csharpsquid:S3236
+  1 x external_roslyn:CA2208
+  1 x external_roslyn:CA1865
+  1 x csharpsquid:S2094
+Razor accessibility issues:
+  Web:S5255 | src/ApexPost.Web/Views/Shared/_Layout.cshtml | FIXED
+  Web:S5255 | src/ApexPost.Web/Views/Transactions/Create.cshtml | FIXED
+  Web:S5255 | src/ApexPost.Web/Views/Transactions/Create.cshtml | FIXED
+  Web:S5255 | src/ApexPost.Web/Views/Shared/_Layout.cshtml | FIXED
+  Web:S6819 | src/ApexPost.Web/Views/Transactions/Create.cshtml | FIXED
+  Web:S6819 | src/ApexPost.Web/Views/Transactions/Create.cshtml | FIXED
+  Web:S6819 | src/ApexPost.Web/Views/Transactions/Create.cshtml | FIXED
+  Web:S6819 | src/ApexPost.Web/Views/Transactions/Create.cshtml | FIXED
+  Web:S6819 | src/ApexPost.Web/Views/Transactions/Create.cshtml | FIXED
+
+## False positive issues: 6
+csharpsquid:S6964 | src/ApexPost.Web/Models/AdministrationViewModels.cs:27 | status RESOLVED, resolution FALSE-POSITIVE
+csharpsquid:S6964 | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:8 | status RESOLVED, resolution FALSE-POSITIVE
+csharpsquid:S6964 | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:16 | status RESOLVED, resolution FALSE-POSITIVE
+csharpsquid:S6964 | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:25 | status RESOLVED, resolution FALSE-POSITIVE
+csharpsquid:S6964 | src/ApexPost.Web/Models/CreateTransactionViewModel.cs:49 | status RESOLVED, resolution FALSE-POSITIVE
+csharpsquid:S8949 | src/ApexPost.Courier.Sync/SyncCoordinator.cs:99 | status RESOLVED, resolution FALSE-POSITIVE
+
+## Accepted issues: 0

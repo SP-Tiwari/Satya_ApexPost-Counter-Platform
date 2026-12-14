@@ -18,7 +18,9 @@ ApexPost is a .NET 10 / C# 14 ASP.NET Core MVC application for postal branch cou
 - `src/ApexPost.Client.Consumer` — Week 4: the console app that calls the API through the generated client.
 - `src/ApexPost.Courier.Sync` — Week 4 Part D: the courier client's typed API client, bearer-token handler, resilience pipeline (retry, circuit breaker, timeouts), DPAPI token store and source-generated JSON. See [Courier console client](#courier-console-client-week-4-part-d).
 - `src/ApexPost.Courier.Console` — Week 4 Part D: the courier console client (Login, New Scan, Pending Scans, Sync Status), used instead of a .NET MAUI app.
-- `tests/*` — Domain, Application, Infrastructure, Web integration, API integration, courier offline, courier client and courier console tests, and the Week 5 Reqnroll BDD specifications (`tests/ApexPost.Specs`).
+- `src/ApexPost.Admin` — Week 6 Part B: the ApexPost admin panel, a Blazor Web App (static server-side rendering, with one Interactive Server component) whose only backend is the API, through the generated client. See [Admin panel](#admin-panel-week-6-part-b) and [ADMIN-PANEL.md](ADMIN-PANEL.md).
+- `src/ApexPost.Observability` — Week 6 A5: the Serilog (masked, console and rolling file) and OpenTelemetry setup shared by the API and the admin panel. See [OBSERVABILITY.md](OBSERVABILITY.md).
+- `tests/*` — Domain, Application, Infrastructure, Web integration, API integration, courier offline, courier client and courier console tests, the Week 5 Reqnroll BDD specifications (`tests/ApexPost.Specs`), and the Week 6 admin panel tests (`tests/ApexPost.Admin.Tests`).
 
 ## Implemented workflows and protections
 
@@ -63,6 +65,8 @@ The script:
 Create the database first with `./scripts/setup-database.ps1` (see [SQL Server setup](#sql-server-setup)).
 
 On first start the app seeds the fictional demo data into the empty database, then creates sign-in credentials for the 20 demo staff. Only PBKDF2 hashes are written to `StaffCredentials`; the password itself is never written to the repository.
+
+The demo profile also adds 26 fictional tracked shipments for the [admin panel](#admin-panel-week-6-part-b), `APX-90000001` to `APX-90000026`: 5 Created, 3 PickedUp, 5 InTransit, 7 OutForDelivery, 6 Delivered and 0 Failed, with 53 courier scans in lifecycle order. They come from [DemoTrackedShipmentData](src/ApexPost.Infrastructure/Persistence/DemoTrackedShipmentData.cs), built through the domain model so every status change passes the transition rule, and [SqlDemoTrackedShipmentSeeder](src/ApexPost.Infrastructure/Persistence/Sql/SqlDemoTrackedShipmentSeeder.cs) writes them all or nothing. Unlike the seed above, this step also runs on a database that was seeded before it existed, so running `./scripts/run-demo.ps1` again adds them. It adds nothing if any number in that range already exists, so repeated starts add nothing, a demo shipment deleted in the panel stays deleted, and shipments outside the range are never read or changed.
 
 Demo logins (all use the password the script prints, or the value of `DemoData__StaffPassword` when that is set):
 
@@ -344,7 +348,7 @@ dotnet user-jwts create --project src/ApexPost.Api --name COURIER-DEMO-07 --role
 dotnet user-secrets set "PartnerApiKeys:DemoPartner" "<a long random value>" --project src/ApexPost.Api
 ```
 
-In Development, `POST /dev/token` also issues a token: `{ "courierId": "COURIER-DEMO-07", "role": "Courier" }` or `{ "role": "Admin" }`. [SECURITY.md](SECURITY.md) covers:
+In Development, `POST /dev/token` also issues a token: `{ "courierId": "COURIER-DEMO-07", "role": "Courier" }` or `{ "role": "Admin" }`. Since Week 6, staff sign in with their staff ID and password at `POST /api/v2/auth/token` in every environment: an Administrator gets the Admin role, other staff a read-only Staff role ([API-NOTES.md](API-NOTES.md#staff-sign-in-week-6-part-b)). [SECURITY.md](SECURITY.md) covers:
 - the token validation and authorization rules,
 - the courier ownership check,
 - partner keys,
@@ -545,8 +549,34 @@ The two versions' OpenAPI documents are published in [contracts/](contracts/): [
 | C7: the deprecation and sunset plan for v1 | [VERSIONING.md](VERSIONING.md#deprecation-and-sunset-plan-for-version-1): deprecate (done), notify, announce with a `Sunset` header, and sunset with the routes removed | The deprecation step: `ApiVersioningTests` (version headers), `OpenApiDocument_MarksOnlyTheDeprecatedVersion`, `SwaggerUi_InDevelopment_ListsBothVersionDocuments_V2First` |
 | C7: the client from the published v2 contract | `src/ApexPost.Client/nswag.json` reads `../../contracts/v2.json` | With the API stopped, regeneration gave a byte-identical client ([evidence](docs/evidence/week4-part-c/README.md#c7-contracts-2026-11-07)) |
 
+## Admin panel (Week 6 Part B)
+
+`src/ApexPost.Admin` is the ApexPost admin panel: staff sign in with their staff ID and password, and then list, view, create, edit and delete shipments and read their scan history. It is a Blazor Web App rendered on the server (static server-side rendering, with the delete confirmation as an Interactive Server component). Its only backend is the API, called through the generated client in `src/ApexPost.Client`; it has no database access and no reference to the data layer. Administrators can change shipments; other staff have read-only access. The design decisions, the session and token handling, the error handling and the tests are in [ADMIN-PANEL.md](ADMIN-PANEL.md).
+
+### Run the admin panel
+
+Requirements: the API set up as in [Shipments API](#shipments-api-week-4-part-b) and [API security](#api-security-week-4-part-d) (its User Secrets hold the connection string and the JWT signing key), a database with demo staff logins (see [Run the demo](#run-the-demo); the demo staff password is the one `run-demo.ps1` printed), and a trusted HTTPS development certificate (`dotnet dev-certs https --trust`). The panel itself needs no secrets.
+
+```powershell
+# Terminal 1: the API, on https://localhost:7280
+dotnet run --project src/ApexPost.Api --launch-profile https
+
+# Terminal 2: the admin panel, on https://localhost:7300
+dotnet run --project src/ApexPost.Admin --launch-profile https
+```
+
+Open <https://localhost:7300> and sign in, for example as `demo-staff-04` (Administrator: can create, edit and delete) or `demo-staff-01` (Counter Clerk: read-only). The panel calls the API at `ApexPostApi:BaseUrl` in [src/ApexPost.Admin/appsettings.json](src/ApexPost.Admin/appsettings.json) (`https://localhost:7280/`); it must be an https address, because the panel sends access tokens to it.
+
+A session lasts as long as the API token (`Authentication:StaffTokens:LifetimeMinutes` in the API, 60 minutes by default). To watch a session expire, start the API with a one-minute lifetime: `dotnet run --project src/ApexPost.Api --launch-profile https -- --Authentication:StaffTokens:LifetimeMinutes=1`.
+
 ## Documentation and sample records
 
+- [Admin panel](ADMIN-PANEL.md): Week 6 Part B, the Blazor admin panel: rendering decisions, sign-in, session and token expiry, the per-user token handler, API error handling, security controls and tests
+- [Quality report](QUALITY-REPORT.md): Week 6 A1, SonarQube baseline, quality gate, fixes and before/after numbers
+- [Security findings](SECURITY-FINDINGS.md): Week 6 A2 and A3, SAST tools, findings table, category review, the vulnerability demo branch, the Burp Suite tests and the SQL injection, CSRF, XSS and CORS validation
+- [Debugging log](DEBUGGING-LOG.md): Week 6 A4, three investigations: conditional breakpoint and tracepoint, Diagnostic Tools memory snapshots, and memory dump analysis
+- [Observability](OBSERVABILITY.md): Week 6 A5, Serilog, masking, OpenTelemetry and the admin panel → API → SQL trace
+- [Mobile security](MOBILE-SECURITY.md): Week 6, the courier client's token storage and data on the device
 - [Week 4 submission checklist](docs/week4-submission-checklist.md): every marked Week 4 criterion (Parts A–D, 100 marks) mapped to its code, tests, documentation and evidence, with what was shown live, the substitutions for the .NET MAUI app and the branch history
 - [Design](DESIGN.md): architecture and domain diagrams, pipeline order, middleware versus filters, threats and mitigations, auditing, concurrency, C# 14 features, SOLID mapping
 - [Request flow](docs/architecture.md): a counter sale end to end
@@ -630,6 +660,26 @@ The four tests changed in Week 5 Milestone 2 take the date from a `FixedTimeProv
 - `SqlTestHost` stamps sales and voids at 10:00 UTC on `SqlTestHost.BusinessDate` (2026-01-15), so the `SqlScriptTests` daily-sales tests no longer read `DateTime.UtcNow` and cannot fail when a run crosses midnight UTC.
 - `DailySalesReportsControllerTests` replaces the Web application's `TimeProvider`, so the dashboard's "today" is the report date in `Dashboard_ShowsTodaysSalesRoundedLikeTheDailySalesReport`.
 - `StaffPasswordHashingTests.DummyCredential_HasTheSameWorkFactorAsACreatedCredential` replaces a wall-clock timing comparison. `StaffPasswordHashVerifier.PerformDummyVerification` now checks the password against `DummyCredential`, an internal credential that no password matches, so the unknown-account path does the same work as a real check by construction, and the test compares their hash parameters instead of their run times.
+
+### Final Week 6 test run
+
+**2026-12-14, branch `week6-security-admin` with all Week 6 work:** `dotnet test ApexPost.slnx -c Release` (18:45–18:48 UTC) built with **0 warnings and 0 errors** and gave **1,831 passed, 0 failed, 0 skipped**. The full console output is in [docs/week6/week6-final-test-run.txt](docs/week6/week6-final-test-run.txt).
+
+| Project | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| ApexPost.Domain.Tests | 286 | 0 | 0 |
+| ApexPost.Application.Tests | 162 | 0 | 0 |
+| ApexPost.Infrastructure.Tests | 264 | 0 | 0 |
+| ApexPost.Admin.Tests | 83 | 0 | 0 |
+| ApexPost.Courier.Offline.Tests | 88 | 0 | 0 |
+| ApexPost.Courier.Sync.Tests | 215 | 0 | 0 |
+| ApexPost.Courier.Console.Tests | 15 | 0 | 0 |
+| ApexPost.Specs | 26 | 0 | 0 |
+| ApexPost.Api.IntegrationTests | 375 | 0 | 0 |
+| ApexPost.Web.IntegrationTests | 317 | 0 | 0 |
+| **Total** | **1,831** | **0** | **0** |
+
+`RunDemoScriptTests` needs port 7034 to be free: with the Web app running, one of its cases stops at the port check and fails, so stop the apps before a full run.
 
 ### Final Week 5 test run
 

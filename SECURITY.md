@@ -86,12 +86,14 @@ The same rules apply to `/api/v1` (deprecated), its unversioned alias `/api/ship
 | Upload scans | `POST …/shipments/{trackingNumber}/scans` | `[Authorize(Roles = "Courier")]` and `[RequireOwnScans]` | 401 | 403 |
 | Scan history | `GET …/shipments/{trackingNumber}/scans` | `[Authorize]`: any authenticated user | 401 | — |
 | Partner tracking (v2 only) | `GET /api/v2/partner/shipments/{trackingNumber}` | `[AllowAnonymous]` for bearer tokens; a valid `X-Api-Key` (see D3) | 401 without a valid key | — |
+| Staff sign-in (v2 only, Week 6) | `POST /api/v2/auth/token` | `[AllowAnonymous]`; a valid staff ID and password, rate limited per client address | 401 for wrong credentials; 429 above the limit | — |
 | Anything else | Any other request | Fallback policy: any authenticated user | 401 | — |
 
 The roles follow who does the work. A courier in the field moves a shipment along and uploads its scans. Office administrators create, edit and delete shipments. Anyone signed in may list shipments and read one shipment and its scans: the brief opens every GET to any authenticated user, and the Week 4 review corrected the list, which had been Admin-only. A token with both roles may do both.
 
-**Fallback policy:** `AddAuthorizationBuilder().SetFallbackPolicy(...)` requires an authenticated user for every endpoint without an authorization attribute of its own, and for every request that matches no endpoint at all. A future endpoint is therefore protected even if someone forgets `[Authorize]`. Three things opt out with `AllowAnonymous`:
+**Fallback policy:** `AddAuthorizationBuilder().SetFallbackPolicy(...)` requires an authenticated user for every endpoint without an authorization attribute of its own, and for every request that matches no endpoint at all. A future endpoint is therefore protected even if someone forgets `[Authorize]`. Four things opt out with `AllowAnonymous`:
 - the partner route, which has its own key check,
+- the staff sign-in, `POST /api/v2/auth/token` (Week 6), which checks a staff ID and password with the Week 2 `StaffAuthenticationService` and is rate limited per client address. An Administrator's token has the Admin role, any other staff member's the Staff role, which only the reads accept. See [API-NOTES.md](API-NOTES.md#staff-sign-in-week-6-part-b),
 - `POST /dev/token` (Development only),
 - the Development OpenAPI documents and Swagger UI, so the Authorize button can be reached.
 

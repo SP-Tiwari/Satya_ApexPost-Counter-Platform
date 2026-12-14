@@ -29,7 +29,7 @@ try
 }
 catch (HttpRequestException exception)
 {
-	Console.Error.WriteLine(
+	await Console.Error.WriteLineAsync(
 		$"The API could not be reached at {builder.Configuration[ApexPostApiClientRegistration.BaseUrlKey]}: {exception.Message}");
 	return 1;
 }

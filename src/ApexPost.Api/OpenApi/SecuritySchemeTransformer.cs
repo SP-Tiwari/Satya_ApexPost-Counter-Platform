@@ -9,7 +9,7 @@ namespace ApexPost.Api.OpenApi;
 // Authorize button and sends the credentials with "Try it out".
 // - "Bearer": an HTTP bearer JWT, required by every operation that is not
 //   [AllowAnonymous]: those with [Authorize], and those the fallback policy
-//   covers.
+//   covers. The staff sign-in (version 2) is anonymous, so it lists none.
 // - "PartnerApiKey": the X-Api-Key header, required by the partner operation
 //   (version 2 only).
 // A document declares only the schemes its operations use, and each operation
@@ -43,8 +43,9 @@ internal sealed class SecuritySchemeTransformer : IOpenApiDocumentTransformer, I
 				Scheme = "bearer",
 				BearerFormat = "JWT",
 				Description =
-					"A JWT access token with a Courier or Admin role claim and, for couriers, a courierId claim. " +
-					"In Development, issue one with dotnet user-jwts or POST /dev/token."
+					"A JWT access token with a Courier, Admin or Staff role claim and, for couriers, a courierId claim. " +
+					"Staff sign in with POST /api/v2/auth/token. " +
+					"In Development, a token can also be issued with dotnet user-jwts or POST /dev/token."
 			};
 		}
 		if (schemes.Contains(PartnerApiKeyScheme))
@@ -79,8 +80,11 @@ internal sealed class SecuritySchemeTransformer : IOpenApiDocumentTransformer, I
 
 	// The partner key for the partner route; otherwise a bearer token unless
 	// the endpoint is anonymous (the fallback policy covers the rest).
-	private static string? SchemeOf(IList<object> metadata) =>
-		metadata.OfType<RequirePartnerApiKeyAttribute>().Any() ? PartnerApiKeyScheme
-		: metadata.OfType<IAllowAnonymous>().Any() ? null
-		: BearerScheme;
+	private static string? SchemeOf(IList<object> metadata)
+	{
+		if (metadata.OfType<RequirePartnerApiKeyAttribute>().Any())
+			return PartnerApiKeyScheme;
+
+		return metadata.OfType<IAllowAnonymous>().Any() ? null : BearerScheme;
+	}
 }

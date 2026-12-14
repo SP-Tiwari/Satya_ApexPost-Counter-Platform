@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using ApexPost.Application.Persistence;
 using ApexPost.Application.Security;
 using ApexPost.Domain.Entities;
@@ -421,9 +420,7 @@ public sealed class StaffAuthenticationIntegrationTests : IAsyncLifetime
 		var response = await client.GetAsync("/Account/SignIn");
 		Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
 		var html = await response.Content.ReadAsStringAsync();
-		var match = Regex.Match(
-			html,
-			"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"");
+		var match = HtmlPatterns.AntiforgeryToken().Match(html);
 		Assert.True(match.Success, "The sign-in form should contain an antiforgery token.");
 		return match.Groups[1].Value;
 	}

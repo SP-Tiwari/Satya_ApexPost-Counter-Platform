@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Application.Events;
 using ApexPost.Domain.Events;
 
@@ -24,6 +25,10 @@ public sealed class StockAdjustmentApplicationService
 	private readonly int? _lowStockThreshold;
 	private readonly TimeProvider _timeProvider;
 
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = "Composition-root constructor: each parameter is a separately registered dependency or configuration value; the optional ones keep the existing test call sites valid.")]
 	public StockAdjustmentApplicationService(
 		IStaffRepository staff,
 		IBranchRepository branches,
@@ -92,10 +97,7 @@ public sealed class StockAdjustmentApplicationService
 			_ = await FindBranchAsync(staff.HomeBranchCode, token)
 				.ConfigureAwait(false);
 
-			if (quantityChange == 0 || quantityChange == int.MinValue)
-				throw new ArgumentOutOfRangeException(
-					nameof(quantityChange),
-					"Stock adjustment must be a non-zero supported quantity.");
+			EnsureSupportedQuantity(quantityChange);
 
 			var sku = new Sku(productSku);
 			_ = await _products.FindBySkuAsync(sku, token).ConfigureAwait(false)
@@ -135,6 +137,16 @@ public sealed class StockAdjustmentApplicationService
 		}, cancellationToken).ConfigureAwait(false);
 
 		_events?.Publish(committedEvents);
+	}
+
+	// Checked after the staff and branch, inside the transaction, so the order
+	// of the errors a caller sees does not change.
+	private static void EnsureSupportedQuantity(int quantityChange)
+	{
+		if (quantityChange == 0 || quantityChange == int.MinValue)
+			throw new ArgumentOutOfRangeException(
+				nameof(quantityChange),
+				"Stock adjustment must be a non-zero supported quantity.");
 	}
 
 	private async Task<Staff> FindActiveBranchManagerAsync(

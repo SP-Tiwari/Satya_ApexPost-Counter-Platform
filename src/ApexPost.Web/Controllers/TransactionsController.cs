@@ -46,7 +46,7 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 	[Authorize(Policy = ApexPostPolicies.BranchManagerOnly)]
 	public async Task<IActionResult> Index(CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -83,7 +83,7 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 	public async Task<IActionResult> Create(
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 		try
@@ -122,8 +122,55 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 			AuditActionFilter.AddAuditValue(
 				HttpContext, "transactionId", model.TransactionId.ToString());
 
-		// Goods rows arrive as parallel GoodsSku/GoodsQuantity lists; rows with
-		// neither a product nor a quantity are blank and ignored.
+		var (goodsLines, hasGoods) = ReadGoodsLines(model);
+
+		if (string.IsNullOrWhiteSpace(model.CounterTerminalId))
+			ModelState.AddModelError(
+				nameof(model.CounterTerminalId), "Select a counter terminal.");
+		if (string.IsNullOrWhiteSpace(model.PaymentMethod))
+			ModelState.AddModelError(
+				nameof(model.PaymentMethod), "Select a payment method.");
+
+		// Each is built only when every error recorded so far, including the
+		// goods and counter errors above, leaves the form valid.
+		var shippingRequest = model.IncludeShipping ? ReadShipping(model) : null;
+		var moneyOrderRequest = model.IncludeMoneyOrder ? ReadMoneyOrder(model) : null;
+
+		if (!hasGoods && !model.IncludeShipping && !model.IncludeMoneyOrder)
+			ModelState.AddModelError(
+				string.Empty,
+				"Add at least one goods item, shipping service, or money order.");
+
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
+		if (string.IsNullOrWhiteSpace(staffId))
+			return Forbid();
+
+		if (!_mixedBaskets.HasTaxRates)
+			ModelState.AddModelError(
+				string.Empty,
+				"Configure transaction tax rates before processing transactions.");
+
+		if (!ModelState.IsValid)
+		{
+			Response.StatusCode = StatusCodes.Status400BadRequest;
+			return View(await BuildCreateViewModelAsync(
+				model, staffId, cancellationToken));
+		}
+
+		return await ProcessBasketAsync(
+			model,
+			staffId,
+			goodsLines,
+			shippingRequest,
+			moneyOrderRequest,
+			cancellationToken);
+	}
+
+	// Goods rows arrive as parallel GoodsSku/GoodsQuantity lists; rows with
+	// neither a product nor a quantity are blank and ignored.
+	private (List<GoodsBasketRequest> Lines, bool HasGoods) ReadGoodsLines(
+		CreateTransactionViewModel model)
+	{
 		var goodsLines = new List<GoodsBasketRequest>();
 		var hasGoods = false;
 		var goodsRowCount = Math.Max(
@@ -150,113 +197,94 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 				goodsLines.Add(new GoodsBasketRequest(sku, quantity.Value));
 		}
 
-		if (string.IsNullOrWhiteSpace(model.CounterTerminalId))
+		return (goodsLines, hasGoods);
+	}
+
+	private ShippingBasketRequest? ReadShipping(CreateTransactionViewModel model)
+	{
+		if (model.ShippingType is null ||
+			!Enum.IsDefined(model.ShippingType.Value))
 			ModelState.AddModelError(
-				nameof(model.CounterTerminalId), "Select a counter terminal.");
-		if (string.IsNullOrWhiteSpace(model.PaymentMethod))
+				nameof(model.ShippingType), "Select a valid shipping type.");
+		if (model.ServiceLevel is null ||
+			!Enum.IsDefined(model.ServiceLevel.Value))
 			ModelState.AddModelError(
-				nameof(model.PaymentMethod), "Select a payment method.");
-
-		ShippingBasketRequest? shippingRequest = null;
-		if (model.IncludeShipping)
-		{
-			if (model.ShippingType is null ||
-				!Enum.IsDefined(model.ShippingType.Value))
-				ModelState.AddModelError(
-					nameof(model.ShippingType), "Select a valid shipping type.");
-			if (model.ServiceLevel is null ||
-				!Enum.IsDefined(model.ServiceLevel.Value))
-				ModelState.AddModelError(
-					nameof(model.ServiceLevel), "Select a valid service level.");
-			if (string.IsNullOrWhiteSpace(model.DestinationZone))
-				ModelState.AddModelError(
-					nameof(model.DestinationZone),
-					"Select a destination zone.");
-			if (model.WeightKilograms is not > 0m)
-				ModelState.AddModelError(
-					nameof(model.WeightKilograms),
-					"Weight must be greater than zero.");
-			if (model.LengthCm is not > 0m)
-				ModelState.AddModelError(
-					nameof(model.LengthCm),
-					"Length must be greater than zero.");
-			if (model.WidthCm is not > 0m)
-				ModelState.AddModelError(
-					nameof(model.WidthCm),
-					"Width must be greater than zero.");
-			if (model.HeightCm is not > 0m)
-				ModelState.AddModelError(
-					nameof(model.HeightCm),
-					"Height must be greater than zero.");
-
-			if (ModelState.IsValid)
-			{
-				shippingRequest = new ShippingBasketRequest(
-					model.ShippingType!.Value,
-					model.WeightKilograms!.Value,
-					model.LengthCm!.Value,
-					model.WidthCm!.Value,
-					model.HeightCm!.Value,
-					model.DestinationZone!,
-					model.ServiceLevel!.Value);
-			}
-		}
-
-		MoneyOrderBasketRequest? moneyOrderRequest = null;
-		if (model.IncludeMoneyOrder)
-		{
-			if (model.MoneyOrderAmount is not > 0m)
-				ModelState.AddModelError(
-					nameof(model.MoneyOrderAmount),
-					"Enter a money-order amount greater than zero.");
-			if (string.IsNullOrWhiteSpace(model.MoneyOrderSender))
-				ModelState.AddModelError(
-					nameof(model.MoneyOrderSender), "Enter the sender.");
-			if (string.IsNullOrWhiteSpace(model.MoneyOrderRecipient))
-				ModelState.AddModelError(
-					nameof(model.MoneyOrderRecipient), "Enter the recipient.");
-			if (string.IsNullOrWhiteSpace(model.MoneyOrderDocumentType) !=
-				string.IsNullOrWhiteSpace(model.MoneyOrderDocumentIdentifier))
-				ModelState.AddModelError(
-					nameof(model.MoneyOrderDocumentType),
-					"Enter both the identity document type and number, or neither.");
-
-			if (ModelState.IsValid)
-			{
-				moneyOrderRequest = new MoneyOrderBasketRequest(
-					model.MoneyOrderAmount!.Value,
-					model.MoneyOrderSender!,
-					model.MoneyOrderRecipient!,
-					string.IsNullOrWhiteSpace(model.MoneyOrderDocumentType)
-						? null
-						: model.MoneyOrderDocumentType,
-					string.IsNullOrWhiteSpace(model.MoneyOrderDocumentIdentifier)
-						? null
-						: model.MoneyOrderDocumentIdentifier);
-			}
-		}
-
-		if (!hasGoods && !model.IncludeShipping && !model.IncludeMoneyOrder)
+				nameof(model.ServiceLevel), "Select a valid service level.");
+		if (string.IsNullOrWhiteSpace(model.DestinationZone))
 			ModelState.AddModelError(
-				string.Empty,
-				"Add at least one goods item, shipping service, or money order.");
-
-		var staffId = User.FindFirst("StaffId")?.Value;
-		if (string.IsNullOrWhiteSpace(staffId))
-			return Forbid();
-
-		if (!_mixedBaskets.HasTaxRates)
+				nameof(model.DestinationZone),
+				"Select a destination zone.");
+		if (model.WeightKilograms is not > 0m)
 			ModelState.AddModelError(
-				string.Empty,
-				"Configure transaction tax rates before processing transactions.");
+				nameof(model.WeightKilograms),
+				"Weight must be greater than zero.");
+		if (model.LengthCm is not > 0m)
+			ModelState.AddModelError(
+				nameof(model.LengthCm),
+				"Length must be greater than zero.");
+		if (model.WidthCm is not > 0m)
+			ModelState.AddModelError(
+				nameof(model.WidthCm),
+				"Width must be greater than zero.");
+		if (model.HeightCm is not > 0m)
+			ModelState.AddModelError(
+				nameof(model.HeightCm),
+				"Height must be greater than zero.");
 
 		if (!ModelState.IsValid)
-		{
-			Response.StatusCode = StatusCodes.Status400BadRequest;
-			return View(await BuildCreateViewModelAsync(
-				model, staffId, cancellationToken));
-		}
+			return null;
 
+		return new ShippingBasketRequest(
+			model.ShippingType!.Value,
+			model.WeightKilograms!.Value,
+			model.LengthCm!.Value,
+			model.WidthCm!.Value,
+			model.HeightCm!.Value,
+			model.DestinationZone!,
+			model.ServiceLevel!.Value);
+	}
+
+	private MoneyOrderBasketRequest? ReadMoneyOrder(CreateTransactionViewModel model)
+	{
+		if (model.MoneyOrderAmount is not > 0m)
+			ModelState.AddModelError(
+				nameof(model.MoneyOrderAmount),
+				"Enter a money-order amount greater than zero.");
+		if (string.IsNullOrWhiteSpace(model.MoneyOrderSender))
+			ModelState.AddModelError(
+				nameof(model.MoneyOrderSender), "Enter the sender.");
+		if (string.IsNullOrWhiteSpace(model.MoneyOrderRecipient))
+			ModelState.AddModelError(
+				nameof(model.MoneyOrderRecipient), "Enter the recipient.");
+		if (string.IsNullOrWhiteSpace(model.MoneyOrderDocumentType) !=
+			string.IsNullOrWhiteSpace(model.MoneyOrderDocumentIdentifier))
+			ModelState.AddModelError(
+				nameof(model.MoneyOrderDocumentType),
+				"Enter both the identity document type and number, or neither.");
+
+		if (!ModelState.IsValid)
+			return null;
+
+		return new MoneyOrderBasketRequest(
+			model.MoneyOrderAmount!.Value,
+			model.MoneyOrderSender!,
+			model.MoneyOrderRecipient!,
+			string.IsNullOrWhiteSpace(model.MoneyOrderDocumentType)
+				? null
+				: model.MoneyOrderDocumentType,
+			string.IsNullOrWhiteSpace(model.MoneyOrderDocumentIdentifier)
+				? null
+				: model.MoneyOrderDocumentIdentifier);
+	}
+
+	private async Task<IActionResult> ProcessBasketAsync(
+		CreateTransactionViewModel model,
+		string staffId,
+		List<GoodsBasketRequest> goodsLines,
+		ShippingBasketRequest? shippingRequest,
+		MoneyOrderBasketRequest? moneyOrderRequest,
+		CancellationToken cancellationToken)
+	{
 		try
 		{
 			IReadOnlyList<ShippingBasketRequest> shipments = shippingRequest is null
@@ -335,7 +363,7 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 		Guid transactionId,
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -365,7 +393,7 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 		Guid transactionId,
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -415,7 +443,7 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 		Guid transactionId,
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -470,7 +498,6 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 		CancellationToken cancellationToken) =>
 		ChangeStatusAsync(
 			transactionId,
-			model,
 			"Transaction voided.",
 			(staffId, token) => _transactions.VoidAsync(
 				staffId, new VoidTransactionCommand(transactionId, model.Reason), token),
@@ -486,7 +513,6 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 		CancellationToken cancellationToken) =>
 		ChangeStatusAsync(
 			transactionId,
-			model,
 			"Transaction refunded.",
 			(staffId, token) => _transactions.RefundAsync(
 				staffId, new RefundTransactionCommand(transactionId, model.Reason), token),
@@ -494,7 +520,6 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 
 	private async Task<IActionResult> ChangeStatusAsync(
 		Guid transactionId,
-		TransactionActionViewModel model,
 		string successMessage,
 		Func<string, CancellationToken, Task> changeStatus,
 		CancellationToken cancellationToken)
@@ -502,7 +527,7 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 		if (transactionId == Guid.Empty)
 			return BadRequest();
 
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -566,7 +591,7 @@ public sealed class TransactionsController : Controller, IInvalidModelStateHandl
 			transactionId == Guid.Empty)
 			return BadRequest();
 
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 

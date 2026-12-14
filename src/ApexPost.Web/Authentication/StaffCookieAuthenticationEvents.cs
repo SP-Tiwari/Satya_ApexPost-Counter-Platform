@@ -12,7 +12,7 @@ public sealed class StaffCookieAuthenticationEvents(
 	public override async Task ValidatePrincipal(
 		CookieValidatePrincipalContext context)
 	{
-		var staffId = context.Principal?.FindFirst("StaffId")?.Value;
+		var staffId = context.Principal?.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		var role = context.Principal?.FindFirst("Role")?.Value;
 		var branchCode = context.Principal?.FindFirst("BranchCode")?.Value;
 

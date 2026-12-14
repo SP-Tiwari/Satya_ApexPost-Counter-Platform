@@ -281,7 +281,7 @@ internal sealed class SnapshotStore
 	}
 
 	private static IReadOnlyList<T> Copy<T>(IEnumerable<T> values) =>
-		Array.AsReadOnly(values.ToArray());
+		[.. values];
 
 	private static T? Single<T>(IEnumerable<T> matches)
 		where T : class

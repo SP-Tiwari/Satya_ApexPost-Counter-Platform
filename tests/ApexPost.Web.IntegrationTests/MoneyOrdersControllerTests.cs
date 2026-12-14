@@ -1,7 +1,6 @@
 using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
-using System.Text.RegularExpressions;
 using ApexPost.Application.Persistence;
 using ApexPost.Domain.Entities;
 using ApexPost.Domain.Enums;
@@ -352,15 +351,9 @@ public sealed class MoneyOrdersControllerTests : IAsyncLifetime
 		var response = await client.GetAsync("/Transactions/Create");
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 		var html = await response.Content.ReadAsStringAsync();
-		var token = Regex.Match(
-			html,
-			"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")
-			.Groups[1].Value;
+		var token = HtmlPatterns.AntiforgeryToken().Match(html).Groups[1].Value;
 		Assert.False(string.IsNullOrWhiteSpace(token));
-		var transactionId = Regex.Match(
-			html,
-			"name=\"TransactionId\"[^>]*value=\"([A-Fa-f0-9-]+)\"")
-			.Groups[1].Value;
+		var transactionId = HtmlPatterns.TransactionId().Match(html).Groups[1].Value;
 		return (Guid.Parse(transactionId), token);
 	}
 

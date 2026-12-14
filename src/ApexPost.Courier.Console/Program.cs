@@ -85,7 +85,7 @@ try
 }
 catch (Exception exception) when (exception is InvalidOperationException or PlatformNotSupportedException)
 {
-	System.Console.Error.WriteLine(exception.Message);
+	await System.Console.Error.WriteLineAsync(exception.Message);
 	return 1;
 }
 

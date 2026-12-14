@@ -29,8 +29,8 @@ public sealed class StartupConfigurationTests : IAsyncLifetime
 	{
 		await using var factory = CreateFactory([]);
 
-		var configuration = Assert.IsAssignableFrom<IConfigurationRoot>(
-			factory.Services.GetRequiredService<IConfiguration>());
+		var configuration = Assert.IsType<IConfigurationRoot>(
+			factory.Services.GetRequiredService<IConfiguration>(), exactMatch: false);
 
 		Assert.DoesNotContain(
 			configuration.Providers.OfType<JsonConfigurationProvider>(),

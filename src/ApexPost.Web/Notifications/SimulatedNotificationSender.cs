@@ -23,7 +23,11 @@ public sealed class SimulatedNotificationSender(
 	}
 
 	private void OnTransactionCompleted(
-		object? sender, TransactionCompletedEvent domainEvent) =>
+		object? sender, TransactionCompletedEvent domainEvent)
+	{
+		if (!logger.IsEnabled(LogLevel.Information))
+			return;
+
 		logger.LogInformation(
 			"Transaction {TransactionId} completed at branch {BranchCode} by staff {StaffId} for {Total} {Currency}.",
 			domainEvent.TransactionId,
@@ -31,6 +35,7 @@ public sealed class SimulatedNotificationSender(
 			domainEvent.StaffId,
 			domainEvent.Total.Amount,
 			domainEvent.Total.Currency);
+	}
 
 	private void OnStockLow(object? sender, StockLowEvent domainEvent) =>
 		logger.LogWarning(
@@ -41,7 +46,11 @@ public sealed class SimulatedNotificationSender(
 			domainEvent.Notification.Threshold);
 
 	private void OnMoneyOrderIssued(
-		object? sender, MoneyOrderIssuedEvent domainEvent) =>
+		object? sender, MoneyOrderIssuedEvent domainEvent)
+	{
+		if (!logger.IsEnabled(LogLevel.Information))
+			return;
+
 		logger.LogInformation(
 			"Money order {MoneyOrderId} issued in transaction {TransactionId} at branch {BranchCode} for {Amount} {Currency}.",
 			domainEvent.MoneyOrderId,
@@ -49,6 +58,7 @@ public sealed class SimulatedNotificationSender(
 			domainEvent.BranchCode.Value,
 			domainEvent.Amount.Amount,
 			domainEvent.Amount.Currency);
+	}
 
 	private void OnHighValueMoneyOrderIssued(
 		object? sender, HighValueMoneyOrderIssuedEvent domainEvent) =>

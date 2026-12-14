@@ -83,7 +83,7 @@ public sealed class ApiKeyAndIpRestrictionMiddleware
 		return configuredPrefixes.Select(prefix =>
 		{
 			if (string.IsNullOrWhiteSpace(prefix) ||
-				!prefix.StartsWith("/", StringComparison.Ordinal) ||
+				!prefix.StartsWith('/') ||
 				prefix.StartsWith("//", StringComparison.Ordinal) ||
 				prefix.Contains('?') ||
 				prefix.Contains('#') ||

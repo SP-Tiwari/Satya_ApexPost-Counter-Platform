@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Week 6 Part B: the ApexPost admin panel. A Blazor Web App (static
+       server-side rendering, with Interactive Server for one component) whose
+       only backend is the ApexPost API, called through the generated typed
+       client in ApexPost.Client. It has no reference to the data layer and no
+       database access. See ADMIN-PANEL.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ApexPost.Client\ApexPost.Client.csproj" />
+    <ProjectReference Include="..\ApexPost.Observability\ApexPost.Observability.csproj" />
+  </ItemGroup>
+
+</Project>

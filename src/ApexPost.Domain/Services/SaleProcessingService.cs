@@ -1,7 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Domain;
 
 namespace ApexPost.Domain.Services;
 
+[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = DesignJustifications.StatelessDomainObject)]
+[SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = DesignJustifications.StatelessDomainObject)]
 public sealed class SaleProcessingService
 {
 	public void ProcessSale(

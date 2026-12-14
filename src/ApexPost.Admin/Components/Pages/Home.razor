@@ -1,0 +1,73 @@
+@page "/"
+@inject IApexPostApiClient Api
+@inject NavigationManager Navigation
+
+@* Static server-side rendering. The dashboard counts shipments per status
+   with the list endpoint (page size 1, reading only totalCount), so it needs
+   nothing the API does not already offer. *@
+
+<PageTitle>Dashboard · ApexPost Admin</PageTitle>
+
+<h1 class="h3 mb-3">Dashboard</h1>
+
+<AuthorizeView Roles="@StaffPrincipal.StaffRole">
+    <div class="alert alert-secondary" role="status" data-testid="read-only-notice">
+        You have read-only access: you can view shipments and their scans. Only administrators can change them.
+    </div>
+</AuthorizeView>
+
+<ApiErrorAlert Problem="problem" />
+
+@if (counts is not null)
+{
+    <div class="row g-3" data-testid="status-counts">
+        <div class="col-6 col-md-4 col-lg-3">
+            <a class="card text-decoration-none h-100" href="shipments">
+                <div class="card-body">
+                    <div class="text-body-secondary small">All shipments</div>
+                    <div class="fs-3 fw-semibold">@total</div>
+                </div>
+            </a>
+        </div>
+        @foreach (var (status, count) in counts)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <a class="card text-decoration-none h-100" href="@($"shipments?status={status}")">
+                    <div class="card-body">
+                        <div class="small"><StatusBadge Status="status" /></div>
+                        <div class="fs-3 fw-semibold">@count</div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private IReadOnlyList<(ShipmentStatus Status, int Count)>? counts;
+    private int total;
+    private ApiProblem? problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var statuses = Enum.GetValues<ShipmentStatus>();
+            var pages = await Task.WhenAll(
+                statuses.Select(status => Api.ListShipmentsAsync(1, 1, status, null))
+                    .Prepend(Api.ListShipmentsAsync(1, 1, null, null)));
+            total = pages[0].TotalCount;
+            counts = statuses.Select((status, index) => (status, pages[index + 1].TotalCount)).ToArray();
+        }
+        catch (Exception exception) when (ApiProblem.From(exception) is { } failure)
+        {
+            if (failure.IsUnauthorized)
+                await StaffSession.EndExpiredAsync(HttpContext, Navigation);
+            else
+                problem = failure;
+        }
+    }
+}

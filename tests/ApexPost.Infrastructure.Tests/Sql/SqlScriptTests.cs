@@ -17,9 +17,28 @@ namespace ApexPost.Infrastructure.Tests.Sql;
 // Runs the files in /sql against the disposable database, and compares each
 // report with the Domain's report services over the same rows.
 [Collection(SqlCollection.Name)]
-public sealed class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
+public sealed partial class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
 {
 	private const string DemoBranch = "DM01";
+
+	// The tables an EF Core sale writes, in the order the save must write them.
+	private static readonly string[] SaleWriteOrder =
+	[
+		"UPDATE [BranchStock]",
+		"INSERT INTO [CounterTransactions]",
+		"INSERT INTO [Payments]",
+		"INSERT INTO [TransactionLines]",
+		"[TransactionTaxRates]"
+	];
+
+	// Statements the least-privilege probe user must not be able to run.
+	private static readonly string[] ForbiddenProbeStatements =
+	[
+		"DELETE FROM dbo.Payments",
+		"UPDATE dbo.AuditEntries SET Action = 'x'",
+		"UPDATE dbo.Payments SET Amount = 1",
+		"DROP TABLE dbo.AuditEntries"
+	];
 	private const string DemoSku = "DEMO-SKU-001";
 	private const string DemoManager = "demo-staff-02";
 	private const string ProbeUser = "apexpost_probe";
@@ -337,13 +356,13 @@ public sealed class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
 	{
 		var script = ReadScript("schema", "ApexPostDb-idempotent.sql");
 
-		Assert.Equal(3, Regex.Count(script, @"CREATE OR ALTER PROCEDURE"));
-		Assert.Equal(3, Regex.Count(script, @"EXEC\(N'--"));
+		Assert.Equal(3, CreateOrAlterProcedure().Count(script));
+		Assert.Equal(3, ExecBlock().Count(script));
 
 		// A plain "ALTER PROCEDURE" would also match inside CREATE OR ALTER PROCEDURE.
-		var alter = Assert.Single(Regex.Matches(script, @"(?<!OR )ALTER PROCEDURE (dbo\.\w+)"));
+		var alter = Assert.Single(AlterProcedure().Matches(script));
 		Assert.Equal("dbo.usp_DailyBranchSales", alter.Groups[1].Value);
-		Assert.Equal(1, Regex.Count(script, @"EXEC sp_executesql N'--"));
+		Assert.Equal(1, ExecuteSqlBlock().Count(script));
 
 		var recompile = ProcedureMigrationTests.MigrationBlock(
 			script, ProcedureMigrationTests.RecompileId);
@@ -526,14 +545,7 @@ public sealed class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
 		var commands = await CaptureCommandsAsync(() => SellAsync(Packaging, 1));
 
 		var save = Assert.Single(commands, sql => sql.Contains("UPDATE [BranchStock]"));
-		var positions = new[]
-		{
-			"UPDATE [BranchStock]",
-			"INSERT INTO [CounterTransactions]",
-			"INSERT INTO [Payments]",
-			"INSERT INTO [TransactionLines]",
-			"[TransactionTaxRates]"
-		}.Select(table => save.IndexOf(table, StringComparison.Ordinal)).ToArray();
+		var positions = SaleWriteOrder.Select(table => save.IndexOf(table, StringComparison.Ordinal)).ToArray();
 
 		Assert.DoesNotContain(-1, positions);
 		Assert.Equal(positions.Order(), positions);
@@ -584,13 +596,7 @@ public sealed class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
 					.AdjustStockAsync(Branch.Value, Stationery.Value, 1, "Count", ManagerId);
 				Assert.Equal(10, result.NewQuantity);
 
-				foreach (var forbidden in new[]
-				{
-					"DELETE FROM dbo.Payments",
-					"UPDATE dbo.AuditEntries SET Action = 'x'",
-					"UPDATE dbo.Payments SET Amount = 1",
-					"DROP TABLE dbo.AuditEntries"
-				})
+				foreach (var forbidden in ForbiddenProbeStatements)
 				{
 					var exception = await Assert.ThrowsAsync<SqlException>(
 						() => context.Database.ExecuteSqlRawAsync(forbidden));
@@ -639,7 +645,7 @@ public sealed class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
 	}
 
 	internal static string Normalize(string sql) =>
-		Regex.Replace(sql.ReplaceLineEndings("\n").Trim(), @"CREATE\s+(OR ALTER\s+)?PROCEDURE", "CREATE PROCEDURE");
+		CreateProcedure().Replace(sql.ReplaceLineEndings("\n").Trim(), "CREATE PROCEDURE");
 
 	internal static string ReadScript(params string[] path) =>
 		File.ReadAllText(Path.Combine([AppContext.BaseDirectory, "sql", .. path]));
@@ -665,7 +671,7 @@ public sealed class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
 		host.InRequestAsync(services =>
 			call(services.GetRequiredService<IStoredProcedures>()));
 
-	private Task SellAsync(
+	private Task<Guid> SellAsync(
 		ApexPost.Domain.ValueObjects.Sku sku,
 		int quantity,
 		bool withShippingAndMoneyOrder = false) =>
@@ -799,4 +805,19 @@ public sealed class SqlScriptTests(SqlTestHost host) : IAsyncLifetime
 				_subscriptions.ForEach(subscription => subscription.Dispose());
 		}
 	}
+
+	[GeneratedRegex("CREATE OR ALTER PROCEDURE")]
+	private static partial Regex CreateOrAlterProcedure();
+
+	[GeneratedRegex(@"EXEC\(N'--")]
+	private static partial Regex ExecBlock();
+
+	[GeneratedRegex(@"(?<!OR )ALTER PROCEDURE (dbo\.\w+)")]
+	private static partial Regex AlterProcedure();
+
+	[GeneratedRegex("EXEC sp_executesql N'--")]
+	private static partial Regex ExecuteSqlBlock();
+
+	[GeneratedRegex(@"CREATE\s+(OR ALTER\s+)?PROCEDURE")]
+	private static partial Regex CreateProcedure();
 }

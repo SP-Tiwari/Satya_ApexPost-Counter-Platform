@@ -1,0 +1,33 @@
+# dotnet list ApexPost.slnx package --vulnerable --include-transitive
+# Run: 2026-12-13T12:26Z, working tree of branch week6-security-admin
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+The given project `ApexPost.Admin` has no vulnerable packages given the current sources.
+The given project `ApexPost.Api` has no vulnerable packages given the current sources.
+The given project `ApexPost.Application` has no vulnerable packages given the current sources.
+The given project `ApexPost.Client.Consumer` has no vulnerable packages given the current sources.
+The given project `ApexPost.Client` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Console` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Domain` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Harness` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Sync` has no vulnerable packages given the current sources.
+The given project `ApexPost.Domain` has no vulnerable packages given the current sources.
+The given project `ApexPost.Infrastructure` has no vulnerable packages given the current sources.
+The given project `ApexPost.Web` has no vulnerable packages given the current sources.
+The given project `ApexPost.Admin.Tests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Api.IntegrationTests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Application.Tests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Console.Tests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Offline.Tests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Courier.Sync.Tests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Domain.Tests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Infrastructure.Tests` has no vulnerable packages given the current sources.
+The given project `ApexPost.Specs` has no vulnerable packages given the current sources.
+The given project `ApexPost.Web.IntegrationTests` has no vulnerable packages given the current sources.

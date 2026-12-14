@@ -18,7 +18,7 @@ namespace ApexPost.Infrastructure.Tests.Sql;
 // The indexes ADR 0024 chose, read back from what the migrations really built.
 // The measurements in PERFORMANCE.md only hold for these exact definitions.
 [Collection(SqlCollection.Name)]
-public sealed class IndexDefinitionTests(SqlTestHost host) : IAsyncLifetime
+public sealed partial class IndexDefinitionTests(SqlTestHost host) : IAsyncLifetime
 {
 	private const string TransactionIndex =
 		"CounterTransactions.IX_CounterTransactions_BranchCode_OccurredAtUtc (BranchCode,OccurredAtUtc) INCLUDE (Currency,Status)";
@@ -270,7 +270,7 @@ public sealed class IndexDefinitionTests(SqlTestHost host) : IAsyncLifetime
 	private static IModel DesignTimeModel(IServiceProvider services) =>
 		services.GetRequiredService<ApexPostDbContext>().GetService<IDesignTimeModel>().Model;
 
-	private static IEnumerable<string> ModelIndexes(IModel model) =>
+	private static string[] ModelIndexes(IModel model) =>
 		Sorted([.. model.GetEntityTypes()
 			.Where(entity => entity.GetTableName() is not null)
 			.SelectMany(entity =>
@@ -305,12 +305,18 @@ public sealed class IndexDefinitionTests(SqlTestHost host) : IAsyncLifetime
 			.Single(item => item.index.GetDatabaseName() == name);
 
 	private static string WithoutIncludes(string definition) =>
-		Regex.Replace(definition, @" INCLUDE \([^)]*\)", string.Empty);
+		IncludeClause().Replace(definition, string.Empty);
 
 	private static string[] Includes(string definition) =>
-		Regex.Match(definition, @"INCLUDE \(([^)]*)\)").Groups[1].Value
+		IncludedColumns().Match(definition).Groups[1].Value
 			.Split(',', StringSplitOptions.RemoveEmptyEntries);
 
 	private static string[] Sorted(IEnumerable<string> definitions) =>
 		[.. definitions.Order(StringComparer.Ordinal)];
+
+	[GeneratedRegex(@" INCLUDE \([^)]*\)")]
+	private static partial Regex IncludeClause();
+
+	[GeneratedRegex(@"INCLUDE \(([^)]*)\)")]
+	private static partial Regex IncludedColumns();
 }

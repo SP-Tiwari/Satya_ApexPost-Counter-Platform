@@ -1,0 +1,377 @@
+﻿# Local merge of the 9 OpenCover reports with ReportGenerator 5.6.0, recorded 2026-12-13.
+# A cross-check only: SonarQube computes its own coverage from the same reports.
+# Filters (the same generated code SonarQube leaves out): -**\obj\**;-**\Migrations\**;-**\Generated\**
+# reportgenerator -reports:<the 9 reports> -targetdir:TestResults\coverage\summary -reporttypes:TextSummary -filefilters:<above>
+
+Summary
+  Generated on: 12/13/2026 - 12:34:05 PM
+  Parser: MultiReport (9x OpenCover)
+  Assemblies: 11
+  Classes: 331
+  Files: 224
+  Line coverage: 93.3%
+  Covered lines: 10120
+  Uncovered lines: 720
+  Coverable lines: 10840
+  Total lines: 20275
+  Branch coverage: 79.5% (2272 of 2857)
+  Covered branches: 2272
+  Total branches: 2857
+  Method coverage: 96.1% (946 of 984)
+  Full method coverage: 82.7% (814 of 984)
+  Covered methods: 946
+  Fully covered methods: 814
+  Total methods: 984
+
+ApexPost.Api                                                                                 97.9%
+  ApexPost.Api.Controllers.ShipmentProblems                                                   100%
+  ApexPost.Api.Controllers.ShipmentScansController                                            100%
+  ApexPost.Api.Controllers.ShipmentsController                                                100%
+  ApexPost.Api.Controllers.V2.PartnerShipmentsController                                      100%
+  ApexPost.Api.Controllers.V2.ShipmentsController                                             100%
+  ApexPost.Api.Errors.ApiExceptionHandler                                                    89.6%
+  ApexPost.Api.Models.ScanResponse                                                            100%
+  ApexPost.Api.Models.ScanUploadResponse                                                      100%
+  ApexPost.Api.Models.ShipmentMapping                                                         100%
+  ApexPost.Api.Models.ShipmentPageResponse                                                    100%
+  ApexPost.Api.Models.ShipmentResponse                                                        100%
+  ApexPost.Api.Models.V2.LatestScanResponse                                                   100%
+  ApexPost.Api.Models.V2.PartnerShipmentResponse                                              100%
+  ApexPost.Api.Models.V2.RecipientResponse                                                    100%
+  ApexPost.Api.Models.V2.ShipmentMapping                                                     85.1%
+  ApexPost.Api.Models.V2.ShipmentPageResponse                                                 100%
+  ApexPost.Api.Models.V2.ShipmentResponse                                                     100%
+  ApexPost.Api.OpenApi.ApiDocumentTransformer                                                 100%
+  ApexPost.Api.OpenApi.ContractSchemaTransformer                                              100%
+  ApexPost.Api.OpenApi.SecuritySchemeTransformer                                             97.8%
+  ApexPost.Api.Persistence.NoSignedInStaff                                                    100%
+  ApexPost.Api.Security.DevelopmentTokenEndpoint                                              100%
+  ApexPost.Api.Security.JwtAuthentication                                                     100%
+  ApexPost.Api.Security.PartnerApiKeyMiddleware                                               100%
+  ApexPost.Api.Security.RequireOwnScansAttribute                                             96.2%
+  ApexPost.Api.Validation.NotInFutureAttribute                                                100%
+  ApexPost.Api.Versioning.ReportApiVersionsOnEveryResponse                                   93.3%
+  Program                                                                                    95.9%
+
+ApexPost.Application                                                                         95.4%
+  ApexPost.Application.Auditing.AuditRecord                                                   100%
+  ApexPost.Application.Caching.ReferenceData                                                  100%
+  ApexPost.Application.Caching.ReferenceDataCache                                            93.9%
+  ApexPost.Application.Courier.CourierTrackingResult                                          100%
+  ApexPost.Application.Events.DomainEventPublisher                                             82%
+  ApexPost.Application.Events.LowStockEvents                                                  100%
+  ApexPost.Application.Persistence.AdministrationBranchRow                                    100%
+  ApexPost.Application.Persistence.AdministrationProductRow                                   100%
+  ApexPost.Application.Persistence.AdministrationStaffRow                                     100%
+  ApexPost.Application.Persistence.ApexPostSnapshot                                           100%
+  ApexPost.Application.Persistence.ConcurrencyConflictException                               100%
+  ApexPost.Application.Persistence.DailyBranchSalesResult                                     100%
+  ApexPost.Application.Persistence.DashboardBranch                                            100%
+  ApexPost.Application.Persistence.DuplicateRecordException                                   100%
+  ApexPost.Application.Persistence.ICounterTransactionRepository                              100%
+  ApexPost.Application.Persistence.LowStockResult                                             100%
+  ApexPost.Application.Persistence.MoneyOrderRow                                              100%
+  ApexPost.Application.Persistence.PaidSaleLine                                               100%
+  ApexPost.Application.Persistence.ParcelDetail                                               100%
+  ApexPost.Application.Persistence.SaleFormBranch                                             100%
+  ApexPost.Application.Persistence.SaleFormProduct                                            100%
+  ApexPost.Application.Persistence.SaleFormShippingRate                                       100%
+  ApexPost.Application.Persistence.ShipmentDetail                                             100%
+  ApexPost.Application.Persistence.StockAdjustmentResult                                      100%
+  ApexPost.Application.Persistence.TrackedShipmentPage                                        100%
+  ApexPost.Application.Persistence.TransactionDetail                                          100%
+  ApexPost.Application.Persistence.TransactionLineDetail                                      100%
+  ApexPost.Application.Persistence.UnitOfWorkExtensions                                       100%
+  ApexPost.Application.Security.StaffCredential                                               100%
+  ApexPost.Application.Security.StaffPasswordHasher                                           100%
+  ApexPost.Application.Security.StaffPasswordHashVerifier                                     100%
+  ApexPost.Application.Services.AdministrationApplicationService                             98.5%
+  ApexPost.Application.Services.AdministrationScreen                                          100%
+  ApexPost.Application.Services.BranchAuditorReportApplicationService                         100%
+  ApexPost.Application.Services.BranchDashboard                                               100%
+  ApexPost.Application.Services.BranchDashboardApplicationService                            88.5%
+  ApexPost.Application.Services.CatalogueScreen                                               100%
+  ApexPost.Application.Services.CatalogueScreenRow                                            100%
+  ApexPost.Application.Services.CounterBasketRequest                                          100%
+  ApexPost.Application.Services.CreateBranchCommand                                           100%
+  ApexPost.Application.Services.CreateProductCommand                                          100%
+  ApexPost.Application.Services.CreateStaffCommand                                            100%
+  ApexPost.Application.Services.CreateTrackedShipmentCommand                                  100%
+  ApexPost.Application.Services.DailyBranchSalesReportApplicationService                      100%
+  ApexPost.Application.Services.DashboardSalesSummary                                         100%
+  ApexPost.Application.Services.GoodsBasketRequest                                            100%
+  ApexPost.Application.Services.LowStockReportApplicationService                              100%
+  ApexPost.Application.Services.MixedBasketApplicationService                                93.5%
+  ApexPost.Application.Services.MixedBasketCatalog                                            100%
+  ApexPost.Application.Services.MoneyOrderApplicationService                                  100%
+  ApexPost.Application.Services.MoneyOrderBasketRequest                                        60%
+  ApexPost.Application.Services.MoneyOrderBasketSettings                                     73.6%
+  ApexPost.Application.Services.PaidSalesSummary                                             90.3%
+  ApexPost.Application.Services.ParcelStatus                                                  100%
+  ApexPost.Application.Services.ParcelStatusApplicationService                                100%
+  ApexPost.Application.Services.ProductCatalogue                                              100%
+  ApexPost.Application.Services.ProductCatalogueApplicationService                            100%
+  ApexPost.Application.Services.ProductCatalogueRow                                           100%
+  ApexPost.Application.Services.SaleForm                                                      100%
+  ApexPost.Application.Services.SaleFormMoneyOrderTerms                                       100%
+  ApexPost.Application.Services.ScanUploadResult                                              100%
+  ApexPost.Application.Services.ScreenQueryApplicationService                                  96%
+  ApexPost.Application.Services.ShipmentChangeResult                                          100%
+  ApexPost.Application.Services.ShipmentDetails                                               100%
+  ApexPost.Application.Services.ShippingBasketRequest                                         100%
+  ApexPost.Application.Services.ShippingVolumeReportApplicationService                        100%
+  ApexPost.Application.Services.StaffAuthenticationService                                   88.2%
+  ApexPost.Application.Services.StockAdjustmentApplicationService                            96.3%
+  ApexPost.Application.Services.StockAdjustmentCatalog                                        100%
+  ApexPost.Application.Services.StockScreen                                                   100%
+  ApexPost.Application.Services.TrackedShipmentApplicationService                             100%
+  ApexPost.Application.Services.TransactionApplicationService                                92.6%
+  ApexPost.Application.Services.UpdateStaffCommand                                            100%
+  ApexPost.Application.Services.UploadedScan                                                  100%
+  ApexPost.Application.Validation.DefinedEnumAttribute                                        100%
+  ApexPost.Application.Validation.GreaterThanZeroAttribute                                   83.3%
+  ApexPost.Application.Validation.InputLimits                                                76.9%
+  ApexPost.Application.Validation.MaximumLengthAttribute                                      100%
+  ApexPost.Application.Validation.NotBlankAttribute                                           100%
+  ApexPost.Application.Validation.RequestValidator                                            100%
+  ApexPost.Application.Verification.IdentityVerificationUnavailableException                  100%
+
+ApexPost.Client.Consumer                                                                     97.2%
+  ApexPost.Client.Consumer.ApexPostApiClientRegistration                                      100%
+  ApexPost.Client.Consumer.BearerTokenHandler                                                 100%
+  ApexPost.Client.Consumer.ShipmentClientDemo                                                96.4%
+
+ApexPost.Courier.Console                                                                     86.8%
+  ApexPost.Courier.Console.CourierConsole                                                    96.4%
+  ApexPost.Courier.Console.LockedConsoleLoggerProvider                                          0%
+
+ApexPost.Courier.Domain                                                                       100%
+  ApexPost.Courier.Domain.ShipmentScan                                                        100%
+  ApexPost.Courier.Domain.ShipmentScanId                                                      100%
+
+ApexPost.Courier.Harness                                                                     86.9%
+  ApexPost.Courier.Harness.CourierHarness                                                    99.2%
+  ApexPost.Courier.Harness.HarnessLogger<T>                                                     0%
+
+ApexPost.Courier.Offline                                                                     96.6%
+  ApexPost.Courier.Offline.Application.OutboxRunResult                                        100%
+  ApexPost.Courier.Offline.Application.OutboxService                                          100%
+  ApexPost.Courier.Offline.Application.ShipmentUploadResult                                   100%
+  ApexPost.Courier.Offline.Persistence.CouchbaseScanRepository                               92.7%
+  ApexPost.Courier.Offline.Persistence.CourierDatabase                                       95.3%
+  ApexPost.Courier.Offline.Persistence.ScanChangeNotification                                 100%
+  ApexPost.Courier.Offline.Persistence.ScanQueries                                            100%
+  ApexPost.Courier.Offline.Persistence.ShipmentScanDocument                                   100%
+  ApexPost.Courier.Offline.Uploading.FakeShipmentUploader                                     100%
+
+ApexPost.Courier.Sync                                                                        97.9%
+  ApexPost.Courier.Sync.AccessToken                                                           100%
+  ApexPost.Courier.Sync.ApexApiClient                                                         100%
+  ApexPost.Courier.Sync.ApiError                                                              100%
+  ApexPost.Courier.Sync.ApiErrors                                                            98.4%
+  ApexPost.Courier.Sync.ApiResult<T>                                                          100%
+  ApexPost.Courier.Sync.ApiShipmentUploader                                                   100%
+  ApexPost.Courier.Sync.AuthHeaderHandler                                                     100%
+  ApexPost.Courier.Sync.Contracts.DevelopmentTokenResponse                                    100%
+  ApexPost.Courier.Sync.Contracts.ScanUploadItem                                              100%
+  ApexPost.Courier.Sync.Contracts.ScanUploadResponse                                          100%
+  ApexPost.Courier.Sync.CourierResilience                                                     100%
+  ApexPost.Courier.Sync.CourierSession                                                        100%
+  ApexPost.Courier.Sync.CourierSignIn                                                        92.5%
+  ApexPost.Courier.Sync.CourierSyncRegistration                                              97.8%
+  ApexPost.Courier.Sync.CourierTokenReader                                                     98%
+  ApexPost.Courier.Sync.DpapiTokenStore                                                      98.9%
+  ApexPost.Courier.Sync.SignInResult                                                          100%
+  ApexPost.Courier.Sync.SyncCoordinator                                                      97.9%
+  ApexPost.Courier.Sync.SyncSnapshot                                                          100%
+  ApexPost.Courier.Sync.SyncState                                                            88.6%
+  ApexPost.Courier.Sync.SystemNetworkStatus                                                    60%
+
+ApexPost.Domain                                                                              93.4%
+  ApexPost.Domain.Entities.Branch                                                            95.4%
+  ApexPost.Domain.Entities.BranchStock                                                        100%
+  ApexPost.Domain.Entities.CounterTerminal                                                    100%
+  ApexPost.Domain.Entities.MoneyOrder                                                        93.3%
+  ApexPost.Domain.Entities.Payment                                                           88.2%
+  ApexPost.Domain.Entities.Product                                                           92.5%
+  ApexPost.Domain.Entities.ShippingItem                                                      84.8%
+  ApexPost.Domain.Entities.ShippingZone                                                      88.8%
+  ApexPost.Domain.Entities.Staff                                                             92.1%
+  ApexPost.Domain.Entities.StockAdjustment                                                   84.3%
+  ApexPost.Domain.Entities.TrackedShipment                                                   96.7%
+  ApexPost.Domain.Entities.TrackedShipmentScan                                               91.6%
+  ApexPost.Domain.Entities.TransactionBasket                                                 87.7%
+  ApexPost.Domain.Entities.TransactionBasketSnapshot                                          100%
+  ApexPost.Domain.Entities.TransactionLineItem                                               83.5%
+  ApexPost.Domain.Events.HighValueMoneyOrderIssuedEvent                                       100%
+  ApexPost.Domain.Events.MoneyOrderIssuedEvent                                                100%
+  ApexPost.Domain.Events.StockLowEvent                                                        100%
+  ApexPost.Domain.Events.TransactionCompletedEvent                                            100%
+  ApexPost.Domain.Events.TransactionRefundedEvent                                             100%
+  ApexPost.Domain.Events.TransactionVoidedEvent                                               100%
+  ApexPost.Domain.Notifications.HighValueMoneyOrderNotification                               100%
+  ApexPost.Domain.Notifications.LowStockNotification                                          100%
+  ApexPost.Domain.Reporting.BranchAuditorReportEntry                                          100%
+  ApexPost.Domain.Reporting.BranchAuditorReportRow                                            100%
+  ApexPost.Domain.Reporting.BranchAuditorReportService                                        100%
+  ApexPost.Domain.Reporting.DailySalesReportEntry                                             100%
+  ApexPost.Domain.Reporting.DailySalesReportRow                                              82.3%
+  ApexPost.Domain.Reporting.DailySalesReportService                                           100%
+  ApexPost.Domain.Reporting.LowStockReportRow                                                 100%
+  ApexPost.Domain.Reporting.LowStockReportService                                             100%
+  ApexPost.Domain.Reporting.ShippingVolumeReportRow                                           100%
+  ApexPost.Domain.Reporting.ShippingVolumeReportService                                       100%
+  ApexPost.Domain.Rules.HighValueMoneyOrderNotificationRule                                   100%
+  ApexPost.Domain.Rules.LowStockNotificationRule                                              100%
+  ApexPost.Domain.Rules.MoneyOrderIdentityVerificationRule                                    100%
+  ApexPost.Domain.Rules.ShipmentStatusTransitionRule                                          100%
+  ApexPost.Domain.Rules.ShippingWeightLimitRule                                              96.2%
+  ApexPost.Domain.Rules.TransactionAccessRule                                                91.1%
+  ApexPost.Domain.Rules.TransactionProcessingRule                                            92.1%
+  ApexPost.Domain.Rules.TransactionVoidRefundRule                                             100%
+  ApexPost.Domain.Services.SaleProcessingService                                              100%
+  ApexPost.Domain.Services.SaleReversalService                                               90.9%
+  ApexPost.Domain.Services.ShippingPricingService                                             100%
+  ApexPost.Domain.Specifications.PaidTransactionSpecification                                 100%
+  ApexPost.Domain.Specifications.PredicateSpecification<T>                                    100%
+  ApexPost.Domain.Specifications.Specification<T>                                             100%
+  ApexPost.Domain.Specifications.SpecificationExtensions                                      100%
+  ApexPost.Domain.Specifications.TransactionAtBranchSpecification                             100%
+  ApexPost.Domain.Specifications.TransactionOnBusinessDateSpecification                       100%
+  ApexPost.Domain.ValueObjects.BranchCode                                                     100%
+  ApexPost.Domain.ValueObjects.CounterSaleDetails                                             100%
+  ApexPost.Domain.ValueObjects.Dimensions                                                    83.3%
+  ApexPost.Domain.ValueObjects.IdentityVerification                                          90.4%
+  ApexPost.Domain.ValueObjects.Money                                                          100%
+  ApexPost.Domain.ValueObjects.ShippingRate                                                   100%
+  ApexPost.Domain.ValueObjects.Sku                                                            100%
+  ApexPost.Domain.ValueObjects.TransactionTaxRate                                              90%
+  ApexPost.Domain.ValueObjects.Weight                                                         100%
+
+ApexPost.Infrastructure                                                                      95.6%
+  ApexPost.Infrastructure.Courier.SimulatedCourierTrackingService                               0%
+  ApexPost.Infrastructure.Persistence.DemoCredentialProvisioner                               100%
+  ApexPost.Infrastructure.Persistence.DemoDataInitializer                                     100%
+  ApexPost.Infrastructure.Persistence.DemoServiceSales                                        100%
+  ApexPost.Infrastructure.Persistence.Sql.ApexPostDbContext                                  85.7%
+  ApexPost.Infrastructure.Persistence.Sql.ApexPostDbContextFactory                              0%
+  ApexPost.Infrastructure.Persistence.Sql.AuditColumnsInterceptor                            82.7%
+  ApexPost.Infrastructure.Persistence.Sql.BranchCodeConverter                                 100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.AuditEntryConfiguration              100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.BranchConfiguration                  100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.BranchStockConfiguration             100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.CounterTerminalConfiguration         100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.CounterTransactionConfiguration      100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.IdentityVerificationConfiguration    100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.MoneyOrderConfiguration              100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.PaymentConfiguration                 100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.ProductCategoryConfiguration         100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.ProductConfiguration                 100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.RoleConfiguration                    100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.ShipmentConfiguration                100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.ShippingRateConfiguration            100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.ShippingZoneConfiguration            100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.StaffConfiguration                   100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.StaffCredentialConfiguration         100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.StockAdjustmentConfiguration         100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.TrackedShipmentConfiguration         100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.TrackedShipmentScanConfiguration     100%
+  ApexPost.Infrastructure.Persistence.Sql.Configurations.TransactionLineConfiguration         100%
+  ApexPost.Infrastructure.Persistence.Sql.DecimalScale                                          0%
+  ApexPost.Infrastructure.Persistence.Sql.IdentityVerificationMapper                          100%
+  ApexPost.Infrastructure.Persistence.Sql.IdentityVerificationRecord                          100%
+  ApexPost.Infrastructure.Persistence.Sql.MappingExtensions                                   100%
+  ApexPost.Infrastructure.Persistence.Sql.MoneyAmountConverter                                100%
+  ApexPost.Infrastructure.Persistence.Sql.RouteValuesConverter                                100%
+  ApexPost.Infrastructure.Persistence.Sql.SkuConverter                                        100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlAuditStore                                       100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlBranchRepository                                 100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlCounterTransactionRepository                     100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlDemoDataSeeder                                   100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlPersistenceRegistration                          100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlProductRepository                                100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlReferenceDataSource                              100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlReportQueryService                               100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlScreenQueryService                               100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlStaffCredentialRepository                        100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlStaffRepository                                  100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlStockRepository                                  100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlStoredProcedures                                 100%
+  ApexPost.Infrastructure.Persistence.Sql.SqlTrackedShipmentRepository                       97.7%
+  ApexPost.Infrastructure.Persistence.Sql.SqlUnitOfWork                                       100%
+  ApexPost.Infrastructure.Persistence.Sql.StoredProcedureScripts                              100%
+  ApexPost.Infrastructure.Persistence.Sql.TrailingZeroConverter                               100%
+  ApexPost.Infrastructure.Persistence.Sql.UtcDateTimeOffsetConverter                          100%
+  ApexPost.Infrastructure.Persistence.Sql.WeightConverter                                     100%
+  ApexPost.Infrastructure.Persistence.SqlServerConnectivityHealthCheck                        100%
+  ApexPost.Infrastructure.Verification.SimulatedIdentityVerificationService                  82.7%
+
+ApexPost.Web                                                                                 87.9%
+  ApexPost.Web.Authentication.HttpContextStaffAccessor                                        100%
+  ApexPost.Web.Authentication.StaffCookieAuthenticationEvents                                78.3%
+  ApexPost.Web.Authorization.ApexPostPolicies                                                 100%
+  ApexPost.Web.Authorization.SameBranchAuthorizationHandler                                  90.9%
+  ApexPost.Web.Controllers.AccountController                                                   84%
+  ApexPost.Web.Controllers.AdministrationController                                          94.7%
+  ApexPost.Web.Controllers.CatalogueController                                               56.2%
+  ApexPost.Web.Controllers.HomeController                                                    42.8%
+  ApexPost.Web.Controllers.IntegrationController                                              100%
+  ApexPost.Web.Controllers.MoneyOrdersController                                             75.8%
+  ApexPost.Web.Controllers.ReportsController                                                 91.9%
+  ApexPost.Web.Controllers.StockController                                                   75.4%
+  ApexPost.Web.Controllers.TransactionsController                                            78.3%
+  ApexPost.Web.Filters.AuditActionFilter                                                     90.9%
+  ApexPost.Web.Filters.PerformanceActionFilter                                               93.2%
+  ApexPost.Web.Filters.ValidationActionFilter                                                 100%
+  ApexPost.Web.Middleware.AdminIpRestrictionMiddleware                                       81.2%
+  ApexPost.Web.Middleware.ApiKeyAndIpRestrictionMiddleware                                    100%
+  ApexPost.Web.Middleware.ApplicationExceptionHandler                                         100%
+  ApexPost.Web.Middleware.CorrelationIdMiddleware                                             100%
+  ApexPost.Web.Middleware.MaintenanceModeMiddleware                                           100%
+  ApexPost.Web.Middleware.PartnerRateLimitingMiddleware                                       100%
+  ApexPost.Web.Middleware.SecurityHeadersMiddleware                                           100%
+  ApexPost.Web.Models.BarChartViewModel                                                       100%
+  ApexPost.Web.Models.BranchAuditorRowViewModel                                               100%
+  ApexPost.Web.Models.DailySalesRowViewModel                                                  100%
+  ApexPost.Web.Models.DashboardSalesViewModel                                                 100%
+  ApexPost.Web.Models.DashboardViewModel                                                      100%
+  ApexPost.Web.Models.DonutChartViewModel                                                     100%
+  ApexPost.Web.Models.ErrorViewModel                                                            0%
+  ApexPost.Web.Models.LowStockRowViewModel                                                    100%
+  ApexPost.Web.Models.MoneyOrderListItemViewModel                                             100%
+  ApexPost.Web.Models.ShippingLabelItemViewModel                                              100%
+  ApexPost.Web.Models.ShippingLabelViewModel                                                  100%
+  ApexPost.Web.Models.ShippingVolumeRowViewModel                                              100%
+  ApexPost.Web.Models.TransactionDetailsViewModel                                             100%
+  ApexPost.Web.Models.TransactionLineViewModel                                                100%
+  ApexPost.Web.Models.TransactionListViewModel                                                100%
+  ApexPost.Web.Models.TransactionNotificationViewModel                                        100%
+  ApexPost.Web.Notifications.SimulatedNotificationSender                                       88%
+  ApexPost.Web.Security.IpAllowlist                                                            85%
+  ApexPost.Web.Ui.UiHtmlHelperExtensions                                                     95.8%
+  AspNetCoreGeneratedDocument.Views__ViewStart                                                100%
+  AspNetCoreGeneratedDocument.Views_Account_AccessDenied                                      100%
+  AspNetCoreGeneratedDocument.Views_Account_SignIn                                            100%
+  AspNetCoreGeneratedDocument.Views_Administration_Index                                       90%
+  AspNetCoreGeneratedDocument.Views_Catalogue_Index                                          93.7%
+  AspNetCoreGeneratedDocument.Views_Home_Index                                               63.6%
+  AspNetCoreGeneratedDocument.Views_Home_Privacy                                                0%
+  AspNetCoreGeneratedDocument.Views_MoneyOrders_Index                                        93.7%
+  AspNetCoreGeneratedDocument.Views_Reports_BranchAuditor                                    93.5%
+  AspNetCoreGeneratedDocument.Views_Reports_DailySales                                        100%
+  AspNetCoreGeneratedDocument.Views_Reports_LowStock                                          100%
+  AspNetCoreGeneratedDocument.Views_Reports_ShippingVolume                                    100%
+  AspNetCoreGeneratedDocument.Views_Shared__BarChart                                          100%
+  AspNetCoreGeneratedDocument.Views_Shared__DonutChart                                        100%
+  AspNetCoreGeneratedDocument.Views_Shared__EmptyState                                        100%
+  AspNetCoreGeneratedDocument.Views_Shared__Layout                                            100%
+  AspNetCoreGeneratedDocument.Views_Shared__SidebarNav                                        100%
+  AspNetCoreGeneratedDocument.Views_Shared__StatusToast                                      72.7%
+  AspNetCoreGeneratedDocument.Views_Shared__ValidationSummary                                 100%
+  AspNetCoreGeneratedDocument.Views_Shared_Error                                                0%
+  AspNetCoreGeneratedDocument.Views_Stock_Adjust                                              100%
+  AspNetCoreGeneratedDocument.Views_Transactions_Create                                      53.8%
+  AspNetCoreGeneratedDocument.Views_Transactions_Details                                      100%
+  AspNetCoreGeneratedDocument.Views_Transactions_Index                                        100%
+  AspNetCoreGeneratedDocument.Views_Transactions_Label                                        100%
+  Program                                                                                    90.5%

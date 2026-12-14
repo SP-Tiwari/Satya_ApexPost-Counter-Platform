@@ -6,7 +6,7 @@ public sealed class ShippingPricingService
 	// A parcel strictly heavier than this pays the heavy-parcel surcharge.
 	private static readonly Weight HeavyParcelThreshold = new(30m);
 
-	private readonly IReadOnlyDictionary<
+	private readonly Dictionary<
 		(string DestinationZone, ShippingServiceLevel ServiceLevel),
 		ShippingRate> _rates;
 	private readonly Money? _heavyParcelSurcharge;

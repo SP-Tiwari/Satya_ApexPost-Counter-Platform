@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using ApexPost.Api.Models;
 using ApexPost.Domain.Enums;
+using ApexPost.Infrastructure.Persistence.Sql;
 
 namespace ApexPost.Api.IntegrationTests;
 
@@ -77,6 +78,33 @@ public sealed class ShipmentListTests : IDisposable
 		Assert.Equal(["APX-30000001", "APX-30000002"], await TrackingNumbersAsync("city=Pune"));
 		Assert.Equal(["APX-30000002"], await TrackingNumbersAsync("status=PickedUp&city=pune"));
 		Assert.Empty(await TrackingNumbersAsync("status=Delivered"));
+	}
+
+	// A4 investigation 2: a list page loads only each shipment's latest scan,
+	// not its whole history, and picks the same scan as TrackedShipment.LatestScan,
+	// including a tie on the scan time (broken by scan ID, ordinal).
+	[Fact]
+	public async Task List_LoadsOnlyTheLatestScanOfEachShipment()
+	{
+		const string trackingNumber = "APX-30000010";
+		var latestTime = DateTimeOffset.UtcNow.AddHours(-1);
+		await _client.CreateAsync(trackingNumber);
+		var upload = await _client.UploadAsync(
+			trackingNumber,
+			Api.Scan(Api.NewScanId(), trackingNumber, latestTime.AddHours(-2)),
+			Api.Scan("scan::BBBBBBBB-0000-0000-0000-000000000001", trackingNumber, latestTime),
+			Api.Scan("scan::aaaaaaaa-0000-0000-0000-000000000001", trackingNumber, latestTime));
+		upload.EnsureSuccessStatusCode();
+
+		await using var context = ApiTestDatabase.Database.CreateContext();
+		var repository = new SqlTrackedShipmentRepository(context);
+		var listed = Assert.Single((await repository.GetPageAsync(1, 50, null, null)).Items);
+		var full = await repository.FindForReadAsync(trackingNumber);
+
+		Assert.Equal(3, full!.Scans.Count);
+		var loaded = Assert.Single(listed.Scans);
+		Assert.Equal(full.LatestScan!.ScanId, loaded.ScanId);
+		Assert.Equal("scan::aaaaaaaa-0000-0000-0000-000000000001", loaded.ScanId);
 	}
 
 	private async Task<string[]> TrackingNumbersAsync(string query)

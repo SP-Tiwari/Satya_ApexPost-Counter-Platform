@@ -14,7 +14,7 @@ public sealed class StockController(
 	public async Task<IActionResult> Adjust(
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -41,7 +41,7 @@ public sealed class StockController(
 		StockAdjustmentViewModel model,
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 
@@ -121,7 +121,7 @@ public sealed class StockController(
 		int statusCode,
 		CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 

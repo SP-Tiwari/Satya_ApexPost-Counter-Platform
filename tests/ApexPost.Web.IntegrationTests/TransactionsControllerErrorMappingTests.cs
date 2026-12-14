@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using ApexPost.Domain.Entities;
 using ApexPost.Domain.Enums;
 using ApexPost.Domain.ValueObjects;
@@ -224,9 +223,8 @@ public sealed partial class TransactionsControllerTests
 	{
 		var response = await client.GetAsync("/Administration/Index");
 		Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
-		var token = Regex.Match(
-			await response.Content.ReadAsStringAsync(),
-			"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")
+		var token = HtmlPatterns.AntiforgeryToken().Match(
+			await response.Content.ReadAsStringAsync())
 			.Groups[1].Value;
 		Assert.False(string.IsNullOrWhiteSpace(token));
 		return token;

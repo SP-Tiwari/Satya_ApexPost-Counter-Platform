@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning.ApiExplorer;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
@@ -12,6 +13,11 @@ internal sealed class ApiDocumentTransformer(IApiVersionDescriptionProvider apiV
 	: IOpenApiDocumentTransformer
 {
 	public const string Title = "ApexPost Logistics API";
+	[SuppressMessage(
+		"Minor Code Smell",
+		"S1075:URIs should not be hardcoded",
+		Justification = "The published contact of the API contract (contracts/v1.json, v2.json), not an environment setting.")]
+	private const string ContactUrl = "https://developers.apexpost.example";
 
 	public Task TransformAsync(
 		OpenApiDocument document,
@@ -37,7 +43,7 @@ internal sealed class ApiDocumentTransformer(IApiVersionDescriptionProvider apiV
 			{
 				Name = "ApexPost Platform Team",
 				Email = "platform-team@apexpost.example",
-				Url = new Uri("https://developers.apexpost.example")
+				Url = new Uri(ContactUrl)
 			}
 		};
 

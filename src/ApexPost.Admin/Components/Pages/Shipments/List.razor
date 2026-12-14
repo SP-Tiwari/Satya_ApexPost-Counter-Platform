@@ -1,0 +1,159 @@
+@page "/shipments"
+@inject IApexPostApiClient Api
+@inject NavigationManager Navigation
+
+@* Static server-side rendering. The filters are a plain GET form, so the
+   page, status and city are in the URL and a filtered list can be bookmarked
+   or shared. Paging and filtering are done by the API (page size 20). *@
+
+<PageTitle>Shipments · ApexPost Admin</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Shipments</h1>
+    <AuthorizeView Roles="@StaffPrincipal.AdminRole">
+        <a class="btn btn-primary" href="shipments/new">New shipment</a>
+    </AuthorizeView>
+</div>
+
+@if (!string.IsNullOrEmpty(Deleted) && TrackingNumbers.IsValid(Deleted))
+{
+    <div class="alert alert-success" role="status" data-testid="deleted-notice">Shipment @Deleted was deleted.</div>
+}
+
+<form method="get" action="shipments" class="row g-2 align-items-end mb-3" role="search">
+    <div class="col-12 col-sm-5 col-md-4">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="" selected="@(selectedStatus is null)">All statuses</option>
+            @foreach (var status in Enum.GetValues<ShipmentStatus>())
+            {
+                <option value="@status" selected="@(status == selectedStatus)">@status</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-sm-5 col-md-4">
+        <label for="city" class="form-label">Recipient city</label>
+        <input id="city" name="city" class="form-control" value="@City" maxlength="100" />
+    </div>
+    <div class="col-12 col-sm-2 col-md-auto d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        <a href="shipments" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+<ApiErrorAlert Problem="problem" />
+
+@if (result is not null)
+{
+    @if (result.Items.Count == 0)
+    {
+        <p class="text-body-secondary" data-testid="no-shipments">No shipments match these filters.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" data-testid="shipment-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Tracking number</th>
+                        <th scope="col">Recipient</th>
+                        <th scope="col">City</th>
+                        <th scope="col" class="text-end">Weight (kg)</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Latest scan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var shipment in result.Items)
+                    {
+                        <tr>
+                            <td><a href="@($"shipments/{shipment.TrackingNumber}")">@shipment.TrackingNumber</a></td>
+                            <td>@shipment.Recipient.Name</td>
+                            <td>@shipment.Recipient.City</td>
+                            <td class="text-end">@shipment.WeightKg.ToString("0.###")</td>
+                            <td><StatusBadge Status="shipment.Status" /></td>
+                            <td class="small">
+                                @if (shipment.LatestScan is { } scan)
+                                {
+                                    @($"{scan.ScanType} · {scan.Location} · {scan.ScannedAtUtc:yyyy-MM-dd HH:mm} UTC")
+                                }
+                                else
+                                {
+                                    <span class="text-body-secondary">None</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2" aria-label="Shipment pages">
+        <span class="text-body-secondary small" data-testid="page-summary">
+            Page @result.Page of @PageCount · @result.TotalCount shipment@(result.TotalCount == 1 ? "" : "s")
+        </span>
+        <div class="btn-group">
+            @if (result.Page > 1)
+            {
+                <a class="btn btn-outline-secondary" href="@PageLink(result.Page - 1)">Previous</a>
+            }
+            @if (result.Page < PageCount)
+            {
+                <a class="btn btn-outline-secondary" href="@PageLink(result.Page + 1)">Next</a>
+            }
+        </div>
+    </nav>
+}
+
+@code {
+    private const int PageSize = 20;
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")]
+    private int? PageNumber { get; set; }
+
+    [SupplyParameterFromQuery(Name = "status")]
+    private string? Status { get; set; }
+
+    [SupplyParameterFromQuery(Name = "city")]
+    private string? City { get; set; }
+
+    [SupplyParameterFromQuery(Name = "deleted")]
+    private string? Deleted { get; set; }
+
+    private ShipmentStatus? selectedStatus;
+    private ShipmentPageResponse? result;
+    private ApiProblem? problem;
+
+    private int PageCount => result is null ? 1 : Math.Max(1, (result.TotalCount + PageSize - 1) / PageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        selectedStatus = Enum.TryParse<ShipmentStatus>(Status, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : null;
+        var city = string.IsNullOrWhiteSpace(City) ? null : City.Trim();
+        try
+        {
+            result = await Api.ListShipmentsAsync(Math.Max(1, PageNumber ?? 1), PageSize, selectedStatus, city);
+        }
+        catch (Exception exception) when (ApiProblem.From(exception) is { } failure)
+        {
+            if (failure.IsUnauthorized)
+                await StaffSession.EndExpiredAsync(HttpContext, Navigation);
+            else
+                problem = failure;
+        }
+    }
+
+    private string PageLink(int page) =>
+        Navigation.GetUriWithQueryParameters(Navigation.ToAbsoluteUri("shipments").ToString(), new Dictionary<string, object?>
+        {
+            ["page"] = page,
+            ["status"] = selectedStatus?.ToString(),
+            ["city"] = string.IsNullOrWhiteSpace(City) ? null : City.Trim()
+        });
+}

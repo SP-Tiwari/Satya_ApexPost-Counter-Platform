@@ -1,0 +1,84 @@
+@page "/shipments/new"
+@attribute [Authorize(Roles = StaffPrincipal.AdminRole)]
+@inject IApexPostApiClient Api
+@inject NavigationManager Navigation
+
+@* Static server-side rendering of a form bound to the generated
+   CreateShipmentRequest, whose data annotations come from the API contract.
+   The API is still the authority: its 400 field errors are shown next to the
+   fields, and a duplicate tracking number (409) above the form. Administrators
+   only; the API refuses anyone else with 403 as well. *@
+
+<PageTitle>New shipment · ApexPost Admin</PageTitle>
+
+<p><a href="shipments">&larr; Shipments</a></p>
+<h1 class="h3 mb-3">New shipment</h1>
+
+<ApiErrorAlert Problem="problem" />
+
+<EditForm EditContext="editContext" FormName="create-shipment" OnValidSubmit="CreateAsync" method="post" class="row g-3">
+    <DataAnnotationsValidator />
+    @* API errors that belong to no field of this form. *@
+    <ValidationSummary Model="Input" class="col-12" />
+    <FormField Id="tracking-number" Label="Tracking number" Field="() => Input!.TrackingNumber">
+        <InputText id="tracking-number" class="form-control" placeholder="APX-00000001" @bind-Value="Input!.TrackingNumber" />
+    </FormField>
+    <FormField Id="recipient-name" Label="Recipient name" Field="() => Input!.RecipientName">
+        <InputText id="recipient-name" class="form-control" @bind-Value="Input!.RecipientName" />
+    </FormField>
+    <FormField Id="recipient-phone" Label="Recipient phone (E.164)" Field="() => Input!.RecipientPhone">
+        <InputText id="recipient-phone" class="form-control" placeholder="+919876543210" @bind-Value="Input!.RecipientPhone" />
+    </FormField>
+    <FormField Id="recipient-address" Label="Recipient address" Field="() => Input!.RecipientAddress">
+        <InputText id="recipient-address" class="form-control" @bind-Value="Input!.RecipientAddress" />
+    </FormField>
+    <FormField Id="recipient-city" Label="Recipient city" Field="() => Input!.RecipientCity">
+        <InputText id="recipient-city" class="form-control" @bind-Value="Input!.RecipientCity" />
+    </FormField>
+    <FormField Id="weight" Label="Weight (kg, 0.1 to 70)" Field="() => Input!.WeightKg">
+        <InputNumber id="weight" class="form-control" step="0.001" @bind-Value="Input!.WeightKg" />
+    </FormField>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Create shipment</button>
+        <a href="shipments" class="btn btn-link">Cancel</a>
+    </div>
+</EditForm>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromForm(FormName = "create-shipment")]
+    private CreateShipmentRequest? Input { get; set; }
+
+    private EditContext editContext = default!;
+    private ValidationMessageStore apiMessages = default!;
+    private ApiProblem? problem;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new CreateShipmentRequest();
+        editContext = new EditContext(Input);
+        apiMessages = new ValidationMessageStore(editContext);
+    }
+
+    private async Task CreateAsync()
+    {
+        try
+        {
+            var created = await Api.CreateShipmentAsync(Input!);
+            Navigation.NavigateTo($"shipments/{created.TrackingNumber}?saved=created");
+        }
+        catch (Exception exception) when (ApiProblem.From(exception) is { } failure)
+        {
+            if (failure.IsUnauthorized)
+            {
+                await StaffSession.EndExpiredAsync(HttpContext, Navigation);
+                return;
+            }
+            problem = failure;
+            ApiValidation.Apply(apiMessages, editContext, failure);
+            PageStatus.Set(HttpContext, failure.Status);
+        }
+    }
+}

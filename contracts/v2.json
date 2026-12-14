@@ -883,6 +883,94 @@
           }
         ]
       }
+    },
+    "/api/v2/auth/token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Sign in as a member of staff",
+        "description": "Returns an access token for an active member of staff. An administrator's\r\ntoken has the Admin role and may create, replace and delete shipments;\r\nany other staff member's token has the Staff role and may only read. The\r\ntoken expires after the configured lifetime (60 minutes by default);\r\nthere is no refresh token, so the caller signs in again. Sign-in attempts\r\nare limited per client address.",
+        "operationId": "CreateStaffToken",
+        "requestBody": {
+          "description": "The staff ID and password.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffTokenRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The staff ID or password is missing or too long, or the JSON is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The staff ID or password is incorrect, or the staff member is inactive.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many sign-in attempts from this address; try again later.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1440,6 +1528,81 @@
         ],
         "type": "string"
       },
+      "StaffTokenRequest": {
+        "required": [
+          "staffId",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "examples": [
+              "demo-staff-04"
+            ],
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The staff ID, such as demo-staff-04. Required."
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The staff member's password. Required. It is never stored, logged or returned."
+          }
+        },
+        "description": "A member of staff's sign-in."
+      },
+      "StaffTokenResponse": {
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresAtUtc",
+          "staffId",
+          "name",
+          "role",
+          "staffRole"
+        ],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "The signed JWT, sent as `Authorization: Bearer {accessToken}`."
+          },
+          "tokenType": {
+            "type": "string",
+            "description": "Always Bearer."
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "description": "When the token stops being accepted.",
+            "format": "date-time"
+          },
+          "staffId": {
+            "type": "string",
+            "description": "The signed-in staff member's ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "The staff member's name."
+          },
+          "role": {
+            "type": "string",
+            "description": "The API role in the token: Admin for an administrator, otherwise Staff (read-only)."
+          },
+          "staffRole": {
+            "type": "string",
+            "description": "The staff member's role at the counter: CounterClerk, BranchManager, Auditor or Administrator."
+          }
+        },
+        "description": "An access token for a member of staff."
+      },
       "UpdateShipmentRequest": {
         "required": [
           "recipientName",
@@ -1587,7 +1750,7 @@
     "securitySchemes": {
       "Bearer": {
         "type": "http",
-        "description": "A JWT access token with a Courier or Admin role claim and, for couriers, a courierId claim. In Development, issue one with dotnet user-jwts or POST /dev/token.",
+        "description": "A JWT access token with a Courier, Admin or Staff role claim and, for couriers, a courierId claim. Staff sign in with POST /api/v2/auth/token. In Development, a token can also be issued with dotnet user-jwts or POST /dev/token.",
         "scheme": "bearer",
         "bearerFormat": "JWT"
       },
@@ -1608,6 +1771,9 @@
     },
     {
       "name": "Shipments"
+    },
+    {
+      "name": "Authentication"
     }
   ]
 }

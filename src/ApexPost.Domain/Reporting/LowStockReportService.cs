@@ -1,4 +1,4 @@
-
+using System.Diagnostics.CodeAnalysis;
 namespace ApexPost.Domain.Reporting;
 
 public sealed record LowStockReportRow(
@@ -7,6 +7,8 @@ public sealed record LowStockReportRow(
 	int Quantity,
 	int Threshold);
 
+[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = DesignJustifications.StatelessDomainObject)]
+[SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = DesignJustifications.StatelessDomainObject)]
 public sealed class LowStockReportService
 {
 	public IReadOnlyList<LowStockReportRow> CreateReport(

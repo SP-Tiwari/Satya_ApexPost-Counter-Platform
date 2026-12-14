@@ -1,0 +1,32 @@
+@typeparam TValue
+@using System.Linq.Expressions
+
+@* One labelled form field with its validation messages (from the form's own
+   checks and from the API's 400 response). *@
+<div class="@CssClass">
+    <label for="@Id" class="form-label">@Label</label>
+    @ChildContent
+    <ValidationMessage For="Field" />
+</div>
+
+@code {
+    /// <summary>The input's id, for the label.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>The label text.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>The model property the messages belong to.</summary>
+    [Parameter, EditorRequired]
+    public Expression<Func<TValue>> Field { get; set; } = default!;
+
+    /// <summary>The input.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The column classes.</summary>
+    [Parameter]
+    public string CssClass { get; set; } = "col-12 col-md-6";
+}

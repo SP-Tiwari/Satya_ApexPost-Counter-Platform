@@ -1,18 +1,16 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 
 namespace ApexPost.Api.Security;
 
 // D1: POST /dev/token issues a development access token, so a courier client
 // or an .http file can sign in without running dotnet user-jwts. It is mapped
 // in Development only (Program.cs), so it does not exist anywhere else. It
-// signs with the issuer, audience and key the bearer scheme validates with,
-// which dotnet user-jwts put in User Secrets, so both kinds of token are
-// interchangeable. It is excluded from the OpenAPI documents: it is not part
-// of the API contract.
+// signs through AccessTokenIssuer, with the issuer, audience and key the
+// bearer scheme validates with, which dotnet user-jwts put in User Secrets, so
+// both kinds of token are interchangeable. It is excluded from the OpenAPI
+// documents: it is not part of the API contract. It checks no credentials, so
+// it is a development convenience only; staff sign in with a password through
+// POST /api/v2/auth/token (StaffTokensController).
 internal static class DevelopmentTokenEndpoint
 {
 	public const string Route = "/dev/token";
@@ -24,8 +22,7 @@ internal static class DevelopmentTokenEndpoint
 
 	private static IResult IssueToken(
 		DevelopmentTokenRequest request,
-		IOptionsMonitor<JwtBearerOptions> bearerOptions,
-		TimeProvider timeProvider)
+		AccessTokenIssuer tokens)
 	{
 		var errors = Validate(request, out var role);
 		if (errors.Count > 0)
@@ -35,27 +32,13 @@ internal static class DevelopmentTokenEndpoint
 		var claims = new List<Claim>
 		{
 			new(ApexPostClaims.Subject, subject),
-			new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
 			new(ApexPostClaims.Role, role!)
 		};
 		if (request.CourierId is not null)
 			claims.Add(new Claim(ApexPostClaims.CourierId, request.CourierId));
 
-		var settings = JwtAuthentication.ReadTokenSettings(bearerOptions);
-		var now = timeProvider.GetUtcNow();
-		var expires = now.Add(Lifetime);
-		var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
-		{
-			Issuer = settings.Issuer,
-			Audience = settings.Audience,
-			Subject = new ClaimsIdentity(claims),
-			IssuedAt = now.UtcDateTime,
-			NotBefore = now.UtcDateTime,
-			Expires = expires.UtcDateTime,
-			SigningCredentials = new SigningCredentials(settings.SigningKey, SecurityAlgorithms.HmacSha256)
-		});
-
-		return TypedResults.Ok(new DevelopmentTokenResponse(token, "Bearer", expires));
+		var issued = tokens.Issue(claims, Lifetime);
+		return TypedResults.Ok(new DevelopmentTokenResponse(issued.Token, "Bearer", issued.ExpiresAtUtc));
 	}
 
 	private static Dictionary<string, string[]> Validate(DevelopmentTokenRequest request, out string? role)

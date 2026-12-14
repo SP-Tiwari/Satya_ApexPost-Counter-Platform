@@ -22,7 +22,8 @@ public sealed class SqlUnitOfWork(ApexPostDbContext database) : IUnitOfWork
 		ArgumentNullException.ThrowIfNull(work);
 
 		var strategy = database.Database.CreateExecutionStrategy();
-		for (var attempt = 1; ; attempt++)
+		// Bounded by MaximumAttempts: the last attempt's conflict throws below.
+		for (var attempt = 1; attempt <= MaximumAttempts; attempt++)
 		{
 			try
 			{
@@ -69,6 +70,8 @@ public sealed class SqlUnitOfWork(ApexPostDbContext database) : IUnitOfWork
 				throw;
 			}
 		}
+
+		throw new System.Diagnostics.UnreachableException("Every attempt either returns or throws.");
 	}
 
 	private static bool IsUniqueViolation(DbUpdateException exception) =>

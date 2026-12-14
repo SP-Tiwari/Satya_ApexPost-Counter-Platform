@@ -45,6 +45,7 @@ public static class SqlPersistenceRegistration
 		services.AddSingleton<IAuditStore, SqlAuditStore>();
 		services.AddSingleton<IReferenceDataSource, SqlReferenceDataSource>();
 		services.AddScoped<SqlDemoDataSeeder>();
+		services.AddScoped<SqlDemoTrackedShipmentSeeder>();
 		services.AddScoped<DemoCredentialProvisioner>();
 		return services;
 	}

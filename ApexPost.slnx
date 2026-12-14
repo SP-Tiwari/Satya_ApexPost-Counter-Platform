@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ApexPost.Admin/ApexPost.Admin.csproj" />
     <Project Path="src/ApexPost.Api/ApexPost.Api.csproj" />
     <Project Path="src/ApexPost.Application/ApexPost.Application.csproj" />
     <Project Path="src/ApexPost.Client.Consumer/ApexPost.Client.Consumer.csproj" />
@@ -11,9 +12,11 @@
     <Project Path="src/ApexPost.Courier.Sync/ApexPost.Courier.Sync.csproj" />
     <Project Path="src/ApexPost.Domain/ApexPost.Domain.csproj" />
     <Project Path="src/ApexPost.Infrastructure/ApexPost.Infrastructure.csproj" />
+    <Project Path="src/ApexPost.Observability/ApexPost.Observability.csproj" />
     <Project Path="src/ApexPost.Web/ApexPost.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ApexPost.Admin.Tests/ApexPost.Admin.Tests.csproj" />
     <Project Path="tests/ApexPost.Api.IntegrationTests/ApexPost.Api.IntegrationTests.csproj" />
     <Project Path="tests/ApexPost.Application.Tests/ApexPost.Application.Tests.csproj" />
     <Project Path="tests/ApexPost.Courier.Console.Tests/ApexPost.Courier.Console.Tests.csproj" />

@@ -135,11 +135,12 @@ public sealed class AuditActionFilter(
 			context.ActionDescriptor.RouteValues["controller"] ?? "Unknown";
 		var action =
 			context.ActionDescriptor.RouteValues["action"] ?? "Unknown";
-		var outcome = actionFailed || statusCode >= 500
-			? "Failed"
-			: statusCode >= 400
-				? "Rejected"
-				: "Succeeded";
+		var outcome = (actionFailed, statusCode) switch
+		{
+			(true, _) or (_, >= 500) => "Failed",
+			(_, >= 400) => "Rejected",
+			_ => "Succeeded"
+		};
 		var user = context.HttpContext.User;
 
 		var record = new AuditRecord(
@@ -151,7 +152,7 @@ public sealed class AuditActionFilter(
 			statusCode,
 			elapsedMilliseconds,
 			pending.RouteValues,
-			user.FindFirst("StaffId")?.Value,
+			user.FindFirst(StaffClaimTypes.StaffId)?.Value,
 			user.FindFirst("Role")?.Value,
 			user.FindFirst("BranchCode")?.Value,
 			context.HttpContext.Items.TryGetValue(

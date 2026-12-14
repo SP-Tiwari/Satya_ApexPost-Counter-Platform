@@ -830,7 +830,7 @@ public sealed class SqlPersistenceTests(SqlTestHost host) : IAsyncLifetime
 			await context.SaveChangesAsync();
 		});
 
-	private Task DeleteSeededRowsAsync() =>
+	private Task<bool> DeleteSeededRowsAsync() =>
 		host.QueryAsync(async context =>
 		{
 			await context.Database.ExecuteSqlRawAsync(

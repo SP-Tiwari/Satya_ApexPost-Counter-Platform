@@ -25,13 +25,13 @@ public sealed record DashboardViewModel(
 		dashboard.Branch,
 		dashboard.ProductCount,
 		dashboard.ShippingZoneCount,
-		dashboard.TodaySales is { } sales
-			? new DashboardSalesViewModel(
-				sales.BusinessDate,
-				sales.TransactionCount,
-				sales.Totals is { } totals ? DailySalesRowViewModel.From(totals) : null)
-			: null,
+		dashboard.TodaySales is { } sales ? FromSales(sales) : null,
 		dashboard.LowStock?.Select(LowStockRowViewModel.From).ToArray(),
 		dashboard.RecentShipments,
 		dashboard.GeneratedAtUtc);
+
+	private static DashboardSalesViewModel FromSales(DashboardSalesSummary sales) => new(
+		sales.BusinessDate,
+		sales.TransactionCount,
+		sales.Totals is { } totals ? DailySalesRowViewModel.From(totals) : null);
 }

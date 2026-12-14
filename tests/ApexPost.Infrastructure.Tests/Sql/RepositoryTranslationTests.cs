@@ -135,7 +135,7 @@ public sealed class RepositoryTranslationTests(SqlTestHost host) : IAsyncLifetim
 			var branch = await context.Branches
 				.Include(entry => entry.CounterTerminals)
 				.SingleAsync(entry => entry.Code == OtherBranch);
-			branch.CounterTerminals.First().Deactivate();
+			branch.CounterTerminals[0].Deactivate();
 			return await context.SaveChangesAsync();
 		});
 
@@ -261,7 +261,7 @@ public sealed class RepositoryTranslationTests(SqlTestHost host) : IAsyncLifetim
 		return request.TransactionId;
 	}
 
-	private Task AddOtherBranchClerkAsync() =>
+	private Task<int> AddOtherBranchClerkAsync() =>
 		host.QueryAsync(context =>
 		{
 			context.Staff.Add(new Staff(

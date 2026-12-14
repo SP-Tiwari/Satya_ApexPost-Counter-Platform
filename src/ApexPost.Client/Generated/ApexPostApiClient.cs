@@ -284,6 +284,39 @@ namespace ApexPost.Client
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<ShipmentResponse> ChangeShipmentStatusAsync(string trackingNumber, UpdateStatusRequest body, System.Threading.CancellationToken cancellationToken);
 
+        /// <summary>
+        /// Sign in as a member of staff
+        /// </summary>
+        /// <remarks>
+        /// Returns an access token for an active member of staff. An administrator's
+        /// <br/>token has the Admin role and may create, replace and delete shipments;
+        /// <br/>any other staff member's token has the Staff role and may only read. The
+        /// <br/>token expires after the configured lifetime (60 minutes by default);
+        /// <br/>there is no refresh token, so the caller signs in again. Sign-in attempts
+        /// <br/>are limited per client address.
+        /// </remarks>
+        /// <param name="body">The staff ID and password.</param>
+        /// <returns>Signed in.</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<StaffTokenResponse> CreateStaffTokenAsync(StaffTokenRequest body);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Sign in as a member of staff
+        /// </summary>
+        /// <remarks>
+        /// Returns an access token for an active member of staff. An administrator's
+        /// <br/>token has the Admin role and may create, replace and delete shipments;
+        /// <br/>any other staff member's token has the Staff role and may only read. The
+        /// <br/>token expires after the configured lifetime (60 minutes by default);
+        /// <br/>there is no refresh token, so the caller signs in again. Sign-in attempts
+        /// <br/>are limited per client address.
+        /// </remarks>
+        /// <param name="body">The staff ID and password.</param>
+        /// <returns>Signed in.</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<StaffTokenResponse> CreateStaffTokenAsync(StaffTokenRequest body, System.Threading.CancellationToken cancellationToken);
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -1705,6 +1738,165 @@ namespace ApexPost.Client
             }
         }
 
+        /// <summary>
+        /// Sign in as a member of staff
+        /// </summary>
+        /// <remarks>
+        /// Returns an access token for an active member of staff. An administrator's
+        /// <br/>token has the Admin role and may create, replace and delete shipments;
+        /// <br/>any other staff member's token has the Staff role and may only read. The
+        /// <br/>token expires after the configured lifetime (60 minutes by default);
+        /// <br/>there is no refresh token, so the caller signs in again. Sign-in attempts
+        /// <br/>are limited per client address.
+        /// </remarks>
+        /// <param name="body">The staff ID and password.</param>
+        /// <returns>Signed in.</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<StaffTokenResponse> CreateStaffTokenAsync(StaffTokenRequest body)
+        {
+            return CreateStaffTokenAsync(body, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Sign in as a member of staff
+        /// </summary>
+        /// <remarks>
+        /// Returns an access token for an active member of staff. An administrator's
+        /// <br/>token has the Admin role and may create, replace and delete shipments;
+        /// <br/>any other staff member's token has the Staff role and may only read. The
+        /// <br/>token expires after the configured lifetime (60 minutes by default);
+        /// <br/>there is no refresh token, so the caller signs in again. Sign-in attempts
+        /// <br/>are limited per client address.
+        /// </remarks>
+        /// <param name="body">The staff ID and password.</param>
+        /// <returns>Signed in.</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<StaffTokenResponse> CreateStaffTokenAsync(StaffTokenRequest body, System.Threading.CancellationToken cancellationToken)
+        {
+            if (body == null)
+                throw new System.ArgumentNullException("body");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                
+                    // Operation Path: "api/v2/auth/token"
+                    urlBuilder_.Append("api/v2/auth/token");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<StaffTokenResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 400)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationProblemDetails>("The staff ID or password is missing or too long, or the JSON is malformed.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 401)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("The staff ID or password is incorrect, or the staff member is inactive.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 415)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("The body is not application/json.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("Too many sign-in attempts from this address; try again later.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 500)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProblemDetails>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ProblemDetails>("An unexpected error occurred.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
         protected struct ObjectResponseResult<T>
         {
             public ObjectResponseResult(T responseObject, string responseText)
@@ -2444,6 +2636,105 @@ namespace ApexPost.Client
 
         [System.Runtime.Serialization.EnumMember(Value = @"Failed")]
         Failed = 5,
+
+    }
+
+    /// <summary>
+    /// A member of staff's sign-in.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffTokenRequest
+    {
+
+        /// <summary>
+        /// The staff ID, such as demo-staff-04. Required.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("staffId")]
+        [System.ComponentModel.DataAnnotations.StringLength(50)]
+        public string? StaffId { get; set; } = default!;
+
+        /// <summary>
+        /// The staff member's password. Required. It is never stored, logged or returned.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        [System.ComponentModel.DataAnnotations.StringLength(256)]
+        public string? Password { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// An access token for a member of staff.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffTokenResponse
+    {
+
+        /// <summary>
+        /// The signed JWT, sent as `Authorization: Bearer {accessToken}`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("accessToken")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string AccessToken { get; set; } = default!;
+
+        /// <summary>
+        /// Always Bearer.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tokenType")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string TokenType { get; set; } = default!;
+
+        /// <summary>
+        /// When the token stops being accepted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expiresAtUtc")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public System.DateTimeOffset ExpiresAtUtc { get; set; } = default!;
+
+        /// <summary>
+        /// The signed-in staff member's ID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("staffId")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string StaffId { get; set; } = default!;
+
+        /// <summary>
+        /// The staff member's name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Name { get; set; } = default!;
+
+        /// <summary>
+        /// The API role in the token: Admin for an administrator, otherwise Staff (read-only).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("role")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Role { get; set; } = default!;
+
+        /// <summary>
+        /// The staff member's role at the counter: CounterClerk, BranchManager, Auditor or Administrator.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("staffRole")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string StaffRole { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 

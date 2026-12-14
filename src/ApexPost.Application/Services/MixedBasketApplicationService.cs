@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Application.Events;
 using ApexPost.Application.Validation;
 using ApexPost.Application.Verification;
@@ -58,7 +60,7 @@ public sealed class MixedBasketApplicationService
 	private readonly IStockRepository _stock;
 	private readonly ICounterTransactionRepository _transactions;
 	private readonly IUnitOfWork _unitOfWork;
-	private readonly IReadOnlyDictionary<TaxCategory, decimal> _taxRates;
+	private readonly Dictionary<TaxCategory, decimal> _taxRates;
 	private readonly IReadOnlyDictionary<ShippingServiceLevel, Weight>
 		_maximumParcelWeights;
 	private readonly TaxCategory? _shippingTaxCategory;
@@ -70,9 +72,13 @@ public sealed class MixedBasketApplicationService
 	private readonly HighValueMoneyOrderNotificationRule? _highValueRule;
 	private readonly DomainEventPublisher? _events;
 	private readonly int? _lowStockThreshold;
-	private readonly IReadOnlyList<string> _paymentMethods;
+	private readonly ReadOnlyCollection<string> _paymentMethods;
 	private readonly IScreenQueryService? _queries;
 
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = "Composition-root constructor: each parameter is a separately registered dependency or configuration value (ADR 0020); the optional ones keep the existing test call sites valid.")]
 	public MixedBasketApplicationService(
 		IStaffRepository staff,
 		IBranchRepository branches,
@@ -299,15 +305,16 @@ public sealed class MixedBasketApplicationService
 			cancellationToken);
 	}
 
-	private async Task<Guid> ProcessAsync(
+	// The request checks that need no database: identifiers, a non-empty
+	// basket, the request attributes, the numeric limits and the identity
+	// document pair. Split from ProcessAsync to keep its cognitive complexity
+	// within SonarQube's limit (S3776).
+	private static void ValidateRequest(
 		Guid transactionId,
 		string staffId,
 		IReadOnlyList<GoodsBasketRequest> goods,
 		IReadOnlyList<ShippingBasketRequest> shipments,
-		IReadOnlyList<MoneyOrderBasketRequest> moneyOrders,
-		string? counterTerminalId,
-		string? paymentMethod,
-		CancellationToken cancellationToken)
+		IReadOnlyList<MoneyOrderBasketRequest> moneyOrders)
 	{
 		if (transactionId == Guid.Empty)
 			throw new ArgumentException(
@@ -345,6 +352,69 @@ public sealed class MixedBasketApplicationService
 					nameof(moneyOrders));
 			}
 		}
+	}
+
+	// Prices each shipment, checks its weight limit and currency, and adds it
+	// to the basket as a service line.
+	private void AddShippingLines(
+		TransactionBasket basket,
+		IReadOnlyList<ShippingBasketRequest> shipments,
+		IReadOnlyList<ShippingRate> shippingRates)
+	{
+		var pricingService = new ShippingPricingService(shippingRates);
+		var weightRule = new ShippingWeightLimitRule(_maximumParcelWeights);
+
+		foreach (var shipment in shipments)
+		{
+			var shippingTaxCategory = _shippingTaxCategory
+				?? throw new InvalidOperationException(
+					"No shipping tax category is configured.");
+			var shippingItem = new ShippingItem(
+				Guid.NewGuid().ToString("N"),
+				shipment.Type,
+				new Weight(shipment.WeightKilograms),
+				new Dimensions(
+					shipment.LengthCm,
+					shipment.WidthCm,
+					shipment.HeightCm),
+				shipment.DestinationZone,
+				shipment.ServiceLevel);
+			weightRule.EnsureWithinLimit(shippingItem);
+
+			var price = pricingService.CalculatePrice(shippingItem);
+			if (!string.Equals(
+				price.Currency, basket.Currency, StringComparison.Ordinal))
+			{
+				throw new InvalidOperationException(
+					"Shipping rate currency must match the transaction currency.");
+			}
+
+			basket.AddLineItem(new TransactionLineItem(
+				$"Shipping {shippingItem.Type} to {shippingItem.DestinationZone} ({shippingItem.ServiceLevel})",
+				TransactionItemType.Service,
+				price,
+				1,
+				shippingTaxCategory,
+				productSku: null,
+				shippingItem: shippingItem));
+		}
+	}
+
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = "The shared core of both public CreateAndProcessAsync overloads; the non-counter overload passes no counter or payment method.")]
+	private async Task<Guid> ProcessAsync(
+		Guid transactionId,
+		string staffId,
+		IReadOnlyList<GoodsBasketRequest> goods,
+		IReadOnlyList<ShippingBasketRequest> shipments,
+		IReadOnlyList<MoneyOrderBasketRequest> moneyOrders,
+		string? counterTerminalId,
+		string? paymentMethod,
+		CancellationToken cancellationToken)
+	{
+		ValidateRequest(transactionId, staffId, goods, shipments, moneyOrders);
 		if (moneyOrders.Count > 0 && !MoneyOrdersAvailable)
 			throw new InvalidOperationException(
 				"Money orders are not configured.");
@@ -418,46 +488,7 @@ public sealed class MixedBasketApplicationService
 					product, goodsRequest.Quantity));
 			}
 
-			var pricingService = new ShippingPricingService(shippingRates);
-			var shippingItems = new List<ShippingItem>(shipments.Count);
-			var weightRule = new ShippingWeightLimitRule(
-				_maximumParcelWeights);
-
-			foreach (var shipment in shipments)
-			{
-				var shippingTaxCategory = _shippingTaxCategory
-					?? throw new InvalidOperationException(
-						"No shipping tax category is configured.");
-				var shippingItem = new ShippingItem(
-					Guid.NewGuid().ToString("N"),
-					shipment.Type,
-					new Weight(shipment.WeightKilograms),
-					new Dimensions(
-						shipment.LengthCm,
-						shipment.WidthCm,
-						shipment.HeightCm),
-					shipment.DestinationZone,
-					shipment.ServiceLevel);
-				weightRule.EnsureWithinLimit(shippingItem);
-
-				var price = pricingService.CalculatePrice(shippingItem);
-				if (!string.Equals(
-					price.Currency, basket.Currency, StringComparison.Ordinal))
-				{
-					throw new InvalidOperationException(
-						"Shipping rate currency must match the transaction currency.");
-				}
-
-				basket.AddLineItem(new TransactionLineItem(
-					$"Shipping {shippingItem.Type} to {shippingItem.DestinationZone} ({shippingItem.ServiceLevel})",
-					TransactionItemType.Service,
-					price,
-					1,
-					shippingTaxCategory,
-					productSku: null,
-					shippingItem: shippingItem));
-				shippingItems.Add(shippingItem);
-			}
+			AddShippingLines(basket, shipments, shippingRates);
 
 			var soldSkus = basket.LineItems
 				.Select(lineItem => lineItem.ProductSku)
@@ -503,7 +534,7 @@ public sealed class MixedBasketApplicationService
 		return transactionId;
 	}
 
-	private IReadOnlyList<DomainEvent> CreateSaleEvents(
+	private List<DomainEvent> CreateSaleEvents(
 		TransactionBasket basket,
 		string staffId,
 		IReadOnlyList<MoneyOrder> issuedMoneyOrders,
@@ -615,47 +646,44 @@ public sealed class MixedBasketApplicationService
 		IReadOnlyList<ShippingBasketRequest> shipments,
 		IReadOnlyList<MoneyOrderBasketRequest> moneyOrders)
 	{
-		var currency = goods.Count > 0
-			? FindProduct(catalogue, goods[0].Sku).UnitPrice.Currency
-			: shipments.Count > 0
-				? FindRate(shippingRates, shipments[0]).BasePrice.Currency
-				: _moneyOrderSettings!.HighValueThreshold.Currency;
+		var currency = FirstItemCurrency(catalogue, shippingRates, goods, shipments);
 
-		if (moneyOrders.Count > 0 &&
-			!string.Equals(
-				_moneyOrderSettings!.HighValueThreshold.Currency,
+		// Checked in this order, stopping at the first mismatch, so an unknown
+		// SKU or rate after a mismatch is not looked up.
+		if ((moneyOrders.Count > 0 &&
+				!string.Equals(
+					_moneyOrderSettings!.HighValueThreshold.Currency,
+					currency,
+					StringComparison.Ordinal)) ||
+			goods.Any(goodsRequest => !string.Equals(
+				FindProduct(catalogue, goodsRequest.Sku).UnitPrice.Currency,
 				currency,
-				StringComparison.Ordinal))
+				StringComparison.Ordinal)) ||
+			shipments.Any(shippingRequest => !string.Equals(
+				FindRate(shippingRates, shippingRequest).BasePrice.Currency,
+				currency,
+				StringComparison.Ordinal)))
 		{
 			throw new InvalidOperationException(
 				"All transaction items must use the same currency.");
 		}
 
-		foreach (var goodsRequest in goods)
-		{
-			if (!string.Equals(
-				FindProduct(catalogue, goodsRequest.Sku).UnitPrice.Currency,
-				currency,
-				StringComparison.Ordinal))
-			{
-				throw new InvalidOperationException(
-					"All transaction items must use the same currency.");
-			}
-		}
-
-		foreach (var shippingRequest in shipments)
-		{
-			if (!string.Equals(
-				FindRate(shippingRates, shippingRequest).BasePrice.Currency,
-				currency,
-				StringComparison.Ordinal))
-			{
-				throw new InvalidOperationException(
-					"All transaction items must use the same currency.");
-			}
-		}
-
 		return currency;
+	}
+
+	// The currency of the first goods line, else the first shipping line, else
+	// the money-order terms.
+	private string FirstItemCurrency(
+		IReadOnlyList<Product> catalogue,
+		IReadOnlyList<ShippingRate> shippingRates,
+		IReadOnlyList<GoodsBasketRequest> goods,
+		IReadOnlyList<ShippingBasketRequest> shipments)
+	{
+		if (goods.Count > 0)
+			return FindProduct(catalogue, goods[0].Sku).UnitPrice.Currency;
+		if (shipments.Count > 0)
+			return FindRate(shippingRates, shipments[0]).BasePrice.Currency;
+		return _moneyOrderSettings!.HighValueThreshold.Currency;
 	}
 
 	private static Product FindProduct(

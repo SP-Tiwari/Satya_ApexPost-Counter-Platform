@@ -9,7 +9,7 @@ public sealed class CatalogueController(
 	[HttpGet]
 	public async Task<IActionResult> Index(CancellationToken cancellationToken)
 	{
-		var staffId = User.FindFirst("StaffId")?.Value;
+		var staffId = User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return Forbid();
 

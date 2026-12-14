@@ -40,7 +40,7 @@ public sealed class SameBranchAuthorizationHandler(
 		SameBranchRequirement requirement,
 		BranchCode resource)
 	{
-		var staffId = context.User.FindFirst("StaffId")?.Value;
+		var staffId = context.User.FindFirst(StaffClaimTypes.StaffId)?.Value;
 		if (string.IsNullOrWhiteSpace(staffId))
 			return;
 

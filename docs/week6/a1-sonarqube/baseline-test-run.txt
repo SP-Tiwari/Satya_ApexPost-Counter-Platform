@@ -1,0 +1,27 @@
+﻿# Week 6 M0.5 baseline test run (coverlet OpenCover), recorded 2026-12-13
+# Branch week6-security-admin at 0eb4889 (identical code to 1528dbc, the commit of the 2026-12-12 SonarQube analysis),
+# plus the M0.5 working-tree changes only: coverlet.collector in the nine test projects, tests/coverage.runsettings,
+# scripts/run-sonar-analysis.ps1 and .gitignore. No production or test code changed.
+# Command: ./scripts/run-sonar-analysis.ps1 -TestsOnly
+#   dotnet build ApexPost.slnx --no-incremental
+#   dotnet test ApexPost.slnx --no-build --settings tests/coverage.runsettings --collect "XPlat Code Coverage" --results-directory TestResults/coverage --logger trx
+# SQL Server test instance: the default '.' (tests/Shared/SqlTestSettings.cs).
+
+## Build
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+
+## dotnet test summary lines (verbatim)
+Passed!  - Failed:     0, Passed:   162, Skipped:     0, Total:   162, Duration: 2 s - ApexPost.Application.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    88, Skipped:     0, Total:    88, Duration: 4 s - ApexPost.Courier.Offline.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 1 s - ApexPost.Courier.Console.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   286, Skipped:     0, Total:   286, Duration: 1 s - ApexPost.Domain.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   215, Skipped:     0, Total:   215, Duration: 2 s - ApexPost.Courier.Sync.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 11 s - ApexPost.Specs.dll (net10.0)
+Passed!  - Failed:     0, Passed:   247, Skipped:     0, Total:   247, Duration: 44 s - ApexPost.Infrastructure.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   337, Skipped:     0, Total:   337, Duration: 1 m 3 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   303, Skipped:     0, Total:   303, Duration: 1 m 17 s - ApexPost.Web.IntegrationTests.dll (net10.0)
+
+## Total: 1,679 tests; 1,679 passed, 0 failed, 0 skipped (162+88+15+286+215+26+247+337+303)
+## OpenCover reports written: 9 (one per test project), TestResults/coverage/<guid>/coverage.opencover.xml

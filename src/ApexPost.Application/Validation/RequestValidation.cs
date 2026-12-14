@@ -13,6 +13,7 @@ public abstract class RequestRuleAttribute : Attribute
 	public abstract string? Validate(object? value, string memberName);
 }
 
+[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
 public sealed class NotBlankAttribute : RequestRuleAttribute
 {
 	public override string? Validate(object? value, string memberName) =>
@@ -21,6 +22,7 @@ public sealed class NotBlankAttribute : RequestRuleAttribute
 			: $"{memberName} is required.";
 }
 
+[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
 public sealed class GreaterThanZeroAttribute : RequestRuleAttribute
 {
 	public override string? Validate(object? value, string memberName) =>
@@ -32,6 +34,7 @@ public sealed class GreaterThanZeroAttribute : RequestRuleAttribute
 		};
 }
 
+[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
 public sealed class DefinedEnumAttribute : RequestRuleAttribute
 {
 	public override string? Validate(object? value, string memberName) =>

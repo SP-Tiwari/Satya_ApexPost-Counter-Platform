@@ -111,7 +111,7 @@ public sealed class ApiShipmentUploader(ApexApiClient api, ILogger<ApiShipmentUp
 	// Accepted and duplicate scans are Synced; each rejection is matched to its
 	// scan. A rejection naming no scan of this request makes the answer
 	// inconsistent, so nothing is decided for the group.
-	private IReadOnlyList<ShipmentUploadResult> FromResponse(
+	private List<ShipmentUploadResult> FromResponse(
 		string trackingNumber,
 		List<ShipmentScan> scans,
 		ScanUploadResponse response)

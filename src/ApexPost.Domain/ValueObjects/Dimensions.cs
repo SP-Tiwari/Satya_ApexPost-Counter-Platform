@@ -9,14 +9,9 @@ public sealed record Dimensions
 
 	public Dimensions(decimal lengthCm, decimal widthCm, decimal heightCm)
 	{
-		if (lengthCm <= 0)
-			throw new ArgumentOutOfRangeException(nameof(lengthCm));
-
-		if (widthCm <= 0)
-			throw new ArgumentOutOfRangeException(nameof(widthCm));
-
-		if (heightCm <= 0)
-			throw new ArgumentOutOfRangeException(nameof(heightCm));
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(lengthCm);
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthCm);
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(heightCm);
 
 		LengthCm = lengthCm;
 		WidthCm = widthCm;

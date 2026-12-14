@@ -58,10 +58,11 @@ public sealed class CourierSignIn(
 	private SignInResult Store(AccessToken token, CourierIdentity identity)
 	{
 		tokens.SaveToken(token);
-		logger.LogInformation(
-			"Signed in as {CourierId} until {ExpiresAtUtc:O}.",
-			identity.CourierId,
-			identity.ExpiresAtUtc);
+		if (logger.IsEnabled(LogLevel.Information))
+			logger.LogInformation(
+				"Signed in as {CourierId} until {ExpiresAtUtc:O}.",
+				identity.CourierId,
+				identity.ExpiresAtUtc);
 		return new SignInResult(true, $"Signed in as {identity.CourierId}.", identity.CourierId);
 	}
 }

@@ -1,0 +1,59 @@
+﻿# Week 6 M1 (admin panel) full test run, recorded 2026-12-13
+# Branch week6-security-admin (base 0eb4889) with the uncommitted M0.5 and M1 changes.
+# Command: ./scripts/run-sonar-analysis.ps1 -TestsOnly
+#   dotnet build ApexPost.slnx --no-incremental
+#   dotnet test ApexPost.slnx --no-build --settings tests/coverage.runsettings --collect "XPlat Code Coverage" --results-directory TestResults/coverage --logger trx
+
+## Build
+Build succeeded. 0 Warning(s), 0 Error(s)
+
+## dotnet test summary lines (verbatim)
+Passed!  - Failed:     0, Passed:   162, Skipped:     0, Total:   162, Duration: 2 s - ApexPost.Application.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 1 s - ApexPost.Courier.Console.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    88, Skipped:     0, Total:    88, Duration: 4 s - ApexPost.Courier.Offline.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    74, Skipped:     0, Total:    74, Duration: 17 s - ApexPost.Admin.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   286, Skipped:     0, Total:   286, Duration: 594 ms - ApexPost.Domain.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   215, Skipped:     0, Total:   215, Duration: 3 s - ApexPost.Courier.Sync.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 12 s - ApexPost.Specs.dll (net10.0)
+Passed!  - Failed:     0, Passed:   247, Skipped:     0, Total:   247, Duration: 48 s - ApexPost.Infrastructure.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   352, Skipped:     0, Total:   352, Duration: 1 m 16 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   303, Skipped:     0, Total:   303, Duration: 1 m 23 s - ApexPost.Web.IntegrationTests.dll (net10.0)
+
+## Total: 1,768 tests; 1,768 passed, 0 failed, 0 skipped
+##   Week 5 baseline 1,679 + ApexPost.Api.IntegrationTests +15 (StaffTokenTests 14, one new OpenAPI metadata case) + ApexPost.Admin.Tests 74
+## OpenCover reports written: 10 (one per test project)
+
+## Local line coverage of ApexPost.Admin and ApexPost.Api from this run (ReportGenerator 5.6.0, -filefilters:-**\obj\**;-**\Migrations\**;-**\Generated\**)
+ApexPost.Admin                                                           85.5%
+  ApexPost.Admin.ApiErrors.ApiProblem                                    92.1%
+  ApexPost.Admin.ApiErrors.ApiValidation                                  100%
+  ApexPost.Admin.Authentication.ApexPostApiRegistration                   100%
+  ApexPost.Admin.Authentication.StaffAccessTokenHandler                   100%
+  ApexPost.Admin.Authentication.StaffPrincipal                            100%
+  ApexPost.Admin.Authentication.StaffSession                             93.3%
+  ApexPost.Admin.Authentication.StaffSessionValidation                   55.5%
+  ApexPost.Admin.Authentication.TokenExpiryAuthenticationStateProvider    100%
+  ApexPost.Admin.Components.Layout.MainLayout                             100%
+  ApexPost.Admin.Components.Pages.AccessDenied                            100%
+  ApexPost.Admin.Components.Pages.Error                                     0%
+  ApexPost.Admin.Components.Pages.Home                                     75%
+  ApexPost.Admin.Components.Pages.Login                                  93.7%
+  ApexPost.Admin.Components.Pages.NotFound                                100%
+  ApexPost.Admin.Components.Pages.Shipments.Create                       82.6%
+  ApexPost.Admin.Components.Pages.Shipments.Details                      85.7%
+  ApexPost.Admin.Components.Pages.Shipments.Edit                         84.4%
+  ApexPost.Admin.Components.Pages.Shipments.List                         86.2%
+  ApexPost.Admin.Components.PageStatus                                   85.7%
+  ApexPost.Admin.Components.Shared.ApiErrorAlert                          100%
+  ApexPost.Admin.Components.Shared.DeleteShipment                        20.8%
+  ApexPost.Admin.Components.Shared.FormField<T>                           100%
+  ApexPost.Admin.Components.Shared.RedirectToLogin                          0%
+  ApexPost.Admin.Components.Shared.StatusBadge                            100%
+  ApexPost.Admin.Security.SecurityHeadersMiddleware                       100%
+  ApexPost.Admin.Shipments.ShipmentDeletion                               100%
+  ApexPost.Admin.Shipments.ShipmentDeletionResult                         100%
+  ApexPost.Admin.Shipments.TrackingNumbers                                100%
+ApexPost.Api                                                             98.3%
+  ApexPost.Api.Controllers.V2.StaffTokensController                       100%
+  ApexPost.Api.Security.AccessTokenIssuer                                 100%
+  ApexPost.Api.Security.StaffTokenOptions                                 100%

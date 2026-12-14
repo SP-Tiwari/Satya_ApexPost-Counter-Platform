@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Application.Events;
 using ApexPost.Application.Validation;
 using ApexPost.Domain.Events;
@@ -22,6 +23,10 @@ public sealed class TransactionApplicationService
 	private readonly DomainEventPublisher? _events;
 	private readonly int? _lowStockThreshold;
 
+	[SuppressMessage(
+		"Major Code Smell",
+		"S107:Methods should not have too many parameters",
+		Justification = "Composition-root constructor: each parameter is a separately registered dependency or configuration value; the optional ones keep the existing test call sites valid.")]
 	public TransactionApplicationService(
 		IStaffRepository staff,
 		IBranchRepository branches,

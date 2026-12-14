@@ -1,0 +1,62 @@
+﻿Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Admin.Tests\bin\Release\net10.0\ApexPost.Admin.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Api.IntegrationTests\bin\Release\net10.0\ApexPost.Api.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Application.Tests\bin\Release\net10.0\ApexPost.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Console.Tests\bin\Release\net10.0\ApexPost.Courier.Console.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_03_45_net10.0.trx
+
+Passed!  - Failed:     0, Passed:   162, Skipped:     0, Total:   162, Duration: 2 s - ApexPost.Application.Tests.dll (net10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Offline.Tests\bin\Release\net10.0\ApexPost.Courier.Offline.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_03_53_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 1 s - ApexPost.Courier.Console.Tests.dll (net10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Sync.Tests\bin\Release\net10.0\ApexPost.Courier.Sync.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_03_58_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    88, Skipped:     0, Total:    88, Duration: 4 s - ApexPost.Courier.Offline.Tests.dll (net10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Domain.Tests\bin\Release\net10.0\ApexPost.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_03_48_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    82, Skipped:     0, Total:    82, Duration: 16 s - ApexPost.Admin.Tests.dll (net10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Infrastructure.Tests\bin\Release\net10.0\ApexPost.Infrastructure.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_04_12_net10.0.trx
+
+Passed!  - Failed:     0, Passed:   286, Skipped:     0, Total:   286, Duration: 640 ms - ApexPost.Domain.Tests.dll (net10.0)
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Specs\bin\Release\net10.0\ApexPost.Specs.dll (.NETCoreApp,Version=v10.0)
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_04_08_net10.0.trx
+
+Passed!  - Failed:     0, Passed:   215, Skipped:     0, Total:   215, Duration: 5 s - ApexPost.Courier.Sync.Tests.dll (net10.0)
+A total of 1 test files matched the specified pattern.
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Web.IntegrationTests\bin\Release\net10.0\ApexPost.Web.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_04_35_net10.0.trx
+
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 12 s - ApexPost.Specs.dll (net10.0)
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_04_22_net10.0.trx
+
+Passed!  - Failed:     0, Passed:   264, Skipped:     0, Total:   264, Duration: 48 s - ApexPost.Infrastructure.Tests.dll (net10.0)
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_04_14_net10.0.trx
+
+Passed!  - Failed:     0, Passed:   352, Skipped:     0, Total:   352, Duration: 1 m 19 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+Results File: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\Administrator_DESKTOP-FB55L35_2026-12-13_18_04_40_net10.0.trx
+
+Passed!  - Failed:     0, Passed:   305, Skipped:     0, Total:   305, Duration: 1 m 33 s - ApexPost.Web.IntegrationTests.dll (net10.0)
+
+Attachments:
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\349b7634-044d-427d-943f-990b586a214a\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\9b495cbc-cd58-41d9-97b1-74a45959d706\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\c0d4ba81-f7ec-40f0-8076-f3fb578ce2dd\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\14aa986b-7de1-44c9-990c-3e29f9b2eb2c\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\1b68b387-1c25-48f8-a5c7-45cb04997d7c\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\928e7332-b97f-4990-be47-f681457e42b5\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\5bb9d857-7ee3-490b-a0c1-1051d505e3c8\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\64d1e5af-add5-43a4-a6b8-46a0c04ef8cb\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\d3e12504-6ca3-4b0a-979e-25a89df8fd56\coverage.opencover.xml
+  E:\DotNetTraining\Day01\ApexPost-Counter-Platform\TestResults\coverage\9efc9134-0d8d-4bb7-88a8-2384eef12a0d\coverage.opencover.xml

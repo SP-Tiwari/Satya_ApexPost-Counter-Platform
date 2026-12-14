@@ -1,0 +1,260 @@
+Week 6 A2 - vulnerability demo, SonarQube analysis AFTER remediation
+====================================================================
+Baseline for the comparison: docs/week6/a2-vuln-demo/sonar-before.txt (unchanged).
+
+This file records two after-remediation analyses:
+  1. EARLIER ANALYSIS (commit 8b1badd, 16:09 UTC) - the record directly below,
+     kept as it was written. It was completed with -ReuseCoverage because one
+     test failed under coverage collection.
+  2. FINAL ANALYSIS (commit 2ca7db3, 16:31 UTC) - see "Correction note" and
+     "FINAL ANALYSIS" at the end of this file. Normal coverage collection, all
+     tests passed.
+
+=== EARLIER ANALYSIS (commit 8b1badd) ===
+
+Branch:          week6-vuln-demo (never merged), commit 8b1badd39055adac7001efd8e43d14b73776ee15
+                 "Fix D4: read demo secrets from configuration"
+                 Fix commits: D1 07a43c6, D2 bb40ec3, D3 8ce34c2, D4 8b1badd
+                 (the vulnerable versions: adffea3)
+Checkout:        E:\DotNetTraining\ApexPost-vuln-demo (a separate Git worktree),
+                 no uncommitted changes during the analysis
+SonarQube:       Community Build 26.11.0.134175, http://localhost:9000
+Project key:     ApexPost-VulnDemo (separate project; the main ApexPost project
+                 was not analysed or changed)
+Analysis date:   2026-12-14 16:09:28 UTC (submitted), 16:10:04 UTC (processed)
+Analysis status: SUCCESS (background task cad46b39-3386-4b82-9b2c-d8132d12ae48,
+                 analysis 120cabbb-12f9-4af0-999f-7c256275bd45)
+Token:           the project analysis token for ApexPost-VulnDemo only, read from
+                 the environment for the scanner process; 0 occurrences in the logs
+
+Build and tests
+---------------
+Pre-check, no coverage collection:
+  dotnet build ApexPost.slnx -c Release                      -> 0 warnings, 0 errors
+  dotnet test demos/ApexPost.VulnDemo.Tests -c Release       -> 16 passed, 0 failed
+run-sonar-analysis.ps1 -ProjectKey ApexPost-VulnDemo -Configuration Release
+  Build -> 0 warnings, 0 errors
+  Tests with OpenCover coverage -> 1,724 passed, 1 failed:
+    every test project passed (Domain 286, Application 162, Infrastructure 247,
+    Courier.Offline 88, Courier.Sync 215, Courier.Console 15, Specs 26, API 367,
+    Web 303) and the demo tests 15 of 16.
+    The failure is D4HardcodedSecretTests.DemoAssembly_DeclaresNoSecretConstant,
+    and only under coverage collection: it reported a constant on the type
+    "ApexPost.VulnDemo_<guid>", the hit tracker that coverlet injects into the
+    instrumented assembly (its GUID changes on every run). Reproduced in
+    isolation: the same test passes without --collect and fails with it. It is a
+    defect in the test (it reflects over every type in the assembly, including
+    instrumentation types), not a secret in the demo. See "Limitations".
+  The script stops when a test fails, so the analysis was completed with the
+  script's own -ReuseCoverage option on the 10 OpenCover reports that this run
+  wrote for commit 8b1badd:
+run-sonar-analysis.ps1 -ProjectKey ApexPost-VulnDemo -Configuration Release -ReuseCoverage
+  -> "ANALYSIS SUCCESSFUL"; coverage imported for 214 files
+
+Quality gate: FAILED (status ERROR)
+-----------------------------------
+This analysis has a new-code period (previous version, the before analysis at
+2026-12-14 15:29 UTC), so the gate's new-code conditions are evaluated as well;
+the before analysis was the project's first and had none.
+
+Condition (gate "Apex")                    Before        After          Fails when
+coverage                                   OK 88.6 %     OK 88.6 %      < 80 %
+new_coverage                               (no period)   OK 96.7 %      < 80 %
+duplicated_lines_density                   OK 1.0 %      OK 1.0 %       > 3 %
+new_duplicated_lines_density               (no period)   OK 0.0 %       > 3 %
+software_quality_maintainability_rating    OK A          OK A           worse than A
+software_quality_reliability_rating        ERROR D       ERROR D        worse than A
+software_quality_security_issues           ERROR 6       OK 0           > 0
+new_violations                             (no period)   ERROR 1        > 0
+
+Failed conditions after remediation:
+- Reliability rating D: production code, unchanged and unrelated to the demo -
+  S8949 (High) at src/ApexPost.Courier.Sync/SyncCoordinator.cs:99, resolved as a
+  False positive in the main ApexPost project (QUALITY-REPORT.md). Not suppressed
+  or re-marked here.
+- New issues = 1: csharpsquid:S6934 (Maintainability Medium, not security) at
+  demos/ApexPost.VulnDemo/Controllers/SignatureController.cs:16. The D4 fix
+  rewrote the class declaration, so SonarQube closed the old S6934 there and
+  created it again; the same rule is still open, unchanged, on the other three
+  demo controllers. Not suppressed.
+The gate configuration was not changed.
+
+Measures                     Before          After
+Coverage                     88.6 %          88.6 %
+Duplicated lines             1.0 %           1.0 %
+Lines of code                20,366          20,398
+Security issues              6 (rating E)    0 (rating A)
+Reliability issues           11 (rating D)   11 (rating D)  - all production code
+Maintainability issues       33 (rating A)   31 (rating A)
+Security hotspots            0               0
+Open issues                  46              39
+  in demos/                  11              4
+  in production code         35              35 (the same rules and counts)
+
+D1-D4: BEFORE and AFTER
+-----------------------
+D1 SQL injection (fix 07a43c6)
+  Before: csharpsquid:S2077 Security Medium, Controllers/ParcelSearchController.cs:21
+  After:  CLOSED (resolution FIXED). No security issue on the demo.
+  Tests:  D1SqlInjectionTests 2/2 (the payload x' OR '1'='1 returns 0 rows).
+  Result: FIXED - confirmed by SonarQube and by the tests.
+
+D2 Cross-site scripting (fix bb40ec3)
+  Before: NOT DETECTED by SonarQube (Html.Raw in Views/Greeting/Index.cshtml).
+  After:  no issue (as before).
+  Tests:  D2CrossSiteScriptingTests 3/3 (<script> and an <img onerror> payload
+          are HTML-encoded).
+  Result: FIXED - evidence is the tests only; SonarQube never reported it, so its
+          clean result is not evidence for D2.
+
+D3 Insecure storage (fix 8ce34c2)
+  Before: csharpsquid:S4790 Security High (MD5), RememberedSessionController.cs:45
+          NOT DETECTED: the plain-text token file and the token in the log
+          (only CA1873, a logging performance note, on the logging line).
+  After:  S4790 CLOSED (FIXED); CA1873 CLOSED (FIXED).
+  Tests:  D3InsecureStorageTests 5/5 (token encrypted with Data Protection and
+          readable back, not in the log, salted PBKDF2 hash verified).
+  Result: FIXED - MD5 confirmed by SonarQube; token storage and logging by the
+          tests only.
+
+D4 Hardcoded secrets (fix 8b1badd)
+  Before: secrets:S6703 Security Blocker x2 (DemoSecrets.cs:13, appsettings.json:12)
+          csharpsquid:S2068 Security Medium x2 (DemoSecrets.cs:12, appsettings.json:12)
+          NOT DETECTED: the signing key DemoSecrets.SigningKey (DemoSecrets.cs:8).
+  After:  all four CLOSED (FIXED); DemoSecrets.cs removed.
+  Tests:  D4HardcodedSecretTests 6/6 without coverage collection (key from
+          configuration, startup refused without it, audit connection string
+          from configuration or 503, no secret constant, no password in
+          appsettings.json). Under coverage collection 5/6 - see Limitations.
+  Result: FIXED - the database password confirmed by SonarQube; the signing key
+          by the tests only.
+
+Issues closed between the analyses (8, all resolution FIXED, all in demos/)
+  secrets:S6703 x2, csharpsquid:S2068 x2 (D4); csharpsquid:S2077 (D1);
+  csharpsquid:S4790 (D3); external_roslyn:CA1873 (D3 logging line);
+  csharpsquid:S6934 (SignatureController, re-created as the new issue above)
+
+New findings
+  csharpsquid:S6934 at SignatureController.cs:16 (Maintainability Medium) only.
+  No new security issue and no new issue in production code.
+
+Remaining demo issues (4, Maintainability Medium, not security)
+  csharpsquid:S6934 "Specify the RouteAttribute ..." on GreetingController.cs:9,
+  ParcelSearchController.cs:11, RememberedSessionController.cs:21,
+  SignatureController.cs:16. They were present before the fixes (S6934 x4);
+  they are a routing-style smell, not part of any D1-D4 finding.
+
+False positives
+  Demo: none. No demo finding was marked or treated as a false positive; every
+  security finding was fixed in code.
+  Production (not part of the demo, unchanged): the six issues already resolved
+  as False positive in the main ApexPost project - S8949 SyncCoordinator.cs:99
+  and S6964 x5 (AdministrationViewModels.cs:27, CreateTransactionViewModel.cs:8,
+  16, 25, 49). They are open here only because ApexPost-VulnDemo is a separate
+  project.
+
+Unrelated production findings (35, identical to the before analysis)
+  S8949 x1, S6964 x5, S6966 x1, S3776 x1, S1118 x1, ASP0027 x1, CA1859 x2,
+  CA1873 x1, xUnit1045 x1, SYSLIB1045 x3, css S7924 x1, css S9423 x4,
+  javascript S8786 x1, S7781 x1, S7773 x2, S7761 x4, S7768 x1, S6582 x3,
+  S3358 x1. The branch starts at 0b3241e, which does not contain the
+  week6-security-admin changes that address several of them.
+
+Limitations
+-----------
+- D4HardcodedSecretTests.DemoAssembly_DeclaresNoSecretConstant fails under
+  coverage instrumentation (coverlet tracker type), as described above. Proposed
+  fix, not applied (it needs a new commit on week6-vuln-demo): limit the
+  reflection to types whose namespace starts with "ApexPost.VulnDemo". The
+  coverage figures are unaffected: every report was written.
+- SonarQube did not detect D2 (Html.Raw in a Razor view), the D3 token storage
+  and logging, or the D4 signing key, before or after. For those, the evidence
+  is the tests.
+- The scanner reported no WARN lines. JavaScript and CSS were analysed (the
+  analysis did not use -SkipFrontEndAnalysis).
+
+Correction note (2026-12-14)
+----------------------------
+The test failure described above is resolved by commit
+2ca7db39833e9a00169b32f852a490b6f7de7566 on week6-vuln-demo, "Fix D4
+secret-constant test under coverage instrumentation" (test code only; no
+application code changed).
+- Cause: coverlet adds a hit tracker type ("ApexPost.VulnDemo_<guid>", in its
+  own namespace) to the instrumented assembly. The test reflected over every
+  type in the assembly and reported the tracker's constant as a secret.
+- Corrected test scope: the test now checks only the demo's own types - the
+  ApexPost.VulnDemo namespaces and the global namespace, which holds Program
+  (top-level statements). The namespace-only filter proposed under
+  "Limitations" above would have left out Program; the corrected scope keeps
+  it. A guard asserts that Program and SignatureController are in the scanned
+  set, so the test cannot pass by scanning nothing. The secret rule itself (a
+  string constant whose name ends in "Key" or whose value holds "Password=") is
+  unchanged.
+- Checks: demo tests 16/16 without coverage and 16/16 with coverage
+  collection. A mutation check in a throwaway copy (two planted constants, one
+  in a controller and one in Program) failed under coverage and listed exactly
+  the two planted constants and not the tracker type.
+- The earlier analysis results above are unchanged by this correction: the
+  coverage reports it reused were complete, and the fix changes no application
+  code.
+
+=== FINAL ANALYSIS (commit 2ca7db3) ===
+
+Branch:          week6-vuln-demo, commit 2ca7db39833e9a00169b32f852a490b6f7de7566
+                 "Fix D4 secret-constant test under coverage instrumentation"
+Checkout:        E:\DotNetTraining\ApexPost-vuln-demo, no uncommitted changes
+Project key:     ApexPost-VulnDemo (the main ApexPost project was not analysed
+                 or changed)
+Analysis date:   2026-12-14 16:31:51 UTC (submitted), 16:32:04 UTC (processed)
+Analysis status: SUCCESS (background task 999ca784-e44b-465b-8b39-16bccc3beabf,
+                 analysis fc3d6e7b-7601-4773-b2e7-2e2a26b48f5e)
+Token:           the project analysis token for ApexPost-VulnDemo only;
+                 0 occurrences in the logs
+
+Build and tests
+  Pre-check: dotnet build ApexPost.slnx -c Release -> 0 warnings, 0 errors;
+             demo tests -> 16 passed, 0 failed
+  run-sonar-analysis.ps1 -ProjectKey ApexPost-VulnDemo -Configuration Release
+  (normal coverage collection, without -ReuseCoverage)
+    Build -> 0 warnings, 0 errors
+    Tests with OpenCover coverage -> 1,725 passed, 0 failed: Domain 286,
+      Application 162, Infrastructure 247, Courier.Offline 88, Courier.Sync 215,
+      Courier.Console 15, Specs 26, API 367, Web 303, demo 16 of 16
+    -> "ANALYSIS SUCCESSFUL"; coverage imported for 214 files; no WARN lines
+
+Quality gate: FAILED (status ERROR) - the same two conditions as the earlier
+analysis; the gate configuration was not changed and nothing was suppressed.
+  coverage                                   OK     88.6 %
+  new_coverage                               OK     96.7 %
+  duplicated_lines_density                   OK     1.0 %
+  new_duplicated_lines_density               OK     0.0 %
+  software_quality_maintainability_rating    OK     A
+  software_quality_reliability_rating        ERROR  D  (production S8949,
+                                                       SyncCoordinator.cs:99,
+                                                       see above)
+  software_quality_security_issues           OK     0
+  new_violations                             ERROR  1  (S6934 at
+                                                       SignatureController.cs:16,
+                                                       see above)
+  New-code period: previous version (the before analysis, 2026-12-14 15:29 UTC).
+
+Measures (unchanged from the earlier analysis)
+  Coverage 88.6 %; duplicated lines 1.0 %; lines of code 20,398
+  Security issues 0 (rating A); security hotspots 0
+  Reliability issues 11 (rating D, all production code)
+  Maintainability issues 31 (rating A)
+  Open issues 39: demos/ 4 (S6934 x4, Maintainability Medium), production 35
+  (the same rules and counts as above)
+
+Changes since the earlier analysis
+  Issues created since the earlier after-analysis (8b1badd): 0. Closed issues:
+  none beyond the 8 listed above.
+  This is not the gate's "new issues" count. The gate measures new code
+  against its new-code period (previous version: the before analysis at
+  15:29 UTC). In that period there is exactly 1 open issue, the S6934 at
+  SignatureController.cs:16 (issue created 2026-12-14 15:59 UTC, after the
+  before analysis), so new_violations = 1 and the condition fails. The same
+  issue is also counted in the overall total of 39; the overall
+  maintainability rating stays A, so it fails the gate only as new code.
+  D1-D4: unchanged - all four FIXED, with the same evidence as above (D2, the
+  D3 token storage and logging, and the D4 signing key by the tests only).

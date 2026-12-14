@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Courier.Offline.Application;
 using ApexPost.Courier.Domain;
 using ApexPost.Courier.Offline.Persistence;
@@ -15,6 +16,10 @@ namespace ApexPost.Courier.Console;
 // offline" banner (D7). A 401 clears the token (D10) and the next screen is
 // Login. Input and output go through TextReader and TextWriter, so a script
 // can drive it; lines written from background threads take the output lock.
+[SuppressMessage(
+	"Major Code Smell",
+	"S107:Methods should not have too many parameters",
+	Justification = "Built once by Program from the console's collaborators; each parameter is a separate service, so a parameter object would only repeat them.")]
 internal sealed class CourierConsole(
 	TextReader input,
 	TextWriter output,

@@ -46,7 +46,7 @@ public sealed class RouteValuesConverter() : ValueConverter<IReadOnlyDictionary<
 	private static string Serialize(IReadOnlyDictionary<string, string> values) =>
 		JsonSerializer.Serialize(values);
 
-	private static IReadOnlyDictionary<string, string> Deserialize(string json) =>
+	private static Dictionary<string, string> Deserialize(string json) =>
 		JsonSerializer.Deserialize<Dictionary<string, string>>(json)
 			?? new Dictionary<string, string>();
 }

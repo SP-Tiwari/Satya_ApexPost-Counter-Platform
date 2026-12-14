@@ -15,25 +15,25 @@
 
 @if (Model.Branch is null)
 {
-    <p class="alert alert-warning" role="status">
+    <output class="alert alert-warning d-block">
         Your assigned branch is unavailable for transaction processing.
-    </p>
+    </output>
 }
 @if (Model.Products.Count == 0 && Model.ShippingRates.Count == 0 &&
      Model.MoneyOrders is null)
 {
-    <p class="alert alert-warning" role="status">
+    <output class="alert alert-warning d-block">
         No eligible goods or configured shipping rates are available.
         Configure applicable transaction tax rates, inventory, and shipping rates first.
-    </p>
+    </output>
 }
 @if (!Model.CanSubmit && Model.Branch is not null &&
      (Model.Products.Count > 0 || Model.ShippingRates.Count > 0 ||
       Model.MoneyOrders is not null))
 {
-    <p class="alert alert-warning" role="status">
+    <output class="alert alert-warning d-block">
         Configure transaction tax rates before processing transactions.
-    </p>
+    </output>
 }
 
 <form asp-controller="Transactions" asp-action="Create" method="post">
@@ -51,15 +51,15 @@
                 <div class="card-body">
                     @if (Model.CounterTerminals.Count == 0)
                     {
-                        <p class="alert alert-warning" role="status">
+                        <output class="alert alert-warning d-block">
                             Your branch has no active counter terminal.
-                        </p>
+                        </output>
                     }
                     @if (Model.PaymentMethods.Count == 0)
                     {
-                        <p class="alert alert-warning" role="status">
+                        <output class="alert alert-warning d-block">
                             Configure payment methods before processing transactions.
-                        </p>
+                        </output>
                     }
                     <div class="row">
                         <div class="col-md-6 mb-3">
@@ -272,9 +272,9 @@
         </div>
 
         <div class="col-xl-4">
-            <aside class="card form-section">
+            <aside class="card form-section" aria-labelledby="processing-branch-title">
                 <div class="card-header">
-                    <h2 class="form-section-title">@Html.Icon("building", "icon-sm") Processing branch</h2>
+                    <h2 id="processing-branch-title" class="form-section-title">@Html.Icon("building", "icon-sm") Processing branch</h2>
                 </div>
                 <div class="card-body">
                     @if (Model.Branch is not null)
@@ -290,9 +290,9 @@
 
             @if (Model.ShippingRates.Count > 0)
             {
-                <aside class="card form-section">
+                <aside class="card form-section" aria-labelledby="shipping-rates-title">
                     <div class="card-header">
-                        <h3 class="form-section-title">@Html.Icon("tag", "icon-sm") Configured shipping rates</h3>
+                        <h3 id="shipping-rates-title" class="form-section-title">@Html.Icon("tag", "icon-sm") Configured shipping rates</h3>
                     </div>
                     <div class="card-body">
                         <ul class="list-unstyled mb-0 d-grid gap-2 small">

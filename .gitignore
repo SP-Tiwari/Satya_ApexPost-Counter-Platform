@@ -19,9 +19,14 @@ TestResults/
 coverage/
 *.coverage
 *.coveragexml
+# SonarScanner for .NET working folder and an old Visual Studio coverage export
+/.sonarqube/
+/coverage.xml
 
 # Logs and temporary files
 *.log
+# Serilog rolling log files (Week 6 A5)
+**/logs/
 *.tmp
 *.temp
 
@@ -60,6 +65,9 @@ Thumbs.db
 /SampleStrategyReference.png
 /PPTReference/
 /docs/assets/testing-strategy-presentation.pptx
+
+# Local Week 6 assignment file
+/Assignmentweek06.txt
 
 # Week 5 strategy diagrams: committed once with git add -f, then listed here.
 # Git keeps tracking a committed file even when it matches an ignore rule.
