@@ -11,7 +11,7 @@ public partial class App : Application
 	// The data service is created once, here, and handed to each ViewModel
 	// through its constructor. Week 8 replaces InMemoryShipmentDataService
 	// with ApiShipmentDataService on this one line; nothing else changes.
-	private readonly IShipmentDataService dataService = new InMemoryShipmentDataService();
+	private readonly IShipmentDataService dataService = new ApiShipmentDataService();
 
 	public App()
 	{
