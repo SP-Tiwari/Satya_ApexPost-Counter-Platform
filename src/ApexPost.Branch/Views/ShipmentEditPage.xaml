@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Create / edit shipment. Layout: a ScrollView, because the form is taller
+     than a phone screen (and the Android keyboard takes half of it); inside,
+     a Grid aligns the fields: one column on a phone, two on a desktop
+     ({OnIdiom} on the columns and on each field's Grid.Row / Grid.Column).
+     Each field is a small VerticalStackLayout: label, input, and the API's
+     validation message for that field. The buttons are in a
+     HorizontalStackLayout. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.ShipmentEditPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Shipment">
+
+    <ScrollView>
+        <Grid
+            Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}"
+            ColumnDefinitions="{OnIdiom Phone='*', Desktop='*,*', Default='*'}"
+            ColumnSpacing="24"
+            RowSpacing="12"
+            MaximumWidthRequest="900"
+            HorizontalOptions="Fill">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label x:Name="HeadingLabel" Grid.Row="0" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" Style="{StaticResource TitleLabelStyle}" />
+
+            <!-- Create only: the API sets the status to Created. -->
+            <VerticalStackLayout x:Name="TrackingField" Grid.Row="1" Spacing="4">
+                <Label Text="Tracking number" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry x:Name="TrackingEntry" Placeholder="APX-12345678" Keyboard="Plain" TextChanged="OnFieldChanged" />
+                <Label x:Name="TrackingError" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="4">
+                <Label Text="Recipient name" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry x:Name="NameEntry" Placeholder="Full name" Keyboard="Text" TextChanged="OnFieldChanged" />
+                <Label x:Name="NameError" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=3, Desktop=2, Default=3}" Grid.Column="{OnIdiom Phone=0, Desktop=1, Default=0}" Spacing="4">
+                <Label Text="Recipient phone" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry x:Name="PhoneEntry" Placeholder="+919876543210" Keyboard="Telephone" TextChanged="OnFieldChanged" />
+                <Label x:Name="PhoneError" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=4, Desktop=3, Default=4}" Grid.Column="0" Spacing="4">
+                <Label Text="Address" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry x:Name="AddressEntry" Placeholder="House, street" Keyboard="Text" TextChanged="OnFieldChanged" />
+                <Label x:Name="AddressError" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=5, Desktop=3, Default=5}" Grid.Column="{OnIdiom Phone=0, Desktop=1, Default=0}" Spacing="4">
+                <Label Text="City" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry x:Name="CityEntry" Placeholder="City" Keyboard="Text" TextChanged="OnFieldChanged" />
+                <Label x:Name="CityError" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=6, Desktop=4, Default=6}" Grid.Column="0" Spacing="4">
+                <Label Text="Weight (kg)" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry x:Name="WeightEntry" Placeholder="2.50" Keyboard="Numeric" TextChanged="OnFieldChanged" />
+                <Label x:Name="WeightError" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <!-- Edit only: the status. The API changes it through its status
+                 endpoint, which it allows for couriers only. -->
+            <VerticalStackLayout x:Name="StatusField" Grid.Row="{OnIdiom Phone=7, Desktop=4, Default=7}" Grid.Column="{OnIdiom Phone=0, Desktop=1, Default=0}" Spacing="4">
+                <Label Text="Status" Style="{StaticResource CaptionLabelStyle}" />
+                <!-- The Title is the Android picker dialog's heading; on Windows
+                     it would repeat the label above as a header. -->
+                <Picker x:Name="StatusPicker" Title="{OnPlatform Android='Status', WinUI=''}" ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToText}}" />
+                <Label Text="Status changes are made by couriers; the API refuses them for staff." Style="{StaticResource CaptionLabelStyle}" />
+            </VerticalStackLayout>
+
+            <Label x:Name="MessageLabel" Grid.Row="8" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+
+            <Grid Grid.Row="9" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" ColumnDefinitions="*,Auto">
+                <HorizontalStackLayout Spacing="12">
+                    <Button x:Name="SaveButton" Text="Save" IsEnabled="False" Clicked="OnSaveClicked" />
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnCancelClicked" />
+                    <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" />
+                </HorizontalStackLayout>
+                <Button x:Name="DeleteButton" Grid.Column="1" Text="Delete" Style="{StaticResource DangerButtonStyle}" Clicked="OnDeleteClicked" />
+            </Grid>
+        </Grid>
+    </ScrollView>
+</ContentPage>

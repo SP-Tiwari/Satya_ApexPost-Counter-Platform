@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The details page's "Overview" content: the shipment's fields as a
+     label/value table. Layout: a Grid with an Auto column for the labels and a
+     "*" column for the values, so every value starts at the same place; a
+     ScrollView because the table can be taller than a phone screen. Its
+     BindingContext is the ShipmentResponse. -->
+<ContentView
+    x:Class="ApexPost.Branch.Views.ShipmentOverviewView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls">
+    <ScrollView>
+        <Border Style="{StaticResource CardBorderStyle}" VerticalOptions="Start">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{OnIdiom Phone=16, Desktop=32, Default=16}" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Label Grid.Row="0" Text="Tracking number" Style="{StaticResource CaptionLabelStyle}" />
+                <Label Grid.Row="0" Grid.Column="1" Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+
+                <Label Grid.Row="1" Text="Status" Style="{StaticResource CaptionLabelStyle}" VerticalOptions="Center" />
+                <controls:StatusBadge Grid.Row="1" Grid.Column="1" Status="{Binding Status}" />
+
+                <Label Grid.Row="2" Text="Recipient" Style="{StaticResource CaptionLabelStyle}" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Recipient.Name}" />
+
+                <Label Grid.Row="3" Text="Phone" Style="{StaticResource CaptionLabelStyle}" />
+                <Label Grid.Row="3" Grid.Column="1" Text="{Binding Recipient.Phone}" />
+
+                <Label Grid.Row="4" Text="Address" Style="{StaticResource CaptionLabelStyle}" />
+                <Label Grid.Row="4" Grid.Column="1" Text="{Binding Recipient.Address}" />
+
+                <Label Grid.Row="5" Text="City" Style="{StaticResource CaptionLabelStyle}" />
+                <Label Grid.Row="5" Grid.Column="1" Text="{Binding Recipient.City}" />
+
+                <Label Grid.Row="6" Text="Weight" Style="{StaticResource CaptionLabelStyle}" />
+                <Label Grid.Row="6" Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:F2} kg'}" />
+
+                <Label Grid.Row="7" Text="Latest scan" Style="{StaticResource CaptionLabelStyle}" />
+                <Label Grid.Row="7" Grid.Column="1">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding LatestScan.ScanType, Converter={StaticResource EnumToText}, TargetNullValue='No scans yet'}" />
+                            <Span Text="{Binding LatestScan.Location, StringFormat=' at {0}'}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </Grid>
+        </Border>
+    </ScrollView>
+</ContentView>

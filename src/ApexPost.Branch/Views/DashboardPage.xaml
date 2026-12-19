@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Dashboard. Layout: a Grid for the four statistic cards, because they are
+     aligned in rows and columns: two columns on a phone, four in one row on a
+     desktop ({OnIdiom} on the column definitions and on each card's
+     Grid.Row / Grid.Column). A FlexLayout for the quick-action tiles, which
+     wrap onto a new line when the screen is narrow. A ScrollView around the
+     whole page for small phones; it holds no CollectionView. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:markup="clr-namespace:ApexPost.Branch.MarkupExtensions"
+    Title="Dashboard">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}" Spacing="16">
+            <VerticalStackLayout Spacing="2">
+                <Label x:Name="GreetingLabel" Style="{StaticResource TitleLabelStyle}" />
+                <Label x:Name="RoleLabel" Style="{StaticResource CaptionLabelStyle}" />
+            </VerticalStackLayout>
+
+            <Grid
+                ColumnDefinitions="{OnIdiom Phone='*,*', Desktop='*,*,*,*', Default='*,*'}"
+                RowDefinitions="Auto,Auto"
+                ColumnSpacing="12"
+                RowSpacing="12">
+                <controls:StatCard
+                    x:Name="AllCard"
+                    Grid.Row="0" Grid.Column="0"
+                    Title="All shipments"
+                    AccentColor="{StaticResource Primary}" />
+                <controls:StatCard
+                    x:Name="InTransitCard"
+                    Grid.Row="0" Grid.Column="1"
+                    Title="In transit"
+                    AccentColor="{markup:StatusColor InTransit}" />
+                <controls:StatCard
+                    x:Name="DeliveredCard"
+                    Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}"
+                    Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}"
+                    Title="Delivered"
+                    AccentColor="{markup:StatusColor Delivered}" />
+                <controls:StatCard
+                    x:Name="FailedCard"
+                    Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}"
+                    Grid.Column="{OnIdiom Phone=1, Desktop=3, Default=1}"
+                    Title="Failed"
+                    AccentColor="{markup:StatusColor Failed}" />
+            </Grid>
+
+            <HorizontalStackLayout x:Name="ErrorRow" IsVisible="False" Spacing="12">
+                <Label x:Name="ErrorLabel" VerticalOptions="Center" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+                <Button Text="Retry" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnRetryClicked" />
+            </HorizontalStackLayout>
+            <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" HorizontalOptions="Start" />
+
+            <Label Text="Quick actions" Style="{StaticResource SubtitleLabelStyle}" />
+            <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                <Button Text="Shipments" WidthRequest="170" Margin="0,0,12,12" Clicked="OnShipmentsClicked" />
+                <Button Text="New shipment" WidthRequest="170" Margin="0,0,12,12" Clicked="OnNewShipmentClicked" />
+                <Button Text="Settings" WidthRequest="170" Margin="0,0,12,12" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnSettingsClicked" />
+            </FlexLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -21,11 +21,11 @@
 		     MAUI1001 only advises that XamlC turns off XAML Hot Reload and
 		     suggests the newer SourceGen inflator; the assignment asks for
 		     XamlC, so that advice is not taken.
-		     XC0022 only advises adding x:DataType for compiled bindings, which
-		     the assignment lists as out of scope; bindings are resolved by
-		     name at runtime. -->
+		     XC0022 and XC0025 only advise compiled bindings (x:DataType, and
+		     bindings with a Source), which the assignment lists as out of
+		     scope; bindings are resolved by name at runtime. -->
 		<MauiXamlInflator>XamlC</MauiXamlInflator>
-		<NoWarn>$(NoWarn);MAUI1001;XC0022</NoWarn>
+		<NoWarn>$(NoWarn);MAUI1001;XC0022;XC0025</NoWarn>
 
 		<ApplicationTitle>ApexPost Branch</ApplicationTitle>
 		<ApplicationId>com.apexpost.branch</ApplicationId>

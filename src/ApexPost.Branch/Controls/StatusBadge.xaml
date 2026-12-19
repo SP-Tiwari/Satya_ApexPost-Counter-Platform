@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A reusable status badge: the shipment status as a coloured pill.
+     Usage: <controls:StatusBadge Status="{Binding Status}" />
+     The colour and the text follow the Status bindable property. -->
+<ContentView
+    x:Class="ApexPost.Branch.Controls.StatusBadge"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Border x:Name="BadgeBorder" Style="{StaticResource BadgeBorderStyle}">
+        <Label x:Name="BadgeLabel" Style="{StaticResource BadgeLabelStyle}" />
+    </Border>
+</ContentView>

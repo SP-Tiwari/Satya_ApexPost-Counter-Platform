@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Shipment details. Layout: a Grid with a header row (tracking number and
+     status), the "Overview / Scan history" switch, and a content host that
+     takes the remaining height ("*"). The host shows one ContentView at a
+     time: the overview table (which scrolls itself) or the scan
+     CollectionView, so no CollectionView sits inside a ScrollView. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    Title="Shipment">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit" Clicked="OnEditClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="HeaderGrid" Grid.Row="0" ColumnDefinitions="*,Auto">
+            <VerticalStackLayout>
+                <Label Text="{Binding TrackingNumber}" Style="{StaticResource TitleLabelStyle}" />
+                <Label Text="{Binding Recipient.City, StringFormat='To {0}'}" Style="{StaticResource CaptionLabelStyle}" />
+            </VerticalStackLayout>
+            <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" />
+        </Grid>
+
+        <!-- Content switching: two header buttons swap the host's content. -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="8">
+            <Button x:Name="OverviewTab" Text="Overview" Clicked="OnOverviewClicked" />
+            <Button x:Name="ScansTab" Text="Scan history" Clicked="OnScansClicked" />
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout Grid.Row="2" Spacing="12">
+            <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" HeightRequest="24" />
+            <Label x:Name="MessageLabel" VerticalOptions="Center" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+            <Button x:Name="RetryButton" Text="Retry" IsVisible="False" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnRetryClicked" />
+        </HorizontalStackLayout>
+
+        <ContentView x:Name="ContentHost" Grid.Row="3" />
+    </Grid>
+</ContentPage>

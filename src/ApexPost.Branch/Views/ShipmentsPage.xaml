@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Shipments list. Layout: an AbsoluteLayout as the root, so the floating
+     "New shipment" button can sit over the bottom-right corner of the list;
+     inside it a Grid that stacks the search rows, the status chips, the list
+     and the paging row, giving the list all the remaining height ("*").
+     The status chips are in a FlexLayout, so they wrap on a narrow phone.
+     There is no ScrollView: the CollectionView scrolls itself. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.ShipmentsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:markup="clr-namespace:ApexPost.Branch.MarkupExtensions"
+    Title="Shipments">
+
+    <AbsoluteLayout>
+        <Grid
+            AbsoluteLayout.LayoutBounds="0,0,1,1"
+            AbsoluteLayout.LayoutFlags="All"
+            Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}"
+            RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Exact tracking-number lookup: GET /api/v2/shipments/{trackingNumber} -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry
+                    x:Name="TrackingEntry"
+                    Placeholder="Tracking number, such as APX-10000001"
+                    Keyboard="Plain"
+                    ReturnType="Search"
+                    Completed="OnFindClicked" />
+                <Button Grid.Column="1" Text="Find" Clicked="OnFindClicked" />
+            </Grid>
+
+            <!-- City filter: GET /api/v2/shipments?city= (an exact city name) -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <Entry
+                    x:Name="CityEntry"
+                    Placeholder="City, such as Mumbai"
+                    ReturnType="Search"
+                    Completed="OnCityApplied" />
+                <Button Grid.Column="1" Text="Filter" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnCityApplied" />
+                <Button Grid.Column="2" Text="Clear" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnClearClicked" />
+            </Grid>
+
+            <!-- Status filter chips: GET /api/v2/shipments?status= -->
+            <FlexLayout x:Name="StatusChips" Grid.Row="2" Wrap="Wrap">
+                <Button Text="All" CommandParameter="" Style="{StaticResource ChipButtonStyle}" BorderColor="{StaticResource Primary}" Clicked="OnStatusChipClicked" />
+                <Button Text="Created" CommandParameter="Created" Style="{StaticResource ChipButtonStyle}" BorderColor="{markup:StatusColor Created}" Clicked="OnStatusChipClicked" />
+                <Button Text="Picked up" CommandParameter="PickedUp" Style="{StaticResource ChipButtonStyle}" BorderColor="{markup:StatusColor PickedUp}" Clicked="OnStatusChipClicked" />
+                <Button Text="In transit" CommandParameter="InTransit" Style="{StaticResource ChipButtonStyle}" BorderColor="{markup:StatusColor InTransit}" Clicked="OnStatusChipClicked" />
+                <Button Text="Out for delivery" CommandParameter="OutForDelivery" Style="{StaticResource ChipButtonStyle}" BorderColor="{markup:StatusColor OutForDelivery}" Clicked="OnStatusChipClicked" />
+                <Button Text="Delivered" CommandParameter="Delivered" Style="{StaticResource ChipButtonStyle}" BorderColor="{markup:StatusColor Delivered}" Clicked="OnStatusChipClicked" />
+                <Button Text="Failed" CommandParameter="Failed" Style="{StaticResource ChipButtonStyle}" BorderColor="{markup:StatusColor Failed}" Clicked="OnStatusChipClicked" />
+            </FlexLayout>
+
+            <HorizontalStackLayout Grid.Row="3" Spacing="12">
+                <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" HeightRequest="24" />
+                <Label x:Name="MessageLabel" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                <Button x:Name="RetryButton" Text="Retry" IsVisible="False" Style="{StaticResource SecondaryButtonStyle}" Clicked="OnRetryClicked" />
+            </HorizontalStackLayout>
+
+            <CollectionView
+                x:Name="ShipmentsView"
+                Grid.Row="4"
+                SelectionMode="Single"
+                SelectionChanged="OnShipmentSelected">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="0,32" Spacing="4" HorizontalOptions="Center">
+                        <Label Text="No shipments match these filters." HorizontalOptions="Center" Style="{StaticResource SubtitleLabelStyle}" />
+                        <Label Text="Clear the filters, or try another city or status." HorizontalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <!-- Room below the last item, so the floating button never covers it. -->
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="64" Color="Transparent" />
+                </CollectionView.Footer>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="14,10">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding TrackingNumber}" Style="{StaticResource SubtitleLabelStyle}" />
+                                <Label Grid.Row="1" Style="{StaticResource CaptionLabelStyle}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Recipient.Name}" />
+                                            <Span Text=" · " />
+                                            <Span Text="{Binding Recipient.City}" />
+                                            <Span Text=" · " />
+                                            <Span Text="{Binding WeightKg, StringFormat='{0:F2} kg'}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <controls:StatusBadge Grid.Column="1" Grid.RowSpan="2" Status="{Binding Status}" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Button x:Name="PreviousButton" Text="Previous" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Clicked="OnPreviousClicked" />
+                <Label x:Name="PageLabel" Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                <Button x:Name="NextButton" Grid.Column="2" Text="Next" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Clicked="OnNextClicked" />
+            </Grid>
+        </Grid>
+
+        <!-- Floating "New shipment" button. Platform styling: a round "+"
+             (the Android floating action button) on Android, a labelled
+             button on Windows. Placed above the paging row. -->
+        <Button
+            AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
+            AbsoluteLayout.LayoutFlags="PositionProportional"
+            Margin="{OnPlatform Android='0,0,20,76', WinUI='0,0,36,76'}"
+            Text="{OnPlatform Android='+', WinUI='+  New shipment'}"
+            FontSize="{OnPlatform Android=26, WinUI=14}"
+            WidthRequest="{OnPlatform Android=56, WinUI=-1}"
+            HeightRequest="{OnPlatform Android=56, WinUI=44}"
+            CornerRadius="{OnPlatform Android=28, WinUI=4}"
+            Padding="{OnPlatform Android='0', WinUI='16,10'}"
+            BackgroundColor="{StaticResource Secondary}"
+            TextColor="{StaticResource Black}"
+            SemanticProperties.Description="New shipment"
+            Clicked="OnNewShipmentClicked" />
+    </AbsoluteLayout>
+</ContentPage>

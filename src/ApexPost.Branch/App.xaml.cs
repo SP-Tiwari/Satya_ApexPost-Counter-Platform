@@ -1,5 +1,7 @@
 using ApexPost.Branch.Data;
 using ApexPost.Branch.Resources.Themes;
+using ApexPost.Branch.Views;
+using ApexPost.Client;
 
 namespace ApexPost.Branch;
 
@@ -16,8 +18,35 @@ public partial class App : Application
 		ApplyTheme(RequestedTheme == AppTheme.Dark ? AppTheme.Dark : AppTheme.Light);
 	}
 
+	// The member of staff signed in now; null on the sign-in page.
+	public StaffTokenResponse? CurrentStaff { get; private set; }
+
+	// The app starts on the sign-in page.
 	protected override Window CreateWindow(IActivationState? activationState) =>
-		new(new NavigationPage(new MainPage(dataService))) { Title = "ApexPost Branch" };
+		new(new SignInPage(dataService)) { Title = "ApexPost Branch" };
+
+	// After a successful sign-in the window's root page changes to the main
+	// navigation, so Back cannot return to the sign-in page.
+	public void ShowMain(StaffTokenResponse staff)
+	{
+		CurrentStaff = staff;
+		SetRootPage(new NavigationPage(new DashboardPage(dataService, staff)));
+	}
+
+	// Sign out, or a 401 from the API: forget the token and return to the
+	// sign-in page, with a notice such as "Session expired".
+	public void ShowSignIn(string? notice = null)
+	{
+		dataService.SignOut();
+		CurrentStaff = null;
+		SetRootPage(new SignInPage(dataService, notice));
+	}
+
+	private void SetRootPage(Page page)
+	{
+		if (Windows.Count > 0)
+			Windows[0].Page = page;
+	}
 
 	// Runtime theme switch: swaps the theme dictionary (same keys, other
 	// colours). Every {DynamicResource} that uses those keys updates at once.
