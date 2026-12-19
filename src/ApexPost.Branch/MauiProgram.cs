@@ -13,6 +13,8 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
+		HandlerCustomizations.Apply();
+
 		return builder.Build();
 	}
 }
