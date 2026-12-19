@@ -13,8 +13,9 @@ This document grows with each milestone. Sections for work that is not built yet
 5. [What the API does not support](#5-what-the-api-does-not-support)
 6. [Screens, layouts and controls](#6-screens-layouts-and-controls)
 7. [Screens and the API endpoints they call](#7-screens-and-the-api-endpoints-they-call)
-8. [Navigation (Week 7)](#8-navigation-week-7)
-9. [Status by milestone](#status-by-milestone)
+8. [Navigation: Shell, stack, content switching and bottom bar](#8-navigation-shell-stack-content-switching-and-bottom-bar)
+9. [MVVM structure](#9-mvvm-structure)
+10. [Status by milestone](#status-by-milestone)
 
 Every API operation and the screen that uses it is also tracked in [API-COVERAGE-MATRIX.md](API-COVERAGE-MATRIX.md).
 
@@ -34,13 +35,16 @@ One single MAUI project, [`src/ApexPost.Branch`](src/ApexPost.Branch/ApexPost.Br
 src/ApexPost.Branch/
 ├── ApexPost.Branch.csproj   targets, shared resources, the ApexPost.Client reference
 ├── MauiProgram.cs           app start-up: fonts, handler customisations
-├── App.xaml(.cs)            app-wide resources; creates the data service once; window root (sign-in / main); runtime theme switch
+├── App.xaml(.cs)            app-wide resources; creates the data service once; window root (sign-in / Shell); runtime theme switch
+├── AppShell.xaml(.cs)       the Shell: flyout header and the four FlyoutItem routes
 ├── ApiEndpoints.cs          the API base address per platform (#if ANDROID)
 ├── HandlerCustomizations.cs the two handler-mapper customisations (#if ANDROID / #if WINDOWS)
+├── Mvvm/                    ObservableObject, RelayCommand, AsyncRelayCommand (the app's own, no MVVM package)
+├── ViewModels/              one ViewModel per screen, their base class, StatusFilterOption
 ├── Views/                   the screens (XAML pages) and the details page's two content views
-├── Controls/                reusable ContentViews: StatusBadge, StatCard
+├── Controls/                reusable ContentViews: StatusBadge, StatCard, BottomBar
 ├── Data/                    IShipmentDataService, InMemoryShipmentDataService, SampleShipments, ApiError
-├── Converters/              StatusToColorConverter, EnumToTextConverter
+├── Converters/              StatusToColorConverter, EnumToTextConverter, IsNotEmptyConverter
 ├── MarkupExtensions/        StatusColorExtension (custom markup extension)
 ├── Resources/               shared by both platforms
 │   ├── AppIcon/             appicon.svg + appiconfg.svg (the ApexPost parcel mark)
@@ -122,7 +126,7 @@ The build runs with the solution's `TreatWarningsAsErrors=true` ([Directory.Buil
 
 **Styles.**
 
-- **Implicit styles** (a `TargetType` and no key) apply to every control of that type: `ContentPage`, `NavigationPage`, `Label`, `Button`, `Entry`, `Picker`, `ActivityIndicator`.
+- **Implicit styles** (a `TargetType` and no key) apply to every control of that type: `ContentPage`, `Shell` (navigation bar colours), `Label`, `Button`, `Entry`, `Picker`, `ActivityIndicator`.
 - **Explicit styles** (with an `x:Key`) apply only where a page asks for them: `TitleLabelStyle`, `SubtitleLabelStyle`, `CaptionLabelStyle`, `FieldErrorLabelStyle`, `BadgeLabelStyle`, `SecondaryButtonStyle`, `DangerButtonStyle`, `ChipButtonStyle`, `CardBorderStyle`, `BadgeBorderStyle`.
 - **`BasedOn`:** a style starts from another one and changes only what differs. `BaseLabelStyle` → `CaptionLabelStyle` → `FieldErrorLabelStyle` is a three-level chain; the implicit `Button` style, `SecondaryButtonStyle`, `DangerButtonStyle` and `ChipButtonStyle` all build on `BaseButtonStyle`, and so share its `Disabled` visual state (grey background, white text).
 - **Property-element syntax** sets a value that is too rich for an attribute, for example `<Setter Property="CornerRadius"><OnPlatform x:TypeArguments="x:Int32">…</OnPlatform></Setter>` and the `Disabled` visual state inside `BaseButtonStyle`.
@@ -187,7 +191,7 @@ The assignment's data structure is used exactly as written: one interface and tw
 
 Formats (tracking number pattern, E.164 phone, the 0.1–70 kg range) are checked only by the live API; they are not copied into the app.
 
-The service is created once in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs) and passed to pages through their constructors. Switching to the live API in Week 8 changes that one line.
+The service is created once in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs) and passed to each ViewModel through its constructor (no DI container). Switching to the live API in Week 8 changes that one line.
 
 ## 5. What the API does not support
 
@@ -203,7 +207,7 @@ The assignment asks for these items to be recorded rather than worked around in 
 
 ## 6. Screens, layouts and controls
 
-All screens are XAML pages in [`Views/`](src/ApexPost.Branch/Views/), each with the hierarchy page → layout → controls. In Week 7 their behaviour is in code-behind (allowed until the Week 8 MVVM refactor, Milestone 3).
+All screens are XAML pages in [`Views/`](src/ApexPost.Branch/Views/), each with the hierarchy page → layout → controls. Since Milestone 3 every screen binds to its ViewModel; the MVVM structure is in [§9](#9-mvvm-structure).
 
 ### 6.1 Layout choice per screen
 
@@ -216,25 +220,28 @@ All screens are XAML pages in [`Views/`](src/ApexPost.Branch/Views/), each with 
 | Create / edit shipment | [ShipmentEditPage.xaml](src/ApexPost.Branch/Views/ShipmentEditPage.xaml) | **ScrollView**, because the form is taller than a phone screen; a **Grid** aligns the fields (one column on a phone, two on a desktop); each field is a small **VerticalStackLayout** (label, input, the API's message for that field); **HorizontalStackLayout** for Save, Cancel and the busy indicator |
 | Settings | [SettingsPage.xaml](src/ApexPost.Branch/Views/SettingsPage.xaml) | **VerticalStackLayout** of cards, because the settings simply follow one another; a **Grid** in the theme card puts the label on the left and the Switch on the right edge |
 
+Dashboard, Shipments and Settings wrap that content in a two-row **Grid**: the content in the `*` row and the floating bottom bar in the `Auto` row below, so the bar never covers the content.
+
 **Phone and desktop.** `{OnIdiom}` changes the dashboard's and the form's `ColumnDefinitions` and each cell's `Grid.Row` / `Grid.Column`, the page padding and the title size; the sign-in card and the form are limited in width (`MaximumWidthRequest`) so they do not stretch across a desktop window.
 
 ### 6.2 Controls on each screen
 
 | Screen | Controls and how they are used |
 |---|---|
-| Sign-in | Staff ID `Entry` (`Keyboard="Plain"`, no spell check or prediction, `ReturnType="Next"` moves to the password); password `Entry` (`IsPassword`, `ReturnType="Go"` signs in); the **Sign in** `Button` is disabled until both fields are filled; a message for wrong credentials (401), too many attempts (429) or an unreachable API; an `ActivityIndicator` while signing in |
-| Dashboard | Four `StatCard`s (All shipments, In transit, Delivered, Failed) and three quick-action `Button`s (Shipments, New shipment, Settings); an error line with **Retry** |
-| Shipments list | Tracking-number `Entry` + **Find**; city `Entry` + **Filter** / **Clear**; seven status chips (`Button`s, the selected one filled with its status colour); a `CollectionView` with an `ItemTemplate` (tracking number, recipient, city, weight and a `StatusBadge`), an `EmptyView`, and single selection that opens the details; **Previous** / **Next** paging with "Page x of y"; the floating "New shipment" button |
-| Shipment details | Header with a `StatusBadge`; **Overview** / **Scan history** buttons that swap the content; an **Edit** toolbar item |
-| Create / edit | `Entry` fields for tracking number (create only), recipient name, phone (`Keyboard="Telephone"`), address, city and weight (`Keyboard="Numeric"`); a status `Picker` (edit only, items shown through `EnumToText`); the API's validation message under each field; **Save** (disabled until the required fields are filled), **Cancel**, and **Delete** with a confirmation dialog (edit only) |
-| Settings | The dark-theme `Switch`, the API address in use, the signed-in member of staff, **Sign out** |
+| Sign-in | Staff ID `Entry` (`Keyboard="Plain"`, no spell check or prediction, `ReturnType="Next"` moves to the password); password `Entry` (`IsPassword`, `ReturnType="Go"` with `ReturnCommand` bound to `SignInCommand`); the **Sign in** `Button` is disabled until both fields are filled (`CanExecute`); a message for wrong credentials (401), too many attempts (429) or an unreachable API; an `ActivityIndicator` bound to `IsBusy` |
+| Dashboard | Four `StatCard`s (All shipments, In transit, Delivered, Failed) bound to the counts; three quick-action `Button`s (Shipments, New shipment, Settings) bound to navigation commands; a **Refresh** toolbar item; an error line with **Retry** for a network failure; the bottom bar |
+| Shipments list | Tracking-number `Entry` + **Find**; city `Entry` + **Filter** / **Clear**; the status chips, generated from `StatusFilters` with `BindableLayout` (the selected one filled with its status colour by a `DataTrigger`); a `CollectionView` with an `ItemTemplate` (tracking number, recipient, city, weight and a `StatusBadge`), an `EmptyView`, and `SelectionChangedCommand` that opens the details; **Previous** / **Next** paging with "Page x of y" (each disabled when it does not apply); the floating "New shipment" button; the bottom bar |
+| Shipment details | Header with a `StatusBadge`; **Overview** / **Scan history** buttons bound to commands, the active one filled by a `DataTrigger`; the content host; an **Edit** toolbar item |
+| Create / edit | `Entry` fields two-way bound to the ViewModel: tracking number (create only), recipient name, phone (`Keyboard="Telephone"`), address, city and weight (`Keyboard="Numeric"`); a status `Picker` (edit only, items shown through `EnumToText`, `SelectedItem` two-way); the API's validation message under each field; **Save** (disabled until the required fields are filled), **Cancel**, and **Delete** with a confirmation dialog (edit only) |
+| Settings | The dark-theme `Switch` (`IsToggled` two-way bound), the API address in use, the signed-in member of staff, **Sign out**; the bottom bar |
 
 ### 6.3 Reusable controls (ContentView with BindableProperty)
 
 | Control | Bindable properties | Used on |
 |---|---|---|
 | [StatusBadge](src/ApexPost.Branch/Controls/StatusBadge.xaml.cs) | `Status` (`ShipmentStatus`): its `propertyChanged` callback sets the badge colour (`StatusToColorConverter.ColorFor`) and text (`EnumToTextConverter.TextFor`) | Shipments list items, the details header and the overview table, e.g. `<controls:StatusBadge Status="{Binding Status}" />` |
-| [StatCard](src/ApexPost.Branch/Controls/StatCard.xaml.cs) | `Title`, `Value`, `AccentColor`; its inner labels bind to the card itself (`Source={x:Reference Card}`), so it works inside any page's `BindingContext` | The four dashboard cards |
+| [StatCard](src/ApexPost.Branch/Controls/StatCard.xaml.cs) | `Title`, `Value`, `AccentColor`; its inner labels bind to the card itself (`Source={x:Reference Card}`), so it works inside any page's `BindingContext` | The four dashboard cards, `Value="{Binding AllCount}"` and so on |
+| [BottomBar](src/ApexPost.Branch/Controls/BottomBar.xaml.cs) | `ActiveRoute` (`string`): its `propertyChanged` callback highlights the item for that route | Dashboard, Shipments and Settings, e.g. `<controls:BottomBar ActiveRoute="shipments" />` (see [§8.3](#83-the-floating-bottom-bar)) |
 
 ### 6.4 Platform-specific styling: Android and Windows
 
@@ -249,35 +256,127 @@ The two handler customisations ([§2.1](#21-the-apps-two-handler-customisations)
 
 ## 7. Screens and the API endpoints they call
 
-Each screen calls the API only through `IShipmentDataService`. In Week 7 the in-memory service answers; from Milestone 4 the same calls go to the live API.
+Only ViewModels call `IShipmentDataService`; pages never do. Until Milestone 4 the in-memory service answers; from Milestone 4 the same calls go to the live API.
 
-| Screen | Data-service call | API endpoint (v2) | Responses the screen handles |
-|---|---|---|---|
-| Sign-in | `SignInAsync` | `POST /api/v2/auth/token` | 401 wrong credentials, 429 too many attempts, network failure |
-| Dashboard | `ListShipmentsAsync(1, 1, status, null)` × 4 | `GET /api/v2/shipments?status=&pageSize=1` (the `totalCount`) | Loading indicator, network failure with Retry, 401 |
-| Shipments list | `ListShipmentsAsync(page, 10, status, city)`, `GetShipmentAsync` (Find) | `GET /api/v2/shipments?status=&city=&page=&pageSize=`, `GET /api/v2/shipments/{trackingNumber}` | Empty result, paging, 404 for Find, network failure with Retry, 401 |
-| Shipment details | `GetShipmentAsync`, `GetScansAsync` | `GET /api/v2/shipments/{trackingNumber}`, `GET /api/v2/shipments/{trackingNumber}/scans` | 404, network failure with Retry, 401 |
-| Create shipment | `CreateShipmentAsync` | `POST /api/v2/shipments` | 400 next to the fields, 403, 409 duplicate tracking number |
-| Edit shipment | `UpdateShipmentAsync`, then `ChangeStatusAsync` if the status was changed | `PUT /api/v2/shipments/{trackingNumber}`, `PATCH /api/v2/shipments/{trackingNumber}/status` | 400 next to the fields, 403, 404, 409 |
-| Delete shipment (edit form) | `DeleteShipmentAsync` | `DELETE /api/v2/shipments/{trackingNumber}` | 403, 404, 409 when the status is no longer Created |
-| Settings / Sign out | `SignOut` | none: forgets the in-memory token | — |
+| Screen | ViewModel and command | Data-service call | API endpoint (v2) | Responses the screen handles |
+|---|---|---|---|---|
+| Sign-in | `SignInViewModel.SignInCommand` | `SignInAsync` | `POST /api/v2/auth/token` | 401 wrong credentials, 429 too many attempts, network failure |
+| Dashboard | `DashboardViewModel.LoadCommand` | `ListShipmentsAsync(1, 1, status, null)` × 4 | `GET /api/v2/shipments?status=&pageSize=1` (the `totalCount`) | Loading indicator, network failure with Retry, 401 |
+| Shipments list | `ShipmentsViewModel.LoadCommand` (and the filter and paging commands), `FindCommand` | `ListShipmentsAsync(page, 10, status, city)`, `GetShipmentAsync` | `GET /api/v2/shipments?status=&city=&page=&pageSize=`, `GET /api/v2/shipments/{trackingNumber}` | Empty result, paging, 404 for Find, network failure with Retry, 401 |
+| Shipment details | `ShipmentDetailsViewModel.LoadCommand` | `GetShipmentAsync`, `GetScansAsync` | `GET /api/v2/shipments/{trackingNumber}`, `GET /api/v2/shipments/{trackingNumber}/scans` | 404, network failure with Retry, 401 |
+| Create shipment | `ShipmentEditViewModel.SaveCommand` (no shipment) | `CreateShipmentAsync` | `POST /api/v2/shipments` | 400 next to the fields, 403, 409 duplicate tracking number |
+| Edit shipment | `ShipmentEditViewModel.SaveCommand` (with a shipment) | `UpdateShipmentAsync`, then `ChangeStatusAsync` if the status was changed | `PUT /api/v2/shipments/{trackingNumber}`, `PATCH /api/v2/shipments/{trackingNumber}/status` | 400 next to the fields, 403, 404, 409 |
+| Delete shipment (edit form) | `ShipmentEditViewModel.DeleteCommand` | `DeleteShipmentAsync` | `DELETE /api/v2/shipments/{trackingNumber}` | 403, 404, 409 when the status is no longer Created |
+| Settings / Sign out | `SettingsViewModel.SignOutCommand` | `SignOut` (through `App.EndSession`) | none: forgets the in-memory token | — |
 
 [`ApiError.From`](src/ApexPost.Branch/Data/ApiError.cs) turns each refusal into the message the assignment specifies: 400 "Please correct the highlighted fields." plus a message per field; 401 "Session expired. Please sign in again." (the sign-in page shows "The staff ID or password is incorrect." instead); 403 "You don't have permission."; 404 "Shipment not found."; 409 the ProblemDetails message; 429 "Too many attempts."; no answer "Can't reach the server." with a Retry button.
 
-## 8. Navigation (Week 7)
+## 8. Navigation: Shell, stack, content switching and bottom bar
 
-Week 7 asks for basic navigation; Shell, the flyout, content switching by command and the bottom bar follow in Milestone 3.
+The techniques are those of the assignment's Part 6. There is no navigation service and no Shell route registration or query parameters (all out of scope): ViewModels navigate with `Shell.Current` directly and pass data through page constructors.
 
-| From | To | How |
+### 8.1 Navigation map
+
+```
+App start ─► SignInPage (window root)
+                │ sign-in succeeds: App.StartSession → window root = AppShell
+                ▼
+AppShell (flyout; header = signed-in member of staff)
+ ├─ //dashboard    DashboardPage ............ bottom bar (ActiveRoute="dashboard")
+ ├─ //shipments    ShipmentsPage ............ bottom bar (ActiveRoute="shipments")
+ │                   │ PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(dataService, shipment)))
+ │                   ▼
+ │                 ShipmentDetailsPage ...... content switching: Overview ⇄ Scan history
+ │                   │ PushAsync(new ShipmentEditPage(new ShipmentEditViewModel(dataService, shipment)))
+ │                   ▼
+ │                 ShipmentEditPage (edit) .. Save → PopAsync (details reloads)
+ │                                            Delete → PopToRootAsync (list reloads)
+ ├─ //newshipment  ShipmentEditPage (create)  Save / Cancel → GoToAsync("//shipments")
+ └─ //settings     SettingsPage ............. bottom bar (ActiveRoute="settings")
+                     │ Sign out, or any 401 anywhere: App.EndSession → window root = SignInPage
+                     ▼
+                   SignInPage with "You have signed out." / "Session expired. Please sign in again."
+```
+
+| Technique | Where | How |
 |---|---|---|
-| App start | Sign-in | `App.CreateWindow` returns a `Window` whose page is `SignInPage` |
-| Sign-in | Dashboard | After a successful sign-in, `App.ShowMain` **replaces the window's root page** with a `NavigationPage` holding the dashboard, so Back cannot return to the sign-in page |
-| Dashboard | Shipments, New shipment, Settings | `Navigation.PushAsync(new ShipmentsPage(dataService))` and so on: the data service is passed through each page's constructor |
-| Shipments list | Details | Selecting a shipment: `PushAsync(new ShipmentDetailsPage(dataService, shipment))`, the selected shipment passed through the constructor |
-| Details | Edit | `PushAsync(new ShipmentEditPage(dataService, shipment))` |
-| Create / edit | Back | After a successful save, `PopAsync`; the list and details read the data again when they reappear |
-| Edit | List (after delete) | The details page of the deleted shipment is removed from the stack (`RemovePage`), then `PopAsync` |
-| Settings, or any 401 | Sign-in | `App.ShowSignIn(notice)` forgets the token and replaces the window's root with a new `SignInPage` showing "You have signed out." or "Session expired. Please sign in again." |
+| Sign-in to Shell | [App.xaml.cs](src/ApexPost.Branch/App.xaml.cs) `StartSession` / `EndSession` | The window's root page is replaced: sign-in → `AppShell` after a successful sign-in; `AppShell` → a new `SignInPage` on sign out or on a 401 (`ViewModelBase.RunAsync` calls `App.EndSession` for any 401 except on the sign-in screen). Back cannot return across the switch. The Shell is never wrapped in a `NavigationPage` |
+| Flyout with header and routes | [AppShell.xaml](src/ApexPost.Branch/AppShell.xaml) | A flyout header bound to the sign-in result (name, staff ID, role) and four `FlyoutItem`s with `Route="dashboard"`, `"shipments"`, `"newshipment"`, `"settings"`. `FlyoutBehavior` is `Flyout` (menu button) on a phone and `Locked` (always open) on a desktop |
+| Absolute routes in code | Dashboard quick actions, the list's floating button, the create form, the bottom bar | `Shell.Current.GoToAsync("//shipments")`, `"//newshipment"`, `"//settings"`, `"//dashboard"`: the strings are exactly the FlyoutItem routes |
+| Stack navigation with constructor passing | `ShipmentsViewModel.OpenShipmentAsync`, `ShipmentDetailsViewModel.EditAsync` | `Shell.Current.Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(dataService, shipment)))`: the selected shipment is passed through the ViewModel's constructor, and the ViewModel through the page's |
+| Return and refresh | `ShipmentEditViewModel` | After a successful save, `PopAsync` back to the details; after a delete, `PopToRootAsync` back to the list. The list, the details and the dashboard read the data again each time they appear (see [§9.3](#93-what-is-left-in-code-behind)) |
+| Content switching | [ShipmentDetailsPage.xaml](src/ApexPost.Branch/Views/ShipmentDetailsPage.xaml) | See §8.2 |
+| Custom bottom bar | [BottomBar](src/ApexPost.Branch/Controls/BottomBar.xaml) | See §8.3 |
+
+**Page creation without a DI container.** [AppShell.xaml.cs](src/ApexPost.Branch/AppShell.xaml.cs) gives each `ShellContent` a `DataTemplate` that builds the page with its ViewModel and the one data service, for example `new DataTemplate(() => new ShipmentsPage(new ShipmentsViewModel(dataService)))`; each page is created the first time its item is opened.
+
+### 8.2 Content switching on the details page
+
+The header has two buttons, **Overview** and **Scan history**, bound to `ShowOverviewCommand` and `ShowScansCommand`, which set `IsScansSelected`. The content host is a `ContentView` with two `DataTrigger`s on `IsScansSelected`: `False` sets its `Content` to the `ShipmentOverviewView`, `True` to the `ShipmentScansView`. Both views are page resources and inherit the page's `BindingContext` (the details ViewModel), so the overview binds `Shipment.*` and the scan list binds `Scans`. The active button is filled by a `DataTrigger` that swaps its `Style`. No code-behind is involved.
+
+### 8.3 The floating bottom bar
+
+[BottomBar](src/ApexPost.Branch/Controls/BottomBar.xaml) is a `ContentView` (not a Shell `TabBar`): a rounded card with a shadow and margins, floating at the bottom of Dashboard, Shipments and Settings. Its `ActiveRoute` bindable property is the route of the page it is on. When `ActiveRoute` changes, the matching item gets `BottomBarActiveItemStyle` (filled) and the others `BottomBarItemStyle`. Its three buttons share `NavigateCommand`, which calls `Shell.Current.GoToAsync("//" + route)` unless the route is the active one, so tapping the current page's item does nothing. (Shell's own tab bar is hidden: `Shell.TabBarIsVisible="False"`.)
+
+## 9. MVVM structure
+
+### 9.1 From the page to the API
+
+```
+View (XAML page)                     SignInPage, DashboardPage, ShipmentsPage, ...
+   │  data binding: {Binding ...} one-way for display, two-way for input;
+   │  commands: Command="{Binding SaveCommand}", SelectionChangedCommand, ReturnCommand
+   ▼
+ViewModel                            SignInViewModel, DashboardViewModel, ShipmentsViewModel,
+   │  state (ObservableObject),      ShipmentDetailsViewModel, ShipmentEditViewModel, SettingsViewModel
+   │  commands (AsyncRelayCommand / RelayCommand), IsBusy, ErrorMessage, field errors
+   │  async calls through RunAsync
+   ▼
+IShipmentDataService                 created once in App, passed to each ViewModel's constructor
+   ├─ InMemoryShipmentDataService    (Weeks 7–8 until Milestone 4)
+   └─ ApiShipmentDataService         (Milestone 4)
+         │ uses
+         ▼
+ApexPost.Client (typed client) ──HTTPS / Bearer JWT──► ApexPost.Api (v2)
+```
+
+| Layer | Holds | Files |
+|---|---|---|
+| Views | XAML only, plus the constructor that sets the `BindingContext` (see §9.3) | [`Views/`](src/ApexPost.Branch/Views/), [`AppShell.xaml`](src/ApexPost.Branch/AppShell.xaml) |
+| ViewModels | The state and the behaviour of each screen: one ViewModel per screen | [`ViewModels/`](src/ApexPost.Branch/ViewModels/) |
+| Models | The data: the typed client's contract classes (§4) | `ApexPost.Client` |
+| Data service | The only way to the API; used only by ViewModels | [`Data/`](src/ApexPost.Branch/Data/) |
+
+### 9.2 The app's own MVVM building blocks (no MVVM package)
+
+| Type | What it does |
+|---|---|
+| [ObservableObject](src/ApexPost.Branch/Mvvm/ObservableObject.cs) | Implements `INotifyPropertyChanged`. `SetProperty(ref field, value)` stores a new value and raises `PropertyChanged` only when the value really changes; `[CallerMemberName]` supplies the property name |
+| [RelayCommand](src/ApexPost.Branch/Mvvm/RelayCommand.cs) | `ICommand` for synchronous actions (content switching, the status chips, sign out), with `CanExecute`, `CanExecuteChanged` and `RaiseCanExecuteChanged()` |
+| [AsyncRelayCommand](src/ApexPost.Branch/Mvvm/AsyncRelayCommand.cs) | `ICommand` for asynchronous actions (sign-in, load, refresh, find, save, delete, navigation). While its task runs, `CanExecute` returns `false`: a bound button is disabled and a second execution is ignored, so a double tap cannot create two shipments. `RaiseCanExecuteChanged()` is called when it starts and when it finishes |
+| [ViewModelBase](src/ApexPost.Branch/ViewModels/ViewModelBase.cs) | `IsBusy`, `ErrorMessage` and `IsNetworkError` for every screen, and `RunAsync`, which wraps each data-service call: it sets `IsBusy`, turns an exception into a readable message with [ApiError](src/ApexPost.Branch/Data/ApiError.cs) (so no API error crashes the app), and ends the session on a 401 |
+
+**Validation with CanExecute.** `SignInCommand` can execute only when the staff ID and the password are filled; `SaveCommand` only when the required fields are filled. Each property setter calls `RaiseCanExecuteChanged()`, so the button enables itself as the user types. Commands also depend on `IsBusy` (`OnBusyChanged` re-checks them), so Save and Delete cannot run at the same time. The API stays the final judge: its 400 messages are put next to the matching fields (`ShipmentEditViewModel.RecipientPhoneError` and so on, shown by labels whose `IsVisible` uses `IsNotEmptyConverter`).
+
+**Lists use `ObservableCollection`.** `ShipmentsViewModel.Shipments`, `ShipmentsViewModel.StatusFilters` and `ShipmentDetailsViewModel.Scans` are each one collection for the screen's lifetime, cleared and refilled, so the `CollectionView`s update in place and show their `EmptyView` when empty.
+
+**Binding modes.** Display values are `Mode=OneWay` (labels, the flyout header, the counts); inputs are `Mode=TwoWay` (every form `Entry`, the status `Picker`'s `SelectedItem`, the theme `Switch`'s `IsToggled`, the list's `SelectedItem`).
+
+**Item taps through a command.** The shipments `CollectionView` binds `SelectedItem` two-way and `SelectionChangedCommand` to `OpenShipmentCommand`; the command opens the shipment and clears the selection, so the same shipment can be opened again.
+
+### 9.3 What is left in code-behind
+
+| File | Code | Why it is allowed |
+|---|---|---|
+| Every page | `InitializeComponent()` and `BindingContext = viewModel` | The assignment allows exactly these |
+| [SignInPage.xaml.cs](src/ApexPost.Branch/Views/SignInPage.xaml.cs) | `OnStaffIdCompleted` moves the cursor to the password field | Purely visual (focus) |
+| [DashboardPage](src/ApexPost.Branch/Views/DashboardPage.xaml.cs), [ShipmentsPage](src/ApexPost.Branch/Views/ShipmentsPage.xaml.cs), [ShipmentDetailsPage](src/ApexPost.Branch/Views/ShipmentDetailsPage.xaml.cs) | `OnAppearing` runs `viewModel.LoadCommand` | A lifecycle hook with no logic: the page tells its ViewModel that it appeared, so the data is read again after a save, a delete or a return through the flyout. MAUI pages have no Appearing command to bind to, and a behaviours package would add a dependency for one line |
+| [AppShell.xaml.cs](src/ApexPost.Branch/AppShell.xaml.cs) | The flyout header's `BindingContext` and each item's page-and-ViewModel template | Setting binding contexts, as allowed |
+| [BottomBar.xaml.cs](src/ApexPost.Branch/Controls/BottomBar.xaml.cs), [StatusBadge.xaml.cs](src/ApexPost.Branch/Controls/StatusBadge.xaml.cs), [StatCard.xaml.cs](src/ApexPost.Branch/Controls/StatCard.xaml.cs) | Bindable properties and the controls' own visual updates | A reusable control defines its own properties; these are not screens |
+
+**One known trade-off.** ViewModels reach the UI framework in three places: `Shell.Current` for navigation, `Shell.Current.DisplayAlertAsync` for the delete confirmation, and `App.StartSession` / `App.EndSession` for the root switch. A navigation or dialog service would hide these behind interfaces, but both are out of scope for this assignment, so the direct calls are used and listed here.
+
+**A MAUI detail met on the way.** A status chip that was disabled while a list loaded (by its `AsyncRelayCommand`) came back grey: the `Disabled` visual state and the selected-chip `DataTrigger` both set `BackgroundColor`, and MAUI did not restore it. The chips therefore use a `RelayCommand` without `CanExecute` that starts `LoadCommand`; `LoadCommand` keeps its own double-run guard.
 
 ## Status by milestone
 
@@ -285,5 +384,5 @@ Week 7 asks for basic navigation; Shell, the flyout, content switching by comman
 |---|---|---|
 | 1. Foundation | Project, targets, platform address, data contract and in-memory data, resources, styles, themes, converter, custom markup extension | Done |
 | 2. Screens (Week 7 checkpoint) | Every screen on in-memory data, all layouts, controls, handler customisations, platform styling, reusable controls, basic navigation; layout choice per screen | Done: checked on Windows and on the Android emulator, light and dark |
-| 3. MVVM and Shell | ViewModels, commands, Shell navigation, content switching, bottom bar, sign-out and session expiry | Pending |
+| 3. MVVM and Shell | ViewModels, commands, Shell navigation, content switching, bottom bar, sign-out and session expiry | Done: checked on Windows and on the Android emulator (on in-memory data; the 401 return to sign-in is checked live in Milestone 4) |
 | 4. Live API and submission | `ApiShipmentDataService`, error handling, live screenshots, README, final review | Pending |
