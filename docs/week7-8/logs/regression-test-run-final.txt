@@ -1,0 +1,100 @@
+# dotnet test ApexPost.slnx, started 2026-12-19 18:37:38 (local time) on branch week7-8-maui at commit b1776c5 plus the uncommitted final-polish changes
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Sonar: (ApexPost.Client.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Client -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
+  Sonar: (ApexPost.Domain.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Domain -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Domain\bin\Debug\net10.0\ApexPost.Domain.dll
+  Sonar: (ApexPost.Domain.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Domain.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Domain.Tests\bin\Debug\net10.0\ApexPost.Domain.Tests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Domain.Tests\bin\Debug\net10.0\ApexPost.Domain.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   286, Skipped:     0, Total:   286, Duration: 545 ms - ApexPost.Domain.Tests.dll (net10.0)
+  Sonar: (ApexPost.Application.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Application -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Application\bin\Debug\net10.0\ApexPost.Application.dll
+  Sonar: (ApexPost.Observability.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Infrastructure.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Observability -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Observability\bin\Debug\net10.0\ApexPost.Observability.dll
+  Sonar: (ApexPost.Application.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Infrastructure -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Infrastructure\bin\Debug\net10.0\ApexPost.Infrastructure.dll
+  Sonar: (ApexPost.Infrastructure.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Branch.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Courier.Domain.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Domain -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Domain\bin\Debug\net10.0\ApexPost.Courier.Domain.dll
+  Sonar: (ApexPost.Courier.Offline.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Offline -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Offline\bin\Debug\net10.0\ApexPost.Courier.Offline.dll
+  Sonar: (ApexPost.Branch.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Admin.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Branch -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Branch\bin\Debug\net10.0-android\ApexPost.Branch.dll
+  ApexPost.Branch -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Branch\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ApexPost.Branch.dll
+  Sonar: (ApexPost.Client.Consumer.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Application.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Application.Tests\bin\Debug\net10.0\ApexPost.Application.Tests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Application.Tests\bin\Debug\net10.0\ApexPost.Application.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  ApexPost.Client.Consumer -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Client.Consumer\bin\Debug\net10.0\ApexPost.Client.Consumer.dll
+  Sonar: (ApexPost.Client.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Client -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
+
+Passed!  - Failed:     0, Passed:   162, Skipped:     0, Total:   162, Duration: 1 s - ApexPost.Application.Tests.dll (net10.0)
+  ApexPost.Infrastructure.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Infrastructure.Tests\bin\Debug\net10.0\ApexPost.Infrastructure.Tests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Infrastructure.Tests\bin\Debug\net10.0\ApexPost.Infrastructure.Tests.dll (.NETCoreApp,Version=v10.0)
+  Sonar: (ApexPost.Courier.Sync.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+A total of 1 test files matched the specified pattern.
+  Sonar: (ApexPost.Web.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Api.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Courier.Harness.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Harness -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Harness\bin\Debug\net10.0\ApexPost.Courier.Harness.dll
+  ApexPost.Admin -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Admin.dll
+  ApexPost.Courier.Sync -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Sync\bin\Debug\net10.0\ApexPost.Courier.Sync.dll
+  Sonar: (ApexPost.Courier.Console.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Console -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Console\bin\Debug\net10.0\ApexPost.Courier.Console.dll
+  Sonar: (ApexPost.Courier.Console.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Console.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Console.Tests\bin\Debug\net10.0\ApexPost.Courier.Console.Tests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Console.Tests\bin\Debug\net10.0\ApexPost.Courier.Console.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 3 s - ApexPost.Courier.Console.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   264, Skipped:     0, Total:   264, Duration: 27 s - ApexPost.Infrastructure.Tests.dll (net10.0)
+  Sonar: (ApexPost.Courier.Sync.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Admin.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Courier.Offline.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Offline.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Offline.Tests\bin\Debug\net10.0\ApexPost.Courier.Offline.Tests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Offline.Tests\bin\Debug\net10.0\ApexPost.Courier.Offline.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    88, Skipped:     0, Total:    88, Duration: 3 s - ApexPost.Courier.Offline.Tests.dll (net10.0)
+  ApexPost.Admin.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Admin.Tests\bin\Debug\net10.0\ApexPost.Admin.Tests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Admin.Tests\bin\Debug\net10.0\ApexPost.Admin.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    83, Skipped:     0, Total:    83, Duration: 9 s - ApexPost.Admin.Tests.dll (net10.0)
+  ApexPost.Courier.Sync.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Sync.Tests\bin\Debug\net10.0\ApexPost.Courier.Sync.Tests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Sync.Tests\bin\Debug\net10.0\ApexPost.Courier.Sync.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   215, Skipped:     0, Total:   215, Duration: 2 s - ApexPost.Courier.Sync.Tests.dll (net10.0)
+  ApexPost.Api -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Api\bin\Debug\net10.0\ApexPost.Api.dll
+  Sonar: (ApexPost.Specs.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Specs -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll (.NETCoreApp,Version=v10.0)
+  ApexPost.Web -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Web\bin\Debug\net10.0\ApexPost.Web.dll
+A total of 1 test files matched the specified pattern.
+  Sonar: (ApexPost.Web.IntegrationTests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Web.IntegrationTests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Web.IntegrationTests\bin\Debug\net10.0\ApexPost.Web.IntegrationTests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Web.IntegrationTests\bin\Debug\net10.0\ApexPost.Web.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 13 s - ApexPost.Specs.dll (net10.0)
+  Sonar: (ApexPost.Api.IntegrationTests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Api.IntegrationTests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Api.IntegrationTests\bin\Debug\net10.0\ApexPost.Api.IntegrationTests.dll
+Test run for E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Api.IntegrationTests\bin\Debug\net10.0\ApexPost.Api.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   375, Skipped:     0, Total:   375, Duration: 58 s - ApexPost.Api.IntegrationTests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   317, Skipped:     0, Total:   317, Duration: 1 m 26 s - ApexPost.Web.IntegrationTests.dll (net10.0)
+
+# dotnet test exit code: 0
