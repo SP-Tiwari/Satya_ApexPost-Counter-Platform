@@ -47,6 +47,7 @@ src/ApexPost.Branch/
 ├── Data/                    IShipmentDataService, InMemoryShipmentDataService, SampleShipments, ApiError
 ├── Converters/              StatusToColorConverter, EnumToTextConverter, IsNotEmptyConverter
 ├── MarkupExtensions/        StatusColorExtension (custom markup extension)
+├── Behaviors/               LoadOnAppearingBehavior (runs a page's LoadCommand each time the page appears)
 ├── Resources/               shared by both platforms
 │   ├── AppIcon/             appicon.svg + appiconfg.svg (the ApexPost parcel mark)
 │   ├── Splash/              splash.svg
@@ -264,7 +265,7 @@ All screens are XAML pages in [`Views/`](src/ApexPost.Branch/Views/), each with 
 |---|---|---|
 | Sign-in | [SignInPage.xaml](src/ApexPost.Branch/Views/SignInPage.xaml) | **VerticalStackLayout** for the form, because the fields simply follow one another; **HorizontalStackLayout** for the logo and title row; **ScrollView** so the form stays reachable when the Android keyboard covers the lower half |
 | Dashboard | [DashboardPage.xaml](src/ApexPost.Branch/Views/DashboardPage.xaml) | **Grid** for the four statistic cards, which align in rows and columns (2 × 2 on a phone, 4 in a row on a desktop); **FlexLayout** for the quick-action tiles, which wrap onto a new line on a narrow screen; **ScrollView** around the page for small phones (it holds no CollectionView) |
-| Shipments list | [ShipmentsPage.xaml](src/ApexPost.Branch/Views/ShipmentsPage.xaml) | **AbsoluteLayout** as the root, so the floating "New shipment" button sits over the bottom-right corner of the list; a **Grid** inside it stacks the search rows, chips, list and paging row and gives the list the remaining height (`*`); **FlexLayout** for the status chips, which wrap on a phone; no ScrollView, because the **CollectionView** scrolls itself |
+| Shipments list | [ShipmentsPage.xaml](src/ApexPost.Branch/Views/ShipmentsPage.xaml) | **AbsoluteLayout** as the root, so the floating "New shipment" button sits over the bottom-right corner of the page, in the free right end of the paging row (paging is kept to the left), so it never covers a shipment; a **Grid** inside it stacks the search rows, chips, list and paging row and gives the list the remaining height (`*`); **FlexLayout** for the status chips, which wrap on a phone; no ScrollView, because the **CollectionView** scrolls itself |
 | Shipment details | [ShipmentDetailsPage.xaml](src/ApexPost.Branch/Views/ShipmentDetailsPage.xaml) | **Grid** for the header, the "Overview / Scan history" switch and a content host that takes the remaining height; the overview ([ShipmentOverviewView](src/ApexPost.Branch/Views/ShipmentOverviewView.xaml)) is a label/value **Grid** in a **ScrollView**; the scan history ([ShipmentScansView](src/ApexPost.Branch/Views/ShipmentScansView.xaml)) is a CollectionView shown in place of it, so no CollectionView is ever inside a ScrollView |
 | Create / edit shipment | [ShipmentEditPage.xaml](src/ApexPost.Branch/Views/ShipmentEditPage.xaml) | **ScrollView**, because the form is taller than a phone screen; a **Grid** aligns the fields (one column on a phone, two on a desktop); each field is a small **VerticalStackLayout** (label, input, the API's message for that field); **HorizontalStackLayout** for Save, Cancel and the busy indicator |
 | Settings | [SettingsPage.xaml](src/ApexPost.Branch/Views/SettingsPage.xaml) | **VerticalStackLayout** of cards, because the settings simply follow one another; a **Grid** in the theme card puts the label on the left and the Switch on the right edge |
@@ -297,7 +298,7 @@ Dashboard, Shipments and Settings wrap that content in a two-row **Grid**: the c
 | # | What differs | Android | Windows | Where |
 |---|---|---|---|---|
 | 1 | Button corner radius | 22: pill-shaped (Material) | 4: square-ish (Fluent) | `BaseButtonStyle` in [Styles.xaml](src/ApexPost.Branch/Resources/Styles/Styles.xaml), `OnPlatform` |
-| 2 | The floating "New shipment" button | A round 56 × 56 "+" (the Android floating action button) | A labelled "+  New shipment" button | [ShipmentsPage.xaml](src/ApexPost.Branch/Views/ShipmentsPage.xaml), `OnPlatform` on text, size, corner radius and margin |
+| 2 | The floating "New shipment" button | A round 56 × 56 "+" (the Android floating action button) | A labelled "+  New shipment" button | [ShipmentsPage.xaml](src/ApexPost.Branch/Views/ShipmentsPage.xaml), `OnPlatform` on text, size and corner radius (its margin follows the page padding, by `OnIdiom`) |
 | 3 | Body text size | 14 | 15 (read at desk distance) | `BaseLabelStyle`, `OnPlatform` |
 | 4 | Picker title | Shown (it heads the Android picker dialog) | Empty (WinUI would repeat the label as a header) | [ShipmentEditPage.xaml](src/ApexPost.Branch/Views/ShipmentEditPage.xaml) |
 
@@ -417,11 +418,20 @@ ApexPost.Client (typed client) ──HTTPS / Bearer JWT──► ApexPost.Api (v
 
 | File | Code | Why it is allowed |
 |---|---|---|
-| Every page | `InitializeComponent()` and `BindingContext = viewModel` | The assignment allows exactly these |
+| Every page | `InitializeComponent()` and `BindingContext = viewModel`, and nothing else (apart from the one line below) | The assignment allows exactly these |
 | [SignInPage.xaml.cs](src/ApexPost.Branch/Views/SignInPage.xaml.cs) | `OnStaffIdCompleted` moves the cursor to the password field | Purely visual (focus) |
-| [DashboardPage](src/ApexPost.Branch/Views/DashboardPage.xaml.cs), [ShipmentsPage](src/ApexPost.Branch/Views/ShipmentsPage.xaml.cs), [ShipmentDetailsPage](src/ApexPost.Branch/Views/ShipmentDetailsPage.xaml.cs) | `OnAppearing` runs `viewModel.LoadCommand` | A lifecycle hook with no logic: the page tells its ViewModel that it appeared, so the data is read again after a save, a delete or a return through the flyout. MAUI pages have no Appearing command to bind to, and a behaviours package would add a dependency for one line |
 | [AppShell.xaml.cs](src/ApexPost.Branch/AppShell.xaml.cs) | The flyout header's `BindingContext` and each item's page-and-ViewModel template | Setting binding contexts, as allowed |
 | [BottomBar.xaml.cs](src/ApexPost.Branch/Controls/BottomBar.xaml.cs), [StatusBadge.xaml.cs](src/ApexPost.Branch/Controls/StatusBadge.xaml.cs), [StatCard.xaml.cs](src/ApexPost.Branch/Controls/StatCard.xaml.cs) | Bindable properties and the controls' own visual updates | A reusable control defines its own properties; these are not screens |
+
+**Loading when a page appears, without code-behind.** Dashboard, Shipments and Details must read their data again each time they appear (after a save, a delete, or a return through the flyout or the Back button). MAUI pages have no Appearing command to bind to, so instead of an `OnAppearing` override in code-behind each page declares it in XAML:
+
+```xml
+<ContentPage.Behaviors>
+    <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+</ContentPage.Behaviors>
+```
+
+[LoadOnAppearingBehavior](src/ApexPost.Branch/Behaviors/LoadOnAppearingBehavior.cs) is a small `Behavior<Page>` written for the app (no behaviours package): it follows its page's `BindingContext`, listens to `Appearing` and runs the bound command if `CanExecute` allows it, so a load that is still running is never started twice. The loading itself stays in the ViewModels' `LoadCommand`. Checked live on Android and Windows: each appearance makes exactly one load (the dashboard's four counts, the list's one page, the details' shipment and scans), and returning from the details page reloads the list once ([request log](docs/week7-8/logs/api-final-polish-requests.txt)).
 
 **One known trade-off.** ViewModels reach the UI framework in three places: `Shell.Current` for navigation, `Shell.Current.DisplayAlertAsync` for the delete confirmation, and `App.StartSession` / `App.EndSession` for the root switch. A navigation or dialog service would hide these behind interfaces, but both are out of scope for this assignment, so the direct calls are used and listed here.
 
@@ -430,6 +440,8 @@ ApexPost.Client (typed client) ──HTTPS / Bearer JWT──► ApexPost.Api (v
 ## 10. Evidence: screenshots and logs
 
 Every screenshot below was taken on 2026-12-19 against the live API with the seeded demo data, by the app built from this repository (the Windows app over HTTPS, the Android emulator over HTTP). None is a mock-up and none shows in-memory data. Each one can be matched to its requests by the time in the request logs. The Android screenshots are scaled to 540 × 1200 from the emulator's 1080 × 2400.
+
+**Retaken after the final polish.** When the floating "New shipment" button moved to the free end of the paging row, every screenshot of the shipments list that showed the old position was taken again, with the same file name, so the links below are unchanged: `android-light-03-shipments`, `android-dark-03-shipments`, `android-light-err-404-not-found`, `android-light-list-city`, `android-light-list-page2`, `windows-light-03-shipments`, `windows-dark-03-shipments` and `windows-light-err-404-not-found` ([request log](docs/week7-8/logs/api-final-polish-requests.txt)). The three Windows ones are 1044 × 620 instead of 1280 × 688, because the test machine's desktop was smaller on that run. The two Android flow screenshots in §10.3 (after the edit, after the delete) record a create-edit-delete run and were kept: the list in `android-light-flow-deleted.png` still shows the button's earlier position over the list.
 
 ### 10.1 The eight screens, light and dark
 
@@ -477,7 +489,12 @@ Every screenshot below was taken on 2026-12-19 against the live API with the see
 | [api-windows-2-requests.txt](docs/week7-8/logs/api-windows-2-requests.txt) | The Windows 429 run |
 | [api-android-requests.txt](docs/week7-8/logs/api-android-requests.txt) | The Android runs: main, session expiry, network failure and recovery |
 | [courier-console-session.txt](docs/week7-8/logs/courier-console-session.txt) | The Courier Console session that uploaded the scan (no token shown) |
+| [api-final-polish-requests.txt](docs/week7-8/logs/api-final-polish-requests.txt) | The final polish run on Android and Windows: the retaken list screenshots and one load per page appearance |
 | [regression-test-run.txt](docs/week7-8/logs/regression-test-run.txt) | The full regression suite during Milestone 4: 1,831 passed, 0 failed |
+| [regression-test-run-final.txt](docs/week7-8/logs/regression-test-run-final.txt) | The full regression suite after the final polish: 1,831 passed, 0 failed, 0 skipped |
+| [build-final-clean.txt](docs/week7-8/logs/build-final-clean.txt) | `dotnet build ApexPost.slnx --no-incremental` after the final polish: 0 warnings, 0 errors, with the Branch App built for Android and Windows. Its "Sonar: … targets file not found" lines are informational messages from the SonarQube build integration (Week 6) when no analysis is running |
+
+The regression suites test the rest of the solution (the API, Web app, admin panel, courier client and domain). No test project references `ApexPost.Branch`: automated tests are out of scope in the Weeks 7–8 brief, and the Branch App was verified by the live runs above, not by unit tests.
 
 No log or screenshot contains a password or a token.
 
@@ -488,4 +505,4 @@ No log or screenshot contains a password or a token.
 | 1. Foundation | Project, targets, platform address, data contract and in-memory data, resources, styles, themes, converter, custom markup extension | Done |
 | 2. Screens (Week 7 checkpoint) | Every screen on in-memory data, all layouts, controls, handler customisations, platform styling, reusable controls, basic navigation; layout choice per screen | Done: checked on Windows and on the Android emulator, light and dark |
 | 3. MVVM and Shell | ViewModels, commands, Shell navigation, content switching, bottom bar, sign-out and session expiry | Done: checked on Windows and on the Android emulator (on in-memory data; the 401 return to sign-in is checked live in Milestone 4) |
-| 4. Live API and submission | `ApiShipmentDataService`, error handling, live screenshots, README, final review | Done: every flow and response verified against the live API on Windows and on the Android emulator, light and dark (§4.2, §10); one Android-only defect found and fixed (§4.2) |
+| 4. Live API and submission | `ApiShipmentDataService`, error handling, live screenshots, README, final review | Done: every flow and response verified against the live API on Windows and on the Android emulator, light and dark (§4.2, §10); one Android-only defect found and fixed (§4.2). Final polish: page loading moved from code-behind to a XAML behaviour (§9.3), the floating button no longer covers list rows (§6.1), two unused members removed; clean build and regression suite run again (§10.4) |
