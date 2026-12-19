@@ -602,6 +602,8 @@ dotnet run --project src/ApexPost.Api --no-launch-profile
 
 Checked on 2026-12-19: started this way, `GET http://localhost:5280/api/v2/shipments` without a token returned `401` and a sign-in with a wrong password returned `401` Problem Details ("The staff ID or password is incorrect."), with no redirect.
 
+Checked from the app itself on the same day, on the Android emulator (Pixel 7, Android 16): a temporary build called `POST /api/v2/auth/token` through the typed client at `http://10.0.2.2:5280/` and showed the API's answer, `401` "The staff ID or password is incorrect."; the API logged `HTTP POST /api/v2/auth/token responded 401`. Plain HTTP is allowed for `10.0.2.2` only, by [network_security_config.xml](src/ApexPost.Branch/Platforms/Android/Resources/xml/network_security_config.xml). The app's screens switch to the live API in Week 8.
+
 ### Build and run the app
 
 ```powershell
@@ -620,7 +622,8 @@ In Visual Studio, set `ApexPost.Branch` as the startup project and choose **Wind
 
 ## Documentation and sample records
 
-- [MAUI design](MAUI-DESIGN.md): Weeks 7–8, ApexPost Branch App: project structure, handlers, XAML decisions (compilation, resources, styles, themes, markup extensions), the data service, and what the API does not support
+- [MAUI design](MAUI-DESIGN.md): Weeks 7–8, ApexPost Branch App: project structure, handlers and the two handler customisations, XAML decisions (compilation, resources, styles, themes, markup extensions), the data service, what the API does not support, the layout and controls of each screen, platform styling, the screen-to-endpoint table and navigation
+- [API coverage matrix](API-COVERAGE-MATRIX.md): every v2 API operation, its business purpose, who may call it, the front-end screen that uses it and its integration status
 - [Admin panel](ADMIN-PANEL.md): Week 6 Part B, the Blazor admin panel: rendering decisions, sign-in, session and token expiry, the per-user token handler, API error handling, security controls and tests
 - [Quality report](QUALITY-REPORT.md): Week 6 A1, SonarQube baseline, quality gate, fixes and before/after numbers
 - [Security findings](SECURITY-FINDINGS.md): Week 6 A2 and A3, SAST tools, findings table, category review, the vulnerability demo branch, the Burp Suite tests and the SQL injection, CSRF, XSS and CORS validation
