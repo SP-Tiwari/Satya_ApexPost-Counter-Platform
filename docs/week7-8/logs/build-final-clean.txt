@@ -1,0 +1,66 @@
+# dotnet build ApexPost.slnx --no-incremental, run 2026-12-19 18:37:25 (local time) on branch week7-8-maui at commit b1776c5 plus the uncommitted final-polish changes
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Sonar: (ApexPost.Domain.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Courier.Domain.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Domain -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Domain\bin\Debug\net10.0\ApexPost.Domain.dll
+  ApexPost.Courier.Domain -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Domain\bin\Debug\net10.0\ApexPost.Courier.Domain.dll
+  Sonar: (ApexPost.Client.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Client -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
+  Sonar: (ApexPost.Application.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Application -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Application\bin\Debug\net10.0\ApexPost.Application.dll
+  Sonar: (ApexPost.Domain.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Courier.Offline.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Offline -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Offline\bin\Debug\net10.0\ApexPost.Courier.Offline.dll
+  Sonar: (ApexPost.Observability.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Observability -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Observability\bin\Debug\net10.0\ApexPost.Observability.dll
+  Sonar: (ApexPost.Application.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Domain.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Domain.Tests\bin\Debug\net10.0\ApexPost.Domain.Tests.dll
+  Sonar: (ApexPost.Infrastructure.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Application.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Application.Tests\bin\Debug\net10.0\ApexPost.Application.Tests.dll
+  Sonar: (ApexPost.Client.Consumer.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Infrastructure -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Infrastructure\bin\Debug\net10.0\ApexPost.Infrastructure.dll
+  Sonar: (ApexPost.Admin.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Infrastructure.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Admin -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Admin.dll
+  Sonar: (ApexPost.Courier.Sync.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Sync -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Sync\bin\Debug\net10.0\ApexPost.Courier.Sync.dll
+  ApexPost.Client.Consumer -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Client.Consumer\bin\Debug\net10.0\ApexPost.Client.Consumer.dll
+  Sonar: (ApexPost.Api.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Courier.Console.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Console -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Console\bin\Debug\net10.0\ApexPost.Courier.Console.dll
+  ApexPost.Api -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Api\bin\Debug\net10.0\ApexPost.Api.dll
+  ApexPost.Infrastructure.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Infrastructure.Tests\bin\Debug\net10.0\ApexPost.Infrastructure.Tests.dll
+  Sonar: (ApexPost.Courier.Harness.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Harness -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Courier.Harness\bin\Debug\net10.0\ApexPost.Courier.Harness.dll
+  Sonar: (ApexPost.Courier.Sync.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Branch.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Branch -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Branch\bin\Debug\net10.0-android\ApexPost.Branch.dll
+  Sonar: (ApexPost.Client.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Client -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
+  Sonar: (ApexPost.Branch.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Specs.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Branch -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Branch\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ApexPost.Branch.dll
+  Sonar: (ApexPost.Admin.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Sync.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Sync.Tests\bin\Debug\net10.0\ApexPost.Courier.Sync.Tests.dll
+  ApexPost.Specs -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll
+  ApexPost.Admin.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Admin.Tests\bin\Debug\net10.0\ApexPost.Admin.Tests.dll
+  Sonar: (ApexPost.Web.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Web -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\src\ApexPost.Web\bin\Debug\net10.0\ApexPost.Web.dll
+  Sonar: (ApexPost.Courier.Offline.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Api.IntegrationTests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Offline.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Offline.Tests\bin\Debug\net10.0\ApexPost.Courier.Offline.Tests.dll
+  ApexPost.Api.IntegrationTests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Api.IntegrationTests\bin\Debug\net10.0\ApexPost.Api.IntegrationTests.dll
+  Sonar: (ApexPost.Web.IntegrationTests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Web.IntegrationTests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Web.IntegrationTests\bin\Debug\net10.0\ApexPost.Web.IntegrationTests.dll
+  Sonar: (ApexPost.Courier.Console.Tests.csproj) The analysis targets file not found: E:\DotNetTraining\Day01\ApexPost-Counter-Platform\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Console.Tests -> E:\DotNetTraining\Day01\ApexPost-Counter-Platform\tests\ApexPost.Courier.Console.Tests\bin\Debug\net10.0\ApexPost.Courier.Console.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:02:08.85
+
+# dotnet build exit code: 0

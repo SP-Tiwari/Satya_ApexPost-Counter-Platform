@@ -647,7 +647,7 @@ Every flow and every API response the app handles (400, 401, 403, 404, 409, 429,
 ## Documentation and sample records
 
 - [MAUI design](MAUI-DESIGN.md): Weeks 7–8, ApexPost Branch App: project structure, handlers and the two handler customisations, XAML decisions (compilation, resources, styles, themes, markup extensions), the data service, what the API does not support, the layout and controls of each screen, platform styling, the screen-to-endpoint table, navigation, MVVM, the live API service with every flow verified on Windows and Android, and the evidence index
-- [Weeks 7–8 evidence](docs/week7-8/): the Branch App's live screenshots for Windows and Android (light and dark, and every API error), the API request logs of the live runs, the Courier Console session and the Milestone 4 regression run
+- [Weeks 7–8 evidence](docs/week7-8/): the Branch App's live screenshots for Windows and Android (light and dark, and every API error), the API request logs of the live runs, the Courier Console session, the Milestone 4 and final regression runs, and the final clean build
 - [API coverage matrix](API-COVERAGE-MATRIX.md): every v2 API operation, its business purpose, who may call it, the front-end screen that uses it and its integration status (completed, restricted, pending, or external partner workflow)
 - [Admin panel](ADMIN-PANEL.md): Week 6 Part B, the Blazor admin panel: rendering decisions, sign-in, session and token expiry, the per-user token handler, API error handling, security controls and tests
 - [Quality report](QUALITY-REPORT.md): Week 6 A1, SonarQube baseline, quality gate, fixes and before/after numbers
@@ -668,7 +668,7 @@ Every flow and every API response the app handles (400, 401, 403, 404, 409, 429,
 
 ## Build and test
 
-The testing strategy, test levels, the review of every test class (one row per class, [Appendix A](TESTING-STRATEGY.md#appendix-a-existing-tests-review-one-row-per-class)) and the Week 5 reflection are in [TESTING-STRATEGY.md](TESTING-STRATEGY.md). The test-first work is recorded in [TDD-LOG.md](TDD-LOG.md); its `RED:`, `GREEN:` and `REFACTOR:` commits are in the Git history of the [repository on GitHub](https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform). The changes made after the Week 5 evaluation are in [docs/week5-review-fixes.md](docs/week5-review-fixes.md). The latest full run is in [Final Week 5 test run](#final-week-5-test-run).
+The testing strategy, test levels, the review of every test class (one row per class, [Appendix A](TESTING-STRATEGY.md#appendix-a-existing-tests-review-one-row-per-class)) and the Week 5 reflection are in [TESTING-STRATEGY.md](TESTING-STRATEGY.md). The test-first work is recorded in [TDD-LOG.md](TDD-LOG.md); its `RED:`, `GREEN:` and `REFACTOR:` commits are in the Git history of the [repository on GitHub](https://github.com/SP-Tiwari/Satya_ApexPost-Counter-Platform). The changes made after the Week 5 evaluation are in [docs/week5-review-fixes.md](docs/week5-review-fixes.md). The latest full run is in [Final Weeks 7–8 validation](#final-weeks-78-validation).
 
 ### Prerequisites
 
@@ -738,6 +738,28 @@ The four tests changed in Week 5 Milestone 2 take the date from a `FixedTimeProv
 - `SqlTestHost` stamps sales and voids at 10:00 UTC on `SqlTestHost.BusinessDate` (2026-01-15), so the `SqlScriptTests` daily-sales tests no longer read `DateTime.UtcNow` and cannot fail when a run crosses midnight UTC.
 - `DailySalesReportsControllerTests` replaces the Web application's `TimeProvider`, so the dashboard's "today" is the report date in `Dashboard_ShowsTodaysSalesRoundedLikeTheDailySalesReport`.
 - `StaffPasswordHashingTests.DummyCredential_HasTheSameWorkFactorAsACreatedCredential` replaces a wall-clock timing comparison. `StaffPasswordHashVerifier.PerformDummyVerification` now checks the password against `DummyCredential`, an internal credential that no password matches, so the unknown-account path does the same work as a real check by construction, and the test compares their hash parameters instead of their run times.
+
+### Final Weeks 7–8 validation
+
+**2026-12-19, branch `week7-8-maui` with all Weeks 7–8 work, including the final polish:**
+
+- **Build:** `dotnet build ApexPost.slnx --no-incremental` finished with **0 warnings and 0 errors** (exit code 0). It builds the whole solution, including the ApexPost Branch App for both targets, `net10.0-android` and `net10.0-windows10.0.19041.0`. Output: [docs/week7-8/logs/build-final-clean.txt](docs/week7-8/logs/build-final-clean.txt).
+- **Regression suite:** `dotnet test ApexPost.slnx` (started 18:37 local time) gave **1,831 passed, 0 failed, 0 skipped** across the ten test projects, the same count as in Week 6. Output: [docs/week7-8/logs/regression-test-run-final.txt](docs/week7-8/logs/regression-test-run-final.txt). The Milestone 4 run, also 1,831 passed, is kept in [regression-test-run.txt](docs/week7-8/logs/regression-test-run.txt).
+- **What these tests cover:** the existing solution (the API, Web app, admin panel, courier client and domain), which the Branch App relies on. They are **not** unit tests of the Branch App: no test project references `ApexPost.Branch`, and the Weeks 7–8 brief lists automated tests as out of scope. The Branch App was verified instead by live runs against the API on Windows and the Android emulator: every flow and error response in [MAUI-DESIGN.md §4.2](MAUI-DESIGN.md#42-verified-against-the-live-api), with the screenshots and request logs indexed in [MAUI-DESIGN.md §10](MAUI-DESIGN.md#10-evidence-screenshots-and-logs).
+
+| Project | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| ApexPost.Domain.Tests | 286 | 0 | 0 |
+| ApexPost.Application.Tests | 162 | 0 | 0 |
+| ApexPost.Infrastructure.Tests | 264 | 0 | 0 |
+| ApexPost.Admin.Tests | 83 | 0 | 0 |
+| ApexPost.Courier.Offline.Tests | 88 | 0 | 0 |
+| ApexPost.Courier.Sync.Tests | 215 | 0 | 0 |
+| ApexPost.Courier.Console.Tests | 15 | 0 | 0 |
+| ApexPost.Specs | 26 | 0 | 0 |
+| ApexPost.Api.IntegrationTests | 375 | 0 | 0 |
+| ApexPost.Web.IntegrationTests | 317 | 0 | 0 |
+| **Total** | **1,831** | **0** | **0** |
 
 ### Final Week 6 test run
 

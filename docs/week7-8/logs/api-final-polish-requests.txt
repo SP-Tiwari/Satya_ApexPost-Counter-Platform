@@ -1,0 +1,54 @@
+# ApexPost API request log for the final polish run, 2026-12-19
+# Recorded after two changes to the Branch App: pages load through LoadOnAppearingBehavior instead of OnAppearing in code-behind,
+# and the floating "New shipment" button moved to the free right end of the paging row. The retaken list screenshots
+# (android/windows *-03-shipments, *-err-404-not-found, android-light-list-city, android-light-list-page2) match these requests.
+# Only request lines are kept. No tokens or passwords appear in the API's request log.
+# The first unauthenticated 401 in each section is a curl readiness check from the test machine, not an app request.
+
+## 1. Android emulator (API HTTP-only on http://localhost:5280): sign-in; dashboard (4 counts, one load); Shipments (one load);
+##    details APX-90000001 (one load) and back (one list reload); Find APX-99999999 (404); city Pune; Clear; Next (page 2);
+##    Previous; dark theme; Shipments; Dashboard (one load)
+[18:23:17 INF] Now listening on: http://localhost:5280
+[18:23:17 INF] HTTP GET /api/v2/shipments responded 401 in 160.2 ms
+[18:24:47 INF] HTTP POST /api/v2/auth/token responded 200 in 10600.7 ms
+[18:24:57 INF] HTTP GET /api/v2/shipments responded 200 in 830.8 ms
+[18:24:57 INF] HTTP GET /api/v2/shipments responded 200 in 981.7 ms
+[18:24:57 INF] HTTP GET /api/v2/shipments responded 200 in 1054.5 ms
+[18:24:57 INF] HTTP GET /api/v2/shipments responded 200 in 1491.4 ms
+[18:25:34 INF] HTTP GET /api/v2/shipments responded 200 in 300.0 ms
+[18:26:05 INF] HTTP GET /api/v2/shipments/APX-90000001 responded 200 in 90.5 ms
+[18:26:05 INF] HTTP GET /api/v2/shipments/APX-90000001/scans responded 200 in 41.9 ms
+[18:26:10 INF] HTTP GET /api/v2/shipments responded 200 in 6.7 ms
+[18:26:40 INF] HTTP GET /api/v2/shipments/APX-99999999 responded 404 in 93.2 ms
+[18:27:22 INF] HTTP GET /api/v2/shipments responded 200 in 197.8 ms
+[18:27:31 INF] HTTP GET /api/v2/shipments responded 200 in 134.6 ms
+[18:27:49 INF] HTTP GET /api/v2/shipments responded 200 in 311.4 ms
+[18:28:06 INF] HTTP GET /api/v2/shipments responded 200 in 167.6 ms
+[18:28:23 INF] HTTP GET /api/v2/shipments responded 200 in 63.4 ms
+[18:28:42 INF] HTTP GET /api/v2/shipments responded 200 in 146.6 ms
+[18:28:42 INF] HTTP GET /api/v2/shipments responded 200 in 133.2 ms
+[18:28:42 INF] HTTP GET /api/v2/shipments responded 200 in 216.8 ms
+[18:28:42 INF] HTTP GET /api/v2/shipments responded 200 in 230.6 ms
+
+## 2. Windows (API with the https launch profile): sign-in; dashboard; Shipments; Find APX-99999999 (404); Clear; dark theme;
+##    Shipments; Dashboard (one load); Shipments (one load); details APX-90000001 (one load)
+[18:29:20 INF] Now listening on: https://localhost:7280
+[18:29:20 INF] Now listening on: http://localhost:5280
+[18:29:21 INF] HTTP GET /api/v2/shipments responded 401 in 144.8 ms
+[18:29:49 INF] HTTP POST /api/v2/auth/token responded 200 in 2133.7 ms
+[18:29:50 INF] HTTP GET /api/v2/shipments responded 200 in 373.0 ms
+[18:29:50 INF] HTTP GET /api/v2/shipments responded 200 in 399.5 ms
+[18:29:50 INF] HTTP GET /api/v2/shipments responded 200 in 391.8 ms
+[18:29:50 INF] HTTP GET /api/v2/shipments responded 200 in 391.9 ms
+[18:29:56 INF] HTTP GET /api/v2/shipments responded 200 in 45.5 ms
+[18:30:24 INF] HTTP GET /api/v2/shipments/APX-99999999 responded 404 in 57.4 ms
+[18:31:05 INF] HTTP GET /api/v2/shipments responded 200 in 43.9 ms
+[18:31:15 INF] HTTP GET /api/v2/shipments responded 200 in 6.5 ms
+[18:31:49 INF] HTTP GET /api/v2/shipments responded 200 in 8.8 ms
+[18:32:12 INF] HTTP GET /api/v2/shipments responded 200 in 10.5 ms
+[18:32:12 INF] HTTP GET /api/v2/shipments responded 200 in 42.4 ms
+[18:32:12 INF] HTTP GET /api/v2/shipments responded 200 in 31.9 ms
+[18:32:12 INF] HTTP GET /api/v2/shipments responded 200 in 34.2 ms
+[18:32:17 INF] HTTP GET /api/v2/shipments responded 200 in 18.2 ms
+[18:32:23 INF] HTTP GET /api/v2/shipments/APX-90000001 responded 200 in 12.6 ms
+[18:32:23 INF] HTTP GET /api/v2/shipments/APX-90000001/scans responded 200 in 18.9 ms

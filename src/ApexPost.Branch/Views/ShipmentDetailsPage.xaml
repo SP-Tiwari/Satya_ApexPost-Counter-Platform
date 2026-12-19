@@ -13,7 +13,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:views="clr-namespace:ApexPost.Branch.Views"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
     Title="Shipment">
+
+    <!-- Each time the page appears (first visit, or back from the edit page)
+         the ViewModel reads the shipment and its scans again. -->
+    <ContentPage.Behaviors>
+        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
 
     <ContentPage.Resources>
         <views:ShipmentOverviewView x:Key="OverviewView" />
