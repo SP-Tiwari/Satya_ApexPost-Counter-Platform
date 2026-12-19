@@ -2,7 +2,7 @@
 
 ApexPost Branch App is the .NET MAUI app branch staff use on the ApexPost API (v2). Staff sign in with their ApexPost account, see the day's dashboard, browse and search shipments, open a shipment and its scan history, and create, edit or delete shipments. The app holds no data of its own and adds no business rules: the API stays the single source of truth for validation, roles and statuses.
 
-This document grows with each milestone. Sections for work that is not built yet are listed in [Status by milestone](#status-by-milestone) and are added when the work is done.
+This document grew with each of the four milestones and is now complete for Weeks 7–8; [Status by milestone](#status-by-milestone) records what each milestone delivered.
 
 ## Contents
 
@@ -15,7 +15,8 @@ This document grows with each milestone. Sections for work that is not built yet
 7. [Screens and the API endpoints they call](#7-screens-and-the-api-endpoints-they-call)
 8. [Navigation: Shell, stack, content switching and bottom bar](#8-navigation-shell-stack-content-switching-and-bottom-bar)
 9. [MVVM structure](#9-mvvm-structure)
-10. [Status by milestone](#status-by-milestone)
+10. [Evidence: screenshots and logs](#10-evidence-screenshots-and-logs)
+11. [Status by milestone](#status-by-milestone)
 
 Every API operation and the screen that uses it is also tracked in [API-COVERAGE-MATRIX.md](API-COVERAGE-MATRIX.md).
 
@@ -157,7 +158,7 @@ The assignment's data structure is used exactly as written: one interface and tw
 |---|---|
 | [IShipmentDataService](src/ApexPost.Branch/Data/IShipmentDataService.cs) | One method per API call the screens need |
 | [InMemoryShipmentDataService](src/ApexPost.Branch/Data/InMemoryShipmentDataService.cs) | Week 7: sample shipments and scans held in memory ([SampleShipments](src/ApexPost.Branch/Data/SampleShipments.cs)) |
-| `ApiShipmentDataService` | Week 8: the live API through the typed client (Milestone 4) |
+| [ApiShipmentDataService](src/ApexPost.Branch/Data/ApiShipmentDataService.cs) | Week 8: the live API through the Week 4 typed client, for every call. **In use since Milestone 4** |
 
 | Method | API call |
 |---|---|
@@ -191,7 +192,55 @@ The assignment's data structure is used exactly as written: one interface and tw
 
 Formats (tracking number pattern, E.164 phone, the 0.1–70 kg range) are checked only by the live API; they are not copied into the app.
 
-The service is created once in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs) and passed to each ViewModel through its constructor (no DI container). Switching to the live API in Week 8 changes that one line.
+The service is created once in [`App.xaml.cs`](src/ApexPost.Branch/App.xaml.cs) and passed to each ViewModel through its constructor (no DI container).
+
+### 4.1 The live API: ApiShipmentDataService
+
+[ApiShipmentDataService](src/ApexPost.Branch/Data/ApiShipmentDataService.cs) implements the same interface with the typed client `ApexPostApiClient` (generated from [`contracts/v2.json`](contracts/v2.json)). The app has no raw HTTP code anywhere.
+
+| Concern | How |
+|---|---|
+| Base address | One `HttpClient` with `BaseAddress = ApiEndpoints.BaseAddress` (Windows `https://localhost:7280/`, Android emulator `http://10.0.2.2:5280/`, chosen at build time) |
+| JWT on every call | `SignInAsync` calls `CreateStaffTokenAsync`, then sets the token as the `HttpClient`'s default `Authorization: Bearer` header, so every later call carries it. The token lives only in memory, for the session; `SignOut` removes the header |
+| Refusals | Not caught: the typed client throws `ApiException<ValidationProblemDetails>` (400) or `ApiException<ProblemDetails>` (401, 403, 404, 409, 429) with the API's status code and message, exactly the form the in-memory service uses, so the ViewModels handle both alike. A 401 or 403 is never worked around |
+| Network failure | No answer within 30 seconds, or no connection at all: "Can't reach the server." with Retry. The exception differs by platform, and [ApiError](src/ApexPost.Branch/Data/ApiError.cs) treats all three alike: `HttpRequestException` (Windows, connection refused), `WebException` (Android: the platform HTTP handler reports a dropped connection as `System.Net.WebException` around a `Java.Net.SocketException`), and `TaskCanceledException` (the 30-second timeout, both platforms) |
+| Package | None added: `HttpClient` and the typed client only |
+
+**The one-line switch (Week 8).** Moving the whole app from sample data to the live API changed this one line in [App.xaml.cs](src/ApexPost.Branch/App.xaml.cs), and no page or ViewModel:
+
+```diff
+-	private readonly IShipmentDataService dataService = new InMemoryShipmentDataService();
++	private readonly IShipmentDataService dataService = new ApiShipmentDataService();
+```
+
+`InMemoryShipmentDataService` stays in the project, as the assignment's design has both services behind one interface; switching back is the same one line.
+
+### 4.2 Verified against the live API
+
+Every flow and every response the assignment lists was run against the live API on 2026-12-19, on Windows (over HTTPS) and on the Android emulator (Pixel 7, Android API 36, over HTTP; see [README](README.md#apexpost-branch-app-weeks-7-8)). The API's own request log, trimmed to the request lines, is in [`docs/week7-8/logs/`](docs/week7-8/logs/); the screenshots are listed in [§10](#10-evidence-screenshots-and-logs). Each screenshot can be matched to its request by the time in the log.
+
+| Flow / response | What the API answered | What the app showed | Verified on |
+|---|---|---|---|
+| Sign-in, wrong password | `POST /api/v2/auth/token` 401 | "The staff ID or password is incorrect." | Windows, Android |
+| Sign-in | 200 with the JWT | The Shell, with the real staff name and role in the flyout header | Windows, Android |
+| Sign-in, too many attempts | five 401s, then 429 | "Too many attempts. Please wait a minute and try again." | Windows (the limit is per client address, the same for both platforms) |
+| Dashboard | four `GET /api/v2/shipments?status=&pageSize=1` 200 | All 28, In transit 5, Delivered 6, Failed 0 | Windows, Android |
+| List, filter, paging, search | `GET /api/v2/shipments?...` 200; `GET /api/v2/shipments/{n}` 200 for Find | 28 shipments in 3 pages; status chips; city filter (Pune: 4); Find opens the shipment | Windows, Android |
+| Details and scans | `GET /api/v2/shipments/{n}` and `.../scans` 200 (APX-90000021 on Windows, APX-90000009 on Android) | The overview and the real courier scans | Windows, Android |
+| Find an unknown tracking number | `GET /api/v2/shipments/APX-99999999` 404 | "Shipment not found." | Windows, Android |
+| Create with invalid fields | `POST /api/v2/shipments` 400 | The API's messages under the tracking number, phone and weight fields | Windows, Android |
+| Create a duplicate | `POST /api/v2/shipments` 409 | "Shipment APX-… already exists." (the ProblemDetails detail) | Windows, Android |
+| Create, edit, delete a test shipment | `POST` 201, `PUT` 200, `DELETE` 204 (APX-77000001 on Windows, APX-77000002 on Android) | The list and details refreshed after each; the shipment is gone again | Windows, Android |
+| Delete a shipment that is no longer Created | `DELETE` 409 | "Shipment APX-90000022 is Delivered; only a Created shipment can be deleted." (Windows); "… APX-90000009 is InTransit; …" (Android) | Windows, Android |
+| Status change (courier-only endpoint) | `PUT` 200, then `PATCH .../status` 403 | "The details were saved. The status was not changed: You don't have permission." | Windows, Android |
+| Read-only staff creating | `POST /api/v2/shipments` 403 | "You don't have permission." | Windows, Android |
+| Session expiry | API started with a one-minute token lifetime; after it (plus the API's one-minute clock skew), `GET /api/v2/shipments` 401 | The window root went back to sign-in with "Session expired. Please sign in again." | Windows, Android |
+| API stopped | no connection | "Can't reach the server." with Retry; after the API restarted, Retry loaded the data again | Windows, Android |
+| A courier scan from another front end | The Courier Console (Week 4) uploaded a scan for APX-77000001: `POST .../scans` 200 | The Branch App's Scan history showed it (Pickup, Pune branch counter, COURIER-DEMO-07) | Windows |
+
+**A defect the Android run found, and its fix.** The first Android network-failure run showed "Something went wrong. Please try again." with no Retry button, where Windows showed "Can't reach the server.". A temporary log line showed why: on Android, a request on a connection the API had dropped fails with `System.Net.WebException` (with a `Java.Net.SocketException: Socket closed` inside), which `ApiError` did not yet recognise. `WebException` was added to the network-failure case in [ApiError.cs](src/ApexPost.Branch/Data/ApiError.cs) and the temporary line was removed. The Android network-failure and recovery screenshots were taken after the fix. The other screenshots were taken before it, and are unaffected: the fix changes only which message a network failure shows.
+
+**Slow first sign-in after an API start.** In the Android runs the first sign-in after each API start took 10 seconds or more; once it passed the app's 30-second timeout, the API logged it as 499 (the client closed the request) the app (still without the fix above) showed "Something went wrong. Please try again.", and signing in again succeeded. Later sign-ins took 2–7 seconds on the emulator. The cause on the API side was not investigated, as the API is out of scope for this assignment.
 
 ## 5. What the API does not support
 
@@ -256,7 +305,7 @@ The two handler customisations ([§2.1](#21-the-apps-two-handler-customisations)
 
 ## 7. Screens and the API endpoints they call
 
-Only ViewModels call `IShipmentDataService`; pages never do. Until Milestone 4 the in-memory service answers; from Milestone 4 the same calls go to the live API.
+Only ViewModels call `IShipmentDataService`; pages never do. Since Milestone 4 every call goes to the live API through `ApiShipmentDataService` (§4.1).
 
 | Screen | ViewModel and command | Data-service call | API endpoint (v2) | Responses the screen handles |
 |---|---|---|---|---|
@@ -333,8 +382,8 @@ ViewModel                            SignInViewModel, DashboardViewModel, Shipme
    │  async calls through RunAsync
    ▼
 IShipmentDataService                 created once in App, passed to each ViewModel's constructor
-   ├─ InMemoryShipmentDataService    (Weeks 7–8 until Milestone 4)
-   └─ ApiShipmentDataService         (Milestone 4)
+   ├─ InMemoryShipmentDataService    (Week 7 sample data)
+   └─ ApiShipmentDataService         (Week 8, in use: the live API)
          │ uses
          ▼
 ApexPost.Client (typed client) ──HTTPS / Bearer JWT──► ApexPost.Api (v2)
@@ -378,6 +427,60 @@ ApexPost.Client (typed client) ──HTTPS / Bearer JWT──► ApexPost.Api (v
 
 **A MAUI detail met on the way.** A status chip that was disabled while a list loaded (by its `AsyncRelayCommand`) came back grey: the `Disabled` visual state and the selected-chip `DataTrigger` both set `BackgroundColor`, and MAUI did not restore it. The chips therefore use a `RelayCommand` without `CanExecute` that starts `LoadCommand`; `LoadCommand` keeps its own double-run guard.
 
+## 10. Evidence: screenshots and logs
+
+Every screenshot below was taken on 2026-12-19 against the live API with the seeded demo data, by the app built from this repository (the Windows app over HTTPS, the Android emulator over HTTP). None is a mock-up and none shows in-memory data. Each one can be matched to its requests by the time in the request logs. The Android screenshots are scaled to 540 × 1200 from the emulator's 1080 × 2400.
+
+### 10.1 The eight screens, light and dark
+
+| Screen | Windows | Android |
+|---|---|---|
+| 1. Sign-in | [light](docs/week7-8/windows/windows-light-01-sign-in.png) · [dark](docs/week7-8/windows/windows-dark-01-sign-in.png) | [light](docs/week7-8/android/android-light-01-sign-in.png) · [dark](docs/week7-8/android/android-dark-01-sign-in.png) |
+| 2. Dashboard | [light](docs/week7-8/windows/windows-light-02-dashboard.png) · [dark](docs/week7-8/windows/windows-dark-02-dashboard.png) | [light](docs/week7-8/android/android-light-02-dashboard.png) · [dark](docs/week7-8/android/android-dark-02-dashboard.png) |
+| 3. Shipments list | [light](docs/week7-8/windows/windows-light-03-shipments.png) · [dark](docs/week7-8/windows/windows-dark-03-shipments.png) | [light](docs/week7-8/android/android-light-03-shipments.png) · [dark](docs/week7-8/android/android-dark-03-shipments.png) |
+| 4. Details: overview | [light](docs/week7-8/windows/windows-light-04-details-overview.png) · [dark](docs/week7-8/windows/windows-dark-04-details-overview.png) | [light](docs/week7-8/android/android-light-04-details-overview.png) · [dark](docs/week7-8/android/android-dark-04-details-overview.png) |
+| 5. Details: scan history | [light](docs/week7-8/windows/windows-light-05-details-scans.png) · [dark](docs/week7-8/windows/windows-dark-05-details-scans.png) | [light](docs/week7-8/android/android-light-05-details-scans.png) · [dark](docs/week7-8/android/android-dark-05-details-scans.png) |
+| 6. New shipment | [light](docs/week7-8/windows/windows-light-06-create.png) · [dark](docs/week7-8/windows/windows-dark-06-create.png) | [light](docs/week7-8/android/android-light-06-create.png) · [dark](docs/week7-8/android/android-dark-06-create.png) |
+| 7. Edit shipment | [light](docs/week7-8/windows/windows-light-07-edit.png) · [dark](docs/week7-8/windows/windows-dark-07-edit.png) | [light](docs/week7-8/android/android-light-07-edit.png) · [dark](docs/week7-8/android/android-dark-07-edit.png) |
+| 8. Settings | [light](docs/week7-8/windows/windows-light-08-settings.png) · [dark](docs/week7-8/windows/windows-dark-08-settings.png) | [light](docs/week7-8/android/android-light-08-settings.png) · [dark](docs/week7-8/android/android-dark-08-settings.png) |
+| Flyout (phone) | The flyout is always open on desktop (visible in every Windows screenshot) | [light](docs/week7-8/android/android-light-flyout.png) · [dark](docs/week7-8/android/android-dark-flyout.png) |
+
+### 10.2 The API's answers on screen
+
+| Response | Windows | Android |
+|---|---|---|
+| 400 validation, messages under the fields | [400](docs/week7-8/windows/windows-light-err-400-validation.png) | [400](docs/week7-8/android/android-light-err-400-validation.png) |
+| 401 wrong credentials | [401](docs/week7-8/windows/windows-light-err-401-wrong-credentials.png) | [401](docs/week7-8/android/android-light-err-401-wrong-credentials.png) |
+| 401 session expired (one-minute token) | [401](docs/week7-8/windows/windows-light-err-401-session-expired.png) | [401](docs/week7-8/android/android-light-err-401-session-expired.png) |
+| 403 read-only staff creating | [403](docs/week7-8/windows/windows-light-err-403-forbidden.png) | [403](docs/week7-8/android/android-light-err-403-forbidden.png) |
+| 403 status change (courier-only) | [403](docs/week7-8/windows/windows-light-err-403-status-change.png) | [403](docs/week7-8/android/android-light-err-403-status-change.png) |
+| 404 unknown tracking number | [404](docs/week7-8/windows/windows-light-err-404-not-found.png) | [404](docs/week7-8/android/android-light-err-404-not-found.png) |
+| 409 duplicate tracking number | [409](docs/week7-8/windows/windows-light-err-409-conflict.png) | [409](docs/week7-8/android/android-light-err-409-conflict.png) |
+| 409 delete refused (not Created) | [409](docs/week7-8/windows/windows-light-err-409-delete-not-created.png) | [409](docs/week7-8/android/android-light-err-409-delete-not-created.png) |
+| 429 too many sign-in attempts | [429](docs/week7-8/windows/windows-light-err-429-too-many.png) | Not repeated (same API limit) |
+| Network failure, with Retry | [retry](docs/week7-8/windows/windows-light-err-network-retry.png) | [retry](docs/week7-8/android/android-light-err-network-retry.png) · [after Retry](docs/week7-8/android/android-light-network-recovered.png) |
+
+### 10.3 Flows across screens
+
+| Flow | Evidence |
+|---|---|
+| Android: search, filter and paging | [city filter "Pune": 4 shipments](docs/week7-8/android/android-light-list-city.png) · [Next: page 2 of 3](docs/week7-8/android/android-light-list-page2.png) · [Find APX-90000020 opens its details](docs/week7-8/android/android-light-find-found.png); the In transit status chip opened the list the details screenshots come from (log 16:35:49) |
+| Android: create APX-77000002 (201), edit it (PUT 200), delete it (204) | [after the edit](docs/week7-8/android/android-light-flow-replaced.png) · [after the delete, list back to 28](docs/week7-8/android/android-light-flow-deleted.png); the 201 is in the log, and the 404 screenshot lists the new shipment |
+| Windows: a scan uploaded by the Courier Console appears in the Branch App | [Scan history](docs/week7-8/windows/windows-courier-scan-in-branch-app.png) · [console session](docs/week7-8/logs/courier-console-session.txt) |
+
+### 10.4 Logs
+
+| File | What it shows |
+|---|---|
+| [api-windows-requests.txt](docs/week7-8/logs/api-windows-requests.txt) | The API's request log for the Windows run, including the Courier Console's scan upload |
+| [api-windows-expiry-requests.txt](docs/week7-8/logs/api-windows-expiry-requests.txt) | The Windows session-expiry run (one-minute tokens) |
+| [api-windows-2-requests.txt](docs/week7-8/logs/api-windows-2-requests.txt) | The Windows 429 run |
+| [api-android-requests.txt](docs/week7-8/logs/api-android-requests.txt) | The Android runs: main, session expiry, network failure and recovery |
+| [courier-console-session.txt](docs/week7-8/logs/courier-console-session.txt) | The Courier Console session that uploaded the scan (no token shown) |
+| [regression-test-run.txt](docs/week7-8/logs/regression-test-run.txt) | The full regression suite during Milestone 4: 1,831 passed, 0 failed |
+
+No log or screenshot contains a password or a token.
+
 ## Status by milestone
 
 | Milestone | Scope | Status |
@@ -385,4 +488,4 @@ ApexPost.Client (typed client) ──HTTPS / Bearer JWT──► ApexPost.Api (v
 | 1. Foundation | Project, targets, platform address, data contract and in-memory data, resources, styles, themes, converter, custom markup extension | Done |
 | 2. Screens (Week 7 checkpoint) | Every screen on in-memory data, all layouts, controls, handler customisations, platform styling, reusable controls, basic navigation; layout choice per screen | Done: checked on Windows and on the Android emulator, light and dark |
 | 3. MVVM and Shell | ViewModels, commands, Shell navigation, content switching, bottom bar, sign-out and session expiry | Done: checked on Windows and on the Android emulator (on in-memory data; the 401 return to sign-in is checked live in Milestone 4) |
-| 4. Live API and submission | `ApiShipmentDataService`, error handling, live screenshots, README, final review | Pending |
+| 4. Live API and submission | `ApiShipmentDataService`, error handling, live screenshots, README, final review | Done: every flow and response verified against the live API on Windows and on the Android emulator, light and dark (§4.2, §10); one Android-only defect found and fixed (§4.2) |
