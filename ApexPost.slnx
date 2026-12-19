@@ -3,6 +3,7 @@
     <Project Path="src/ApexPost.Admin/ApexPost.Admin.csproj" />
     <Project Path="src/ApexPost.Api/ApexPost.Api.csproj" />
     <Project Path="src/ApexPost.Application/ApexPost.Application.csproj" />
+    <Project Path="src/ApexPost.Branch/ApexPost.Branch.csproj" />
     <Project Path="src/ApexPost.Client.Consumer/ApexPost.Client.Consumer.csproj" />
     <Project Path="src/ApexPost.Client/ApexPost.Client.csproj" />
     <Project Path="src/ApexPost.Courier.Console/ApexPost.Courier.Console.csproj" />

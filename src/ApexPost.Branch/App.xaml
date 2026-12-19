@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application
+    x:Class="ApexPost.Branch.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
+    xmlns:themes="clr-namespace:ApexPost.Branch.Resources.Themes">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <!-- The starting theme; App.ApplyTheme replaces it at runtime. -->
+                <themes:LightTheme />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:StatusToColorConverter x:Key="StatusToColor" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

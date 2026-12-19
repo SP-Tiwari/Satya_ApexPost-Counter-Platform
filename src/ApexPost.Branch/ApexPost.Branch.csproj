@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- ApexPost Branch App (Weeks 7-8): the .NET MAUI app branch staff use on
+	     the ApexPost API. One single project for Android and Windows; it
+	     references ApexPost.Client (the Week 4 typed client) and nothing else
+	     from the back end. See MAUI-DESIGN.md. -->
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>ApexPost.Branch</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- XAML compilation (XamlC) in every configuration, Debug included:
+		     XAML is checked and compiled to IL at build time instead of being
+		     parsed when a page opens. See MAUI-DESIGN.md, "XAML compilation".
+		     MAUI1001 only advises that XamlC turns off XAML Hot Reload and
+		     suggests the newer SourceGen inflator; the assignment asks for
+		     XamlC, so that advice is not taken.
+		     XC0022 only advises adding x:DataType for compiled bindings, which
+		     the assignment lists as out of scope; bindings are resolved by
+		     name at runtime. -->
+		<MauiXamlInflator>XamlC</MauiXamlInflator>
+		<NoWarn>$(NoWarn);MAUI1001;XC0022</NoWarn>
+
+		<ApplicationTitle>ApexPost Branch</ApplicationTitle>
+		<ApplicationId>com.apexpost.branch</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<!-- Windows: an unpackaged app (no MSIX), so it runs from the command
+		     line and Visual Studio without Windows Developer Mode. -->
+		<WindowsPackageType>None</WindowsPackageType>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Shared resources: one copy for both platforms; the build produces
+		     each platform's icon, splash screen, image and font formats. -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B3D91" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B3D91" BaseSize="128,128" />
+		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\ApexPost.Client\ApexPost.Client.csproj" />
+	</ItemGroup>
+
+</Project>
