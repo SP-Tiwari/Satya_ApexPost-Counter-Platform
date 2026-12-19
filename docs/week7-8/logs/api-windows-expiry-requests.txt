@@ -1,0 +1,16 @@
+[15:07:31 INF] Now listening on: https://localhost:7280
+[15:07:31 INF] Now listening on: http://localhost:5280
+[15:07:55 INF] HTTP POST /api/v2/auth/token responded 200 in 2582.1 ms
+[15:07:56 INF] HTTP GET /api/v2/shipments responded 200 in 452.1 ms
+[15:07:56 INF] HTTP GET /api/v2/shipments responded 200 in 499.5 ms
+[15:07:56 INF] HTTP GET /api/v2/shipments responded 200 in 460.7 ms
+[15:07:56 INF] HTTP GET /api/v2/shipments responded 200 in 459.0 ms
+[15:10:13 INF] HTTP GET /api/v2/shipments responded 401 in 44.0 ms
+[15:10:13 INF] HTTP GET /api/v2/shipments responded 401 in 44.1 ms
+[15:10:13 INF] HTTP GET /api/v2/shipments responded 401 in 41.3 ms
+[15:10:13 INF] HTTP GET /api/v2/shipments responded 401 in 43.7 ms
+[15:10:32 INF] HTTP POST /api/v2/auth/token responded 200 in 196.1 ms
+[15:10:32 INF] HTTP GET /api/v2/shipments responded 200 in 92.5 ms
+[15:10:32 INF] HTTP GET /api/v2/shipments responded 200 in 47.8 ms
+[15:10:32 INF] HTTP GET /api/v2/shipments responded 200 in 107.0 ms
+[15:10:32 INF] HTTP GET /api/v2/shipments responded 200 in 104.2 ms
