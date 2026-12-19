@@ -1,3 +1,4 @@
+using System.Net;
 using ApexPost.Client;
 
 namespace ApexPost.Branch.Data;
@@ -32,7 +33,10 @@ public sealed record ApiError(int? Status, string Message, IReadOnlyDictionary<s
 			MessageFor(problem.StatusCode, problem.Result?.Title, problem.Result?.Detail),
 			NoFieldErrors),
 		ApiException other => new ApiError(other.StatusCode, MessageFor(other.StatusCode, null, null), NoFieldErrors),
-		HttpRequestException or TaskCanceledException => new ApiError(null, "Can't reach the server.", NoFieldErrors),
+		// No answer: Windows reports HttpRequestException; Android's handler
+		// reports a lost connection as WebException (a Java SocketException
+		// inside); a timeout is TaskCanceledException on both.
+		HttpRequestException or WebException or TaskCanceledException => new ApiError(null, "Can't reach the server.", NoFieldErrors),
 		_ => new ApiError(0, "Something went wrong. Please try again.", NoFieldErrors)
 	};
 
