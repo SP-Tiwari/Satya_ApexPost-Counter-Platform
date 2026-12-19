@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Sign-in. BindingContext: SignInViewModel.
+     Layout: a VerticalStackLayout for the form, because the fields simply
+     follow one another; a HorizontalStackLayout for the logo and title row;
+     a ScrollView so the form stays reachable when the Android keyboard covers
+     half the screen. On a desktop the form is limited to 420 wide. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.SignInPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:ApexPost.Branch"
+    Title="Sign in">
+
+    <ScrollView>
+        <Border
+            Style="{StaticResource CardBorderStyle}"
+            Margin="{OnIdiom Phone='16,48,16,16', Desktop='0,80,0,0', Default='16,48,16,16'}"
+            Padding="24"
+            MaximumWidthRequest="420"
+            VerticalOptions="Start">
+            <VerticalStackLayout Spacing="12">
+                <HorizontalStackLayout Spacing="12">
+                    <Image Source="apexpost_logo.png" HeightRequest="48" WidthRequest="48" />
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="ApexPost Branch" Style="{StaticResource TitleLabelStyle}" />
+                        <Label Text="Sign in with your ApexPost account" Style="{StaticResource CaptionLabelStyle}" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+
+                <!-- "Session expired" or "You have signed out". -->
+                <Label
+                    Text="{Binding Notice, Mode=OneWay}"
+                    IsVisible="{Binding Notice, Converter={StaticResource IsNotEmpty}}"
+                    TextColor="{DynamicResource AccentColor}"
+                    FontFamily="OpenSansSemibold" />
+
+                <Label Text="Staff ID" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry
+                    x:Name="StaffIdEntry"
+                    Text="{Binding StaffId, Mode=TwoWay}"
+                    Placeholder="for example demo-staff-04"
+                    Keyboard="Plain"
+                    IsSpellCheckEnabled="False"
+                    IsTextPredictionEnabled="False"
+                    ReturnType="Next"
+                    Completed="OnStaffIdCompleted" />
+
+                <Label Text="Password" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry
+                    x:Name="PasswordEntry"
+                    Text="{Binding Password, Mode=TwoWay}"
+                    Placeholder="Password"
+                    IsPassword="True"
+                    Keyboard="Default"
+                    ReturnType="Go"
+                    ReturnCommand="{Binding SignInCommand}" />
+
+                <Label
+                    Text="{Binding ErrorMessage, Mode=OneWay}"
+                    IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}"
+                    Style="{StaticResource FieldErrorLabelStyle}"
+                    FontSize="14" />
+
+                <!-- Enabled only while SignInCommand.CanExecute is true: both
+                     fields filled and no sign-in running. -->
+                <Button Text="Sign in" Command="{Binding SignInCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+                <Label Style="{StaticResource CaptionLabelStyle}" HorizontalOptions="Center">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="API: " />
+                            <Span Text="{x:Static local:ApiEndpoints.BaseAddress}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentPage>

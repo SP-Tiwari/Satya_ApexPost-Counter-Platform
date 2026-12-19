@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Dashboard. BindingContext: DashboardViewModel.
+     Layout: a Grid for the four statistic cards, because they are aligned in
+     rows and columns: two columns on a phone, four in one row on a desktop
+     ({OnIdiom} on the column definitions and on each card's Grid.Row /
+     Grid.Column). A FlexLayout for the quick-action tiles, which wrap onto a
+     new line when the screen is narrow. A ScrollView for small phones (it
+     holds no CollectionView), and the floating bottom bar below it. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:markup="clr-namespace:ApexPost.Branch.MarkupExtensions"
+    Title="Dashboard">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Refresh" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}" Spacing="16">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding Greeting, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+                    <Label Text="{Binding RoleText, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+                </VerticalStackLayout>
+
+                <Grid
+                    ColumnDefinitions="{OnIdiom Phone='*,*', Desktop='*,*,*,*', Default='*,*'}"
+                    RowDefinitions="Auto,Auto"
+                    ColumnSpacing="12"
+                    RowSpacing="12">
+                    <controls:StatCard
+                        Grid.Row="0" Grid.Column="0"
+                        Title="All shipments"
+                        Value="{Binding AllCount, Mode=OneWay}"
+                        AccentColor="{StaticResource Primary}" />
+                    <controls:StatCard
+                        Grid.Row="0" Grid.Column="1"
+                        Title="In transit"
+                        Value="{Binding InTransitCount, Mode=OneWay}"
+                        AccentColor="{markup:StatusColor InTransit}" />
+                    <controls:StatCard
+                        Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}"
+                        Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}"
+                        Title="Delivered"
+                        Value="{Binding DeliveredCount, Mode=OneWay}"
+                        AccentColor="{markup:StatusColor Delivered}" />
+                    <controls:StatCard
+                        Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}"
+                        Grid.Column="{OnIdiom Phone=1, Desktop=3, Default=1}"
+                        Title="Failed"
+                        Value="{Binding FailedCount, Mode=OneWay}"
+                        AccentColor="{markup:StatusColor Failed}" />
+                </Grid>
+
+                <HorizontalStackLayout Spacing="12" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}">
+                    <Label Text="{Binding ErrorMessage, Mode=OneWay}" VerticalOptions="Center" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+                    <Button Text="Retry" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" IsVisible="{Binding IsNetworkError}" />
+                </HorizontalStackLayout>
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Start" />
+
+                <Label Text="Quick actions" Style="{StaticResource SubtitleLabelStyle}" />
+                <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                    <Button Text="Shipments" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToShipmentsCommand}" />
+                    <Button Text="New shipment" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToNewShipmentCommand}" />
+                    <Button Text="Settings" WidthRequest="170" Margin="0,0,12,12" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToSettingsCommand}" />
+                </FlexLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomBar Grid.Row="1" ActiveRoute="dashboard" />
+    </Grid>
+</ContentPage>

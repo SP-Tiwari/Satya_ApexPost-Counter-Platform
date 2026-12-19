@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Shipments list. BindingContext: ShipmentsViewModel.
+     Layout: an AbsoluteLayout holds the content, so the floating "New
+     shipment" button can sit over the bottom-right corner of the list; inside
+     it a Grid stacks the search rows, the status chips, the list and the
+     paging row, giving the list all the remaining height ("*"). The status
+     chips are in a FlexLayout, so they wrap on a narrow phone. There is no
+     ScrollView: the CollectionView scrolls itself. The floating bottom bar is
+     below the content. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.ShipmentsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    Title="Shipments">
+
+    <Grid RowDefinitions="*,Auto">
+        <AbsoluteLayout>
+            <Grid
+                AbsoluteLayout.LayoutBounds="0,0,1,1"
+                AbsoluteLayout.LayoutFlags="All"
+                Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}"
+                RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Exact tracking-number lookup: GET /api/v2/shipments/{trackingNumber} -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Entry
+                        Text="{Binding TrackingNumber, Mode=TwoWay}"
+                        Placeholder="Tracking number, such as APX-10000001"
+                        Keyboard="Plain"
+                        ReturnType="Search"
+                        ReturnCommand="{Binding FindCommand}" />
+                    <Button Grid.Column="1" Text="Find" Command="{Binding FindCommand}" />
+                </Grid>
+
+                <!-- City filter: GET /api/v2/shipments?city= (an exact city name) -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <Entry
+                        Text="{Binding City, Mode=TwoWay}"
+                        Placeholder="City, such as Mumbai"
+                        ReturnType="Search"
+                        ReturnCommand="{Binding ApplyCityCommand}" />
+                    <Button Grid.Column="1" Text="Filter" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ApplyCityCommand}" />
+                    <Button Grid.Column="2" Text="Clear" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearFiltersCommand}" />
+                </Grid>
+
+                <!-- Status filter chips: GET /api/v2/shipments?status=. One chip per
+                     item of StatusFilters (BindableLayout); the selected chip is
+                     filled with its status colour by a DataTrigger. -->
+                <FlexLayout Grid.Row="2" Wrap="Wrap" BindableLayout.ItemsSource="{Binding StatusFilters}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Button
+                                Text="{Binding Text, Mode=OneWay}"
+                                BorderColor="{Binding Color, Mode=OneWay}"
+                                Style="{StaticResource ChipButtonStyle}"
+                                Command="{Binding FilterStatusCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}}"
+                                CommandParameter="{Binding .}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{Binding Color}" />
+                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <HorizontalStackLayout Grid.Row="3" Spacing="12">
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="24" />
+                    <Label Text="{Binding Summary, Mode=OneWay}" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label
+                        Text="{Binding ErrorMessage, Mode=OneWay}"
+                        IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}"
+                        VerticalOptions="Center"
+                        Style="{StaticResource FieldErrorLabelStyle}" />
+                    <Button Text="Retry" IsVisible="{Binding IsNetworkError}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" />
+                </HorizontalStackLayout>
+
+                <!-- An item tap is handled by a command (SelectionChangedCommand). -->
+                <CollectionView
+                    Grid.Row="4"
+                    ItemsSource="{Binding Shipments}"
+                    SelectionMode="Single"
+                    SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
+                    SelectionChangedCommand="{Binding OpenShipmentCommand}">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="0,32" Spacing="4" HorizontalOptions="Center">
+                            <Label Text="No shipments match these filters." HorizontalOptions="Center" Style="{StaticResource SubtitleLabelStyle}" />
+                            <Label Text="Clear the filters, or try another city or status." HorizontalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <!-- Room below the last item, so the floating button never covers it. -->
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="64" Color="Transparent" />
+                    </CollectionView.Footer>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="14,10">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding TrackingNumber, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" />
+                                    <Label Grid.Row="1" Style="{StaticResource CaptionLabelStyle}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Recipient.Name, Mode=OneWay}" />
+                                                <Span Text=" · " />
+                                                <Span Text="{Binding Recipient.City, Mode=OneWay}" />
+                                                <Span Text=" · " />
+                                                <Span Text="{Binding WeightKg, StringFormat='{0:F2} kg', Mode=OneWay}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <controls:StatusBadge Grid.Column="1" Grid.RowSpan="2" Status="{Binding Status}" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Button Text="Previous" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PreviousPageCommand}" />
+                    <Label Grid.Column="1" Text="{Binding PageText, Mode=OneWay}" HorizontalOptions="Center" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                    <Button Grid.Column="2" Text="Next" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NextPageCommand}" />
+                </Grid>
+            </Grid>
+
+            <!-- Floating "New shipment" button. Platform styling: a round "+"
+                 (the Android floating action button) on Android, a labelled
+                 button on Windows. Placed above the paging row. -->
+            <Button
+                AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
+                AbsoluteLayout.LayoutFlags="PositionProportional"
+                Margin="{OnPlatform Android='0,0,20,76', WinUI='0,0,36,76'}"
+                Text="{OnPlatform Android='+', WinUI='+  New shipment'}"
+                FontSize="{OnPlatform Android=26, WinUI=14}"
+                WidthRequest="{OnPlatform Android=56, WinUI=-1}"
+                HeightRequest="{OnPlatform Android=56, WinUI=44}"
+                CornerRadius="{OnPlatform Android=28, WinUI=4}"
+                Padding="{OnPlatform Android='0', WinUI='16,10'}"
+                BackgroundColor="{StaticResource Secondary}"
+                TextColor="{StaticResource Black}"
+                SemanticProperties.Description="New shipment"
+                Command="{Binding NewShipmentCommand}" />
+        </AbsoluteLayout>
+
+        <controls:BottomBar Grid.Row="1" ActiveRoute="shipments" />
+    </Grid>
+</ContentPage>

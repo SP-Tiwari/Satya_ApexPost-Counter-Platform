@@ -19,6 +19,7 @@ ApexPost is a .NET 10 / C# 14 ASP.NET Core MVC application for postal branch cou
 - `src/ApexPost.Courier.Sync` — Week 4 Part D: the courier client's typed API client, bearer-token handler, resilience pipeline (retry, circuit breaker, timeouts), DPAPI token store and source-generated JSON. See [Courier console client](#courier-console-client-week-4-part-d).
 - `src/ApexPost.Courier.Console` — Week 4 Part D: the courier console client (Login, New Scan, Pending Scans, Sync Status), used instead of a .NET MAUI app.
 - `src/ApexPost.Admin` — Week 6 Part B: the ApexPost admin panel, a Blazor Web App (static server-side rendering, with one Interactive Server component) whose only backend is the API, through the generated client. See [Admin panel](#admin-panel-week-6-part-b) and [ADMIN-PANEL.md](ADMIN-PANEL.md).
+- `src/ApexPost.Branch` — Weeks 7–8: ApexPost Branch App, the .NET MAUI app (Android and Windows) branch staff use on the API, through the generated client only. See [ApexPost Branch App](#apexpost-branch-app-weeks-7-8) and [MAUI-DESIGN.md](MAUI-DESIGN.md).
 - `src/ApexPost.Observability` — Week 6 A5: the Serilog (masked, console and rolling file) and OpenTelemetry setup shared by the API and the admin panel. See [OBSERVABILITY.md](OBSERVABILITY.md).
 - `tests/*` — Domain, Application, Infrastructure, Web integration, API integration, courier offline, courier client and courier console tests, the Week 5 Reqnroll BDD specifications (`tests/ApexPost.Specs`), and the Week 6 admin panel tests (`tests/ApexPost.Admin.Tests`).
 
@@ -569,8 +570,85 @@ Open <https://localhost:7300> and sign in, for example as `demo-staff-04` (Admin
 
 A session lasts as long as the API token (`Authentication:StaffTokens:LifetimeMinutes` in the API, 60 minutes by default). To watch a session expire, start the API with a one-minute lifetime: `dotnet run --project src/ApexPost.Api --launch-profile https -- --Authentication:StaffTokens:LifetimeMinutes=1`.
 
+## ApexPost Branch App (Weeks 7-8)
+
+`src/ApexPost.Branch` is ApexPost Branch App, a .NET MAUI app for Android and Windows. Staff sign in with their ApexPost account and work with shipments and their scans. The app holds no data and adds no business rules; the API decides. Its only reference to the back end is the generated client in `src/ApexPost.Client`. The design is in [MAUI-DESIGN.md](MAUI-DESIGN.md).
+
+In Week 7 the screens ran on sample data in memory (`InMemoryShipmentDataService`). Since Week 8 they use the live API (`ApiShipmentDataService`), switched by one line in [App.xaml.cs](src/ApexPost.Branch/App.xaml.cs) ([MAUI-DESIGN.md §4.1](MAUI-DESIGN.md#41-the-live-api-apishipmentdataservice)).
+
+### Prerequisites
+
+- The .NET 10 SDK with the `maui-windows` and `android` workloads (`dotnet workload list`; install with `dotnet workload install maui-windows android`).
+- For Android: the Android SDK (API 36) and an x86_64 emulator, for example the Pixel 7 image created in Visual Studio's Android Device Manager.
+- For the live API (Week 8): the API set up as in [Run the admin panel](#run-the-admin-panel), with demo staff logins.
+
+### API base addresses
+
+The app's API address is set in one place, [src/ApexPost.Branch/ApiEndpoints.cs](src/ApexPost.Branch/ApiEndpoints.cs), and chosen per platform at build time:
+
+| Platform | Base address | Start the API with |
+|---|---|---|
+| Windows | `https://localhost:7280/` | `dotnet run --project src/ApexPost.Api --launch-profile https` |
+| Android emulator | `http://10.0.2.2:5280/` | the HTTP-only command below |
+
+The Android emulator reaches the PC's `localhost` through `10.0.2.2` and does not trust the ASP.NET Core development certificate, so it uses the API's plain HTTP port, **in Development only**. The API redirects HTTP to HTTPS whenever it knows an HTTPS port, so for the emulator it is started with an HTTP address only. No API file changes: the redirect then finds no HTTPS port and passes the request on (the API logs the warning `Failed to determine the https port for redirect`).
+
+```powershell
+# The API over HTTP only, for the Android emulator (Development)
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:ASPNETCORE_URLS = "http://localhost:5280"
+dotnet run --project src/ApexPost.Api --no-launch-profile
+```
+
+Checked on 2026-12-19: started this way, `GET http://localhost:5280/api/v2/shipments` without a token returned `401` and a sign-in with a wrong password returned `401` Problem Details ("The staff ID or password is incorrect."), with no redirect.
+
+Checked from the app itself on the same day, on the Android emulator (Pixel 7, Android 16): a temporary build called `POST /api/v2/auth/token` through the typed client at `http://10.0.2.2:5280/` and showed the API's answer, `401` "The staff ID or password is incorrect."; the API logged `HTTP POST /api/v2/auth/token responded 401`. Plain HTTP is allowed for `10.0.2.2` only, by [network_security_config.xml](src/ApexPost.Branch/Platforms/Android/Resources/xml/network_security_config.xml).
+
+### Build and run the app
+
+```powershell
+# Build each target
+dotnet build src/ApexPost.Branch -f net10.0-windows10.0.19041.0
+dotnet build src/ApexPost.Branch -f net10.0-android
+
+# Run on Windows (an unpackaged app; Windows Developer Mode is not needed)
+dotnet run --project src/ApexPost.Branch -f net10.0-windows10.0.19041.0
+
+# Run on the Android emulator (start the emulator first)
+dotnet build src/ApexPost.Branch -f net10.0-android -t:Run
+```
+
+In Visual Studio, set `ApexPost.Branch` as the startup project and choose **Windows Machine** or the Android emulator in the target list.
+
+### Run against the live API
+
+1. Start the API: on Windows with `--launch-profile https`, for the Android emulator with the HTTP-only command above.
+2. Start the app and sign in with a demo staff login and the demo staff password (see [Demo logins](#run-the-demo); the password is never written in this repository):
+
+   | Staff ID | Role | Can in the app |
+   |---|---|---|
+   | `demo-staff-04` | Administrator | Read, create, edit and delete shipments |
+   | `demo-staff-01` | Counter Clerk (shown as "Read-only staff") | Read only; the API answers 403 to any change |
+
+3. To see the session expire without waiting for the normal token lifetime, start the API with one-minute tokens, sign in, wait a little over two minutes (the token's minute plus the API's one-minute clock skew) and press **Refresh**: the app returns to sign-in with "Session expired. Please sign in again."
+
+   ```powershell
+   # Windows
+   dotnet run --project src/ApexPost.Api --launch-profile https -- --Authentication:StaffTokens:LifetimeMinutes=1
+
+   # Android emulator (HTTP only, in the same terminal as the variables above)
+   dotnet run --project src/ApexPost.Api --no-launch-profile -- --Authentication:StaffTokens:LifetimeMinutes=1
+   ```
+
+   The setting applies to that API run only; no file changes.
+
+Every flow and every API response the app handles (400, 401, 403, 404, 409, 429, network failure and session expiry) was verified live on Windows and on the Android emulator on 2026-12-19. The results are in [MAUI-DESIGN.md §4.2](MAUI-DESIGN.md#42-verified-against-the-live-api), and the screenshots (light and dark) and API request logs are in [`docs/week7-8/`](docs/week7-8/), indexed in [MAUI-DESIGN.md §10](MAUI-DESIGN.md#10-evidence-screenshots-and-logs). Which API operations each front end covers is in [API-COVERAGE-MATRIX.md](API-COVERAGE-MATRIX.md).
+
 ## Documentation and sample records
 
+- [MAUI design](MAUI-DESIGN.md): Weeks 7–8, ApexPost Branch App: project structure, handlers and the two handler customisations, XAML decisions (compilation, resources, styles, themes, markup extensions), the data service, what the API does not support, the layout and controls of each screen, platform styling, the screen-to-endpoint table, navigation, MVVM, the live API service with every flow verified on Windows and Android, and the evidence index
+- [Weeks 7–8 evidence](docs/week7-8/): the Branch App's live screenshots for Windows and Android (light and dark, and every API error), the API request logs of the live runs, the Courier Console session and the Milestone 4 regression run
+- [API coverage matrix](API-COVERAGE-MATRIX.md): every v2 API operation, its business purpose, who may call it, the front-end screen that uses it and its integration status (completed, restricted, pending, or external partner workflow)
 - [Admin panel](ADMIN-PANEL.md): Week 6 Part B, the Blazor admin panel: rendering decisions, sign-in, session and token expiry, the per-user token handler, API error handling, security controls and tests
 - [Quality report](QUALITY-REPORT.md): Week 6 A1, SonarQube baseline, quality gate, fixes and before/after numbers
 - [Security findings](SECURITY-FINDINGS.md): Week 6 A2 and A3, SAST tools, findings table, category review, the vulnerability demo branch, the Burp Suite tests and the SQL injection, CSRF, XSS and CORS validation

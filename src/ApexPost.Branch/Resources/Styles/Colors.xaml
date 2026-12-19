@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Colours that are the same in the light and the dark theme: the ApexPost
+     brand and the shipment status colours. Pages use them with
+     {StaticResource}, because they never change while the app runs. The
+     colours that change with the theme are in Resources/Themes. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Brand -->
+    <Color x:Key="Primary">#0B3D91</Color>
+    <Color x:Key="PrimaryDark">#072A66</Color>
+    <Color x:Key="Secondary">#F2A900</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="DisabledBackground">#9CA3AF</Color>
+    <Color x:Key="ErrorColor">#DC2626</Color>
+
+    <!-- Shipment status badge colours. The keys are "Status" + the API's
+         status name + "Color"; StatusToColorConverter and the
+         StatusColor markup extension look them up by that name. -->
+    <Color x:Key="StatusCreatedColor">#6B7280</Color>
+    <Color x:Key="StatusPickedUpColor">#2563EB</Color>
+    <Color x:Key="StatusInTransitColor">#7C3AED</Color>
+    <Color x:Key="StatusOutForDeliveryColor">#D97706</Color>
+    <Color x:Key="StatusDeliveredColor">#059669</Color>
+    <Color x:Key="StatusFailedColor">#DC2626</Color>
+
+</ResourceDictionary>

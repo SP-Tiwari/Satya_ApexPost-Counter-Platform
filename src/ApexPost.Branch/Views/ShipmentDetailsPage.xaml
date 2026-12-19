@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Shipment details. BindingContext: ShipmentDetailsViewModel.
+     Layout: a Grid with a header row (tracking number and status), the
+     "Overview / Scan history" switch, a message row and a content host that
+     takes the remaining height ("*").
+     Content switching: the host shows one ContentView at a time, chosen by
+     two DataTriggers on IsScansSelected: the overview table (which scrolls
+     itself) or the scan CollectionView, so no CollectionView sits inside a
+     ScrollView. Both views inherit this page's BindingContext. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:views="clr-namespace:ApexPost.Branch.Views"
+    Title="Shipment">
+
+    <ContentPage.Resources>
+        <views:ShipmentOverviewView x:Key="OverviewView" />
+        <views:ShipmentScansView x:Key="ScansView" />
+    </ContentPage.Resources>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit" Command="{Binding EditCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <VerticalStackLayout>
+                <Label Text="{Binding Shipment.TrackingNumber, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+                <Label Text="{Binding Shipment.Recipient.City, StringFormat='To {0}', Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+            </VerticalStackLayout>
+            <controls:StatusBadge Grid.Column="1" Status="{Binding Shipment.Status}" />
+        </Grid>
+
+        <!-- The switch: the active section's button is filled, the other outlined. -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="8">
+            <Button Text="Overview" Command="{Binding ShowOverviewCommand}" Style="{StaticResource BaseButtonStyle}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsScansSelected}" Value="True">
+                        <Setter Property="Style" Value="{StaticResource SecondaryButtonStyle}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Text="Scan history" Command="{Binding ShowScansCommand}" Style="{StaticResource SecondaryButtonStyle}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsScansSelected}" Value="True">
+                        <Setter Property="Style" Value="{StaticResource BaseButtonStyle}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout Grid.Row="2" Spacing="12">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="24" />
+            <Label
+                Text="{Binding ErrorMessage, Mode=OneWay}"
+                IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}"
+                VerticalOptions="Center"
+                Style="{StaticResource FieldErrorLabelStyle}"
+                FontSize="14" />
+            <Button Text="Retry" IsVisible="{Binding IsNetworkError}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" />
+        </HorizontalStackLayout>
+
+        <!-- The content host. -->
+        <ContentView Grid.Row="3">
+            <ContentView.Triggers>
+                <DataTrigger TargetType="ContentView" Binding="{Binding IsScansSelected}" Value="False">
+                    <Setter Property="Content" Value="{StaticResource OverviewView}" />
+                </DataTrigger>
+                <DataTrigger TargetType="ContentView" Binding="{Binding IsScansSelected}" Value="True">
+                    <Setter Property="Content" Value="{StaticResource ScansView}" />
+                </DataTrigger>
+            </ContentView.Triggers>
+        </ContentView>
+    </Grid>
+</ContentPage>

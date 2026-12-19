@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Create / edit shipment. BindingContext: ShipmentEditViewModel.
+     Layout: a ScrollView, because the form is taller than a phone screen (and
+     the Android keyboard takes half of it); inside, a Grid aligns the fields:
+     one column on a phone, two on a desktop ({OnIdiom} on the columns and on
+     each field's Grid.Row / Grid.Column). Each field is a small
+     VerticalStackLayout: label, input (two-way bound), and the API's
+     validation message for that field. The buttons are in a
+     HorizontalStackLayout. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.ShipmentEditPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="{Binding Heading, Mode=OneWay}">
+
+    <ScrollView>
+        <Grid
+            Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}"
+            ColumnDefinitions="{OnIdiom Phone='*', Desktop='*,*', Default='*'}"
+            ColumnSpacing="24"
+            RowSpacing="12"
+            MaximumWidthRequest="900"
+            HorizontalOptions="Fill">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label Grid.Row="0" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" Text="{Binding Heading, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+
+            <!-- Create only: the API sets the status to Created. -->
+            <VerticalStackLayout Grid.Row="1" Spacing="4" IsVisible="{Binding IsCreating}">
+                <Label Text="Tracking number" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry Text="{Binding TrackingNumber, Mode=TwoWay}" Placeholder="APX-12345678" Keyboard="Plain" />
+                <Label Text="{Binding TrackingNumberError, Mode=OneWay}" IsVisible="{Binding TrackingNumberError, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="4">
+                <Label Text="Recipient name" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry Text="{Binding RecipientName, Mode=TwoWay}" Placeholder="Full name" Keyboard="Text" />
+                <Label Text="{Binding RecipientNameError, Mode=OneWay}" IsVisible="{Binding RecipientNameError, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=3, Desktop=2, Default=3}" Grid.Column="{OnIdiom Phone=0, Desktop=1, Default=0}" Spacing="4">
+                <Label Text="Recipient phone" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry Text="{Binding RecipientPhone, Mode=TwoWay}" Placeholder="+919876543210" Keyboard="Telephone" />
+                <Label Text="{Binding RecipientPhoneError, Mode=OneWay}" IsVisible="{Binding RecipientPhoneError, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=4, Desktop=3, Default=4}" Grid.Column="0" Spacing="4">
+                <Label Text="Address" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry Text="{Binding RecipientAddress, Mode=TwoWay}" Placeholder="House, street" Keyboard="Text" />
+                <Label Text="{Binding RecipientAddressError, Mode=OneWay}" IsVisible="{Binding RecipientAddressError, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=5, Desktop=3, Default=5}" Grid.Column="{OnIdiom Phone=0, Desktop=1, Default=0}" Spacing="4">
+                <Label Text="City" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry Text="{Binding RecipientCity, Mode=TwoWay}" Placeholder="City" Keyboard="Text" />
+                <Label Text="{Binding RecipientCityError, Mode=OneWay}" IsVisible="{Binding RecipientCityError, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=6, Desktop=4, Default=6}" Grid.Column="0" Spacing="4">
+                <Label Text="Weight (kg)" Style="{StaticResource CaptionLabelStyle}" />
+                <Entry Text="{Binding WeightText, Mode=TwoWay}" Placeholder="2.50" Keyboard="Numeric" />
+                <Label Text="{Binding WeightError, Mode=OneWay}" IsVisible="{Binding WeightError, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
+            </VerticalStackLayout>
+
+            <!-- Edit only: the status. The API changes it through its status
+                 endpoint, which it allows for couriers only. -->
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=7, Desktop=4, Default=7}" Grid.Column="{OnIdiom Phone=0, Desktop=1, Default=0}" Spacing="4" IsVisible="{Binding IsEditing}">
+                <Label Text="Status" Style="{StaticResource CaptionLabelStyle}" />
+                <!-- The Title is the Android picker dialog's heading; on Windows
+                     it would repeat the label above as a header. -->
+                <Picker
+                    Title="{OnPlatform Android='Status', WinUI=''}"
+                    ItemsSource="{Binding Statuses}"
+                    SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
+                    ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToText}}" />
+                <Label Text="Status changes are made by couriers; the API refuses them for staff." Style="{StaticResource CaptionLabelStyle}" />
+            </VerticalStackLayout>
+
+            <Label
+                Grid.Row="8"
+                Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}"
+                Text="{Binding ErrorMessage, Mode=OneWay}"
+                IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}"
+                Style="{StaticResource FieldErrorLabelStyle}"
+                FontSize="14" />
+
+            <Grid Grid.Row="9" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" ColumnDefinitions="*,Auto">
+                <HorizontalStackLayout Spacing="12">
+                    <!-- Enabled only while SaveCommand.CanExecute is true: the
+                         required fields are filled and nothing is running. -->
+                    <Button Text="Save" Command="{Binding SaveCommand}" />
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                </HorizontalStackLayout>
+                <Button Grid.Column="1" Text="Delete" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteCommand}" IsVisible="{Binding IsEditing}" />
+            </Grid>
+        </Grid>
+    </ScrollView>
+</ContentPage>

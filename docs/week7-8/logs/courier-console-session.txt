@@ -1,0 +1,47 @@
+2026-12-19 03:03:53.046+05:30 [2]| INFO)  [Database] (Startup) [2] CouchbaseLite/4.1.2 (.NET; Microsoft Windows 10.0.22000) Build/2 LiteCore/4.1.2 (5)
+=== ApexPost courier | not signed in | pending scans (live): 0 ===
+1. Login (request a development token)
+2. Login (paste an access token)
+3. Pending Scans
+4. Sync Status
+5. Exit
+Choose an option: Courier ID: Signed in as COURIER-DEMO-07.
+=== ApexPost courier | signed in as COURIER-DEMO-07 | pending scans (live): 0 ===
+1. New Scan
+2. Pending Scans
+3. Sync Status
+4. Sync Now
+5. Logout
+6. Exit
+Choose an option: Tracking number: Scan type (1 Pickup, 2 InTransit, 3 Delivered, 4 Failed): Location: Notes (optional): Saved scan::37bdf158-7b1b-4bee-96ba-312120e3092a on this device as Pending.
+=== ApexPost courier | signed in as COURIER-DEMO-07 | pending scans (live): 1 ===
+1. New Scan
+2. Pending Scans
+3. Sync Status
+4. Sync Now
+5. Logout
+6. Exit
+Choose an option: Syncing...
+Sync finished: 0 attempted, 0 synced, 0 failed, 0 still pending.
+=== ApexPost courier | signed in as COURIER-DEMO-07 | pending scans (live): 0 ===
+1. New Scan
+2. Pending Scans
+3. Sync Status
+4. Sync Now
+5. Logout
+6. Exit
+Choose an option: Sync status
+  Last sync: 2026-12-19 09:33:56Z
+  Last result: 0 attempted, 0 synced, 0 failed, 0 still pending.
+  Circuit breaker: closed (the API is answering)
+  Sync in progress: no
+  Pending scans (live): 0
+  Recent failures: none
+=== ApexPost courier | signed in as COURIER-DEMO-07 | pending scans (live): 0 ===
+1. New Scan
+2. Pending Scans
+3. Sync Status
+4. Sync Now
+5. Logout
+6. Exit
+Choose an option: Goodbye.

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Settings. BindingContext: SettingsViewModel.
+     Layout: a VerticalStackLayout of cards, because the settings simply
+     follow one another; inside the theme card a Grid puts the label on the
+     left and the Switch on the right edge. The floating bottom bar is below. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    Title="Settings">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}" Spacing="12" MaximumWidthRequest="640" HorizontalOptions="Fill">
+                <Label Text="Settings" Style="{StaticResource TitleLabelStyle}" />
+
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="Dark theme" Style="{StaticResource SubtitleLabelStyle}" />
+                            <Label Text="Switches every screen at once" Style="{StaticResource CaptionLabelStyle}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding IsDarkTheme, Mode=TwoWay}" OnColor="{DynamicResource AccentColor}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="API address in use" Style="{StaticResource SubtitleLabelStyle}" />
+                        <Label Text="{Binding ApiAddress, Mode=OneWay}" />
+                        <Label Text="Set per platform in ApiEndpoints.cs: Windows uses HTTPS on localhost, the Android emulator uses HTTP on 10.0.2.2." Style="{StaticResource CaptionLabelStyle}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Signed in as" Style="{StaticResource SubtitleLabelStyle}" />
+                        <Label Text="{Binding StaffText, Mode=OneWay}" />
+                        <Label Text="{Binding RoleText, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+                        <Button Text="Sign out" Style="{StaticResource DangerButtonStyle}" HorizontalOptions="Start" Command="{Binding SignOutCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomBar Grid.Row="1" ActiveRoute="settings" />
+    </Grid>
+</ContentPage>

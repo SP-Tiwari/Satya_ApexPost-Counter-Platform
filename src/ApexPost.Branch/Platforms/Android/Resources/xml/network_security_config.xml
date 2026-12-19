@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android blocks plain HTTP by default. The app allows it for one address
+     only: 10.0.2.2, the emulator's alias for the developer PC, where the
+     ApexPost API runs over HTTP in Development (see ApiEndpoints.cs and the
+     README). Every other address still needs HTTPS. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

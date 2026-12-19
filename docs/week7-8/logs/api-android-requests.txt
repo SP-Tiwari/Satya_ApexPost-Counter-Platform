@@ -1,0 +1,108 @@
+# ApexPost API request log for the Android live run, 2026-12-19 (emulator: Pixel 7, Android API 36)
+# The API ran HTTP-only on http://localhost:5280 (the emulator reaches it as http://10.0.2.2:5280).
+# Only request lines are kept. No tokens or passwords appear in the API's request log.
+# The single unauthenticated 401s at 16:42:50, 16:58:28, 17:14:45, 17:17:34 and 17:29:51 are curl readiness checks from the test machine, not app requests.
+
+## 1. Main run: sign-in, dashboard, list, details, scans, 409 delete, 403 status change, 400, 201, 409, 404, PUT 200, DELETE 204, read-only 403, wrong-credentials 401
+##    API command: ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5280 dotnet run --project src/ApexPost.Api --no-launch-profile
+[15:15:28 INF] Now listening on: http://localhost:5280
+[16:34:34 INF] HTTP POST /api/v2/auth/token responded 200 in 4472.0 ms
+[16:34:41 INF] HTTP GET /api/v2/shipments responded 200 in 376.6 ms
+[16:34:41 INF] HTTP GET /api/v2/shipments responded 200 in 588.7 ms
+[16:34:42 INF] HTTP GET /api/v2/shipments responded 200 in 1289.1 ms
+[16:34:42 INF] HTTP GET /api/v2/shipments responded 200 in 1187.9 ms
+[16:35:26 INF] HTTP GET /api/v2/shipments responded 200 in 456.0 ms
+[16:35:49 INF] HTTP GET /api/v2/shipments responded 200 in 818.5 ms
+[16:35:56 INF] HTTP GET /api/v2/shipments/APX-90000009 responded 200 in 79.5 ms
+[16:35:56 INF] HTTP GET /api/v2/shipments/APX-90000009/scans responded 200 in 77.3 ms
+[16:37:14 INF] HTTP DELETE /api/v2/shipments/APX-90000009 responded 409 in 2991.9 ms
+[16:37:55 INF] HTTP PUT /api/v2/shipments/APX-90000009 responded 200 in 2900.9 ms
+[16:37:55 INF] HTTP PATCH /api/v2/shipments/APX-90000009/status responded 403 in 59.5 ms
+[16:38:15 INF] HTTP GET /api/v2/shipments/APX-90000009/scans responded 200 in 177.1 ms
+[16:38:15 INF] HTTP GET /api/v2/shipments/APX-90000009 responded 200 in 461.8 ms
+[16:38:20 INF] HTTP GET /api/v2/shipments responded 200 in 143.0 ms
+[16:42:34 INF] HTTP POST /api/v2/shipments responded 400 in 106.0 ms
+[16:42:50 INF] HTTP GET /api/v2/shipments/APX-77000002 responded 401 in 0.8 ms
+[16:44:26 INF] HTTP POST /api/v2/shipments responded 201 in 5231.4 ms
+[16:44:27 INF] HTTP GET /api/v2/shipments responded 200 in 362.2 ms
+[16:46:47 INF] HTTP POST /api/v2/shipments responded 409 in 2638.7 ms
+[16:47:07 INF] HTTP GET /api/v2/shipments responded 200 in 615.2 ms
+[16:47:18 INF] HTTP GET /api/v2/shipments responded 200 in 1270.7 ms
+[16:47:46 INF] HTTP GET /api/v2/shipments/APX-99999999 responded 404 in 305.6 ms
+[16:48:06 INF] HTTP GET /api/v2/shipments/APX-77000002 responded 200 in 23.6 ms
+[16:48:06 INF] HTTP GET /api/v2/shipments/APX-77000002/scans responded 200 in 12.7 ms
+[16:49:00 INF] HTTP PUT /api/v2/shipments/APX-77000002 responded 200 in 981.4 ms
+[16:49:00 INF] HTTP GET /api/v2/shipments/APX-77000002/scans responded 200 in 181.7 ms
+[16:49:00 INF] HTTP GET /api/v2/shipments/APX-77000002 responded 200 in 300.3 ms
+[16:49:39 INF] HTTP DELETE /api/v2/shipments/APX-77000002 responded 204 in 1089.6 ms
+[16:49:40 INF] HTTP GET /api/v2/shipments responded 200 in 596.6 ms
+[16:50:24 INF] HTTP GET /api/v2/shipments responded 200 in 681.2 ms
+[16:50:24 INF] HTTP GET /api/v2/shipments responded 200 in 853.0 ms
+[16:50:24 INF] HTTP GET /api/v2/shipments responded 200 in 873.7 ms
+[16:50:24 INF] HTTP GET /api/v2/shipments responded 200 in 1102.8 ms
+[16:50:50 INF] HTTP GET /api/v2/shipments responded 200 in 1626.6 ms
+[16:51:02 INF] HTTP GET /api/v2/shipments responded 200 in 1493.4 ms
+[16:51:11 INF] HTTP GET /api/v2/shipments/APX-90000009/scans responded 200 in 12.0 ms
+[16:51:11 INF] HTTP GET /api/v2/shipments/APX-90000009 responded 200 in 14.6 ms
+[16:52:01 INF] HTTP GET /api/v2/shipments/APX-90000009 responded 200 in 6.8 ms
+[16:52:01 INF] HTTP GET /api/v2/shipments/APX-90000009/scans responded 200 in 20.0 ms
+[16:52:04 INF] HTTP GET /api/v2/shipments responded 200 in 96.1 ms
+[16:52:10 INF] HTTP GET /api/v2/shipments responded 200 in 85.6 ms
+[16:54:20 INF] HTTP POST /api/v2/auth/token responded 200 in 2269.4 ms
+[16:54:22 INF] HTTP GET /api/v2/shipments responded 200 in 881.0 ms
+[16:54:22 INF] HTTP GET /api/v2/shipments responded 200 in 502.2 ms
+[16:54:23 INF] HTTP GET /api/v2/shipments responded 200 in 1124.1 ms
+[16:54:23 INF] HTTP GET /api/v2/shipments responded 200 in 1577.5 ms
+[16:56:41 INF] HTTP POST /api/v2/shipments responded 403 in 1.2 ms
+[16:57:52 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[16:57:52 INF] HTTP POST /api/v2/auth/token responded 401 in 2215.7 ms
+
+## 2. Session expiry: the same command with -- --Authentication:StaffTokens:LifetimeMinutes=1
+##    The first sign-in after the API started took over 30 s and the app's 30 s timeout ended it (499); the retry succeeded at 17:03:33.
+##    At 17:06:14 (1 min lifetime + 1 min clock skew later) every call is refused with 401 and the app returns to sign-in with "Session expired".
+[16:58:28 INF] Now listening on: http://localhost:5280
+[16:58:28 INF] HTTP GET /api/v2/shipments responded 401 in 146.6 ms
+[16:59:53 INF] HTTP POST /api/v2/auth/token responded 499 in 30494.0 ms
+[17:03:33 INF] HTTP POST /api/v2/auth/token responded 200 in 6593.5 ms
+[17:03:39 INF] HTTP GET /api/v2/shipments responded 200 in 3390.7 ms
+[17:03:39 INF] HTTP GET /api/v2/shipments responded 200 in 3419.3 ms
+[17:03:39 INF] HTTP GET /api/v2/shipments responded 200 in 3449.7 ms
+[17:03:39 INF] HTTP GET /api/v2/shipments responded 200 in 3688.7 ms
+[17:06:14 INF] HTTP GET /api/v2/shipments responded 401 in 219.2 ms
+[17:06:14 INF] HTTP GET /api/v2/shipments responded 401 in 230.6 ms
+[17:06:14 INF] HTTP GET /api/v2/shipments responded 401 in 2.7 ms
+[17:06:14 INF] HTTP GET /api/v2/shipments responded 401 in 59.3 ms
+[17:07:12 INF] HTTP POST /api/v2/auth/token responded 200 in 3201.7 ms
+[17:07:15 INF] HTTP GET /api/v2/shipments responded 200 in 506.2 ms
+[17:07:15 INF] HTTP GET /api/v2/shipments responded 200 in 646.7 ms
+[17:07:16 INF] HTTP GET /api/v2/shipments responded 200 in 765.4 ms
+[17:07:16 INF] HTTP GET /api/v2/shipments responded 200 in 974.9 ms
+
+## 3. Network failure: sign-in, then the API was stopped; the dashboard showed "Can't reach the server." with Retry
+[17:14:44 INF] Now listening on: http://localhost:5280
+[17:14:45 INF] HTTP GET /api/v2/shipments responded 401 in 168.5 ms
+[17:15:57 INF] HTTP POST /api/v2/auth/token responded 200 in 10121.4 ms
+
+## 4. Recovery: the API was started again and Retry reloaded the dashboard; then the API was stopped again and Refresh showed the message once more
+[17:17:33 INF] Now listening on: http://localhost:5280
+[17:17:34 INF] HTTP GET /api/v2/shipments responded 401 in 144.6 ms
+[17:17:44 INF] HTTP GET /api/v2/shipments responded 200 in 6208.5 ms
+[17:17:44 INF] HTTP GET /api/v2/shipments responded 200 in 6495.7 ms
+[17:17:44 INF] HTTP GET /api/v2/shipments responded 200 in 6548.9 ms
+[17:17:44 INF] HTTP GET /api/v2/shipments responded 200 in 6571.9 ms
+
+## 5. Search, filter and paging (after the network-failure fix): Shipments, city filter Pune (4), Clear, Next (page 2 of 3), Find APX-90000020
+[17:29:50 INF] Now listening on: http://localhost:5280
+[17:29:51 INF] HTTP GET /api/v2/shipments responded 401 in 134.7 ms
+[17:31:07 INF] HTTP POST /api/v2/auth/token responded 200 in 9590.4 ms
+[17:31:16 INF] HTTP GET /api/v2/shipments responded 200 in 667.2 ms
+[17:31:17 INF] HTTP GET /api/v2/shipments responded 200 in 1168.3 ms
+[17:31:17 INF] HTTP GET /api/v2/shipments responded 200 in 942.2 ms
+[17:31:17 INF] HTTP GET /api/v2/shipments responded 200 in 1091.3 ms
+[17:31:46 INF] HTTP GET /api/v2/shipments responded 200 in 354.0 ms
+[17:32:16 INF] HTTP GET /api/v2/shipments responded 200 in 330.5 ms
+[17:32:42 INF] HTTP GET /api/v2/shipments responded 200 in 269.5 ms
+[17:32:48 INF] HTTP GET /api/v2/shipments responded 200 in 244.3 ms
+[17:33:24 INF] HTTP GET /api/v2/shipments/APX-90000020 responded 200 in 186.0 ms
+[17:33:26 INF] HTTP GET /api/v2/shipments/APX-90000020 responded 200 in 64.2 ms
+[17:33:26 INF] HTTP GET /api/v2/shipments/APX-90000020/scans responded 200 in 146.5 ms

@@ -1,0 +1,44 @@
+[15:11:03 INF] Now listening on: https://localhost:7280
+[15:11:03 INF] Now listening on: http://localhost:5280
+[15:11:20 INF] HTTP GET /api/v2/shipments responded 200 in 2873.5 ms
+[15:11:20 INF] HTTP GET /api/v2/shipments responded 200 in 2873.7 ms
+[15:11:20 INF] HTTP GET /api/v2/shipments responded 200 in 2873.4 ms
+[15:11:20 INF] HTTP GET /api/v2/shipments responded 200 in 2873.7 ms
+[15:11:29 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:11:29 INF] HTTP POST /api/v2/auth/token responded 401 in 375.2 ms
+[15:11:42 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:11:42 INF] HTTP POST /api/v2/auth/token responded 401 in 155.9 ms
+[15:11:56 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:11:56 INF] HTTP POST /api/v2/auth/token responded 401 in 183.3 ms
+[15:12:10 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:12:10 INF] HTTP POST /api/v2/auth/token responded 401 in 164.5 ms
+[15:12:24 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:12:24 INF] HTTP POST /api/v2/auth/token responded 401 in 167.3 ms
+[15:12:37 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:12:37 INF] HTTP POST /api/v2/auth/token responded 401 in 177.7 ms
+[15:13:17 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:13:17 INF] HTTP POST /api/v2/auth/token responded 401 in 144.0 ms
+[15:13:26 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:13:26 INF] HTTP POST /api/v2/auth/token responded 401 in 168.6 ms
+[15:13:35 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:13:35 INF] HTTP POST /api/v2/auth/token responded 401 in 165.0 ms
+[15:13:43 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:13:43 INF] HTTP POST /api/v2/auth/token responded 401 in 148.6 ms
+[15:13:52 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:13:52 INF] HTTP POST /api/v2/auth/token responded 401 in 149.2 ms
+[15:14:01 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:14:01 INF] HTTP POST /api/v2/auth/token responded 401 in 144.2 ms
+[15:14:10 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:14:10 INF] HTTP POST /api/v2/auth/token responded 401 in 155.9 ms
+[15:14:48 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:14:48 INF] HTTP POST /api/v2/auth/token responded 401 in 156.4 ms
+[15:14:50 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:14:50 INF] HTTP POST /api/v2/auth/token responded 401 in 148.7 ms
+[15:14:52 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:14:52 INF] HTTP POST /api/v2/auth/token responded 401 in 137.4 ms
+[15:14:54 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:14:54 INF] HTTP POST /api/v2/auth/token responded 401 in 142.2 ms
+[15:14:56 WRN] A staff sign-in was refused for staff ID demo-staff-04.
+[15:14:56 INF] HTTP POST /api/v2/auth/token responded 401 in 140.6 ms
+[15:14:58 INF] HTTP POST /api/v2/auth/token responded 429 in 4.5 ms
+[15:15:00 INF] HTTP POST /api/v2/auth/token responded 429 in 1.7 ms
