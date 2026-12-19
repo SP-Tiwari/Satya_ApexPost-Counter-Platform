@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- The details page's "Scan history" content: the shipment's scans, oldest
-     first, in a second CollectionView. It scrolls itself, so it is not placed
+     first, in a second CollectionView bound to the details ViewModel's Scans. It scrolls itself, so it is not placed
      inside a ScrollView. -->
 <ContentView
     x:Class="ApexPost.Branch.Views.ShipmentScansView"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-    <CollectionView x:Name="ScansView" SelectionMode="None">
+    <CollectionView ItemsSource="{Binding Scans}" SelectionMode="None">
         <CollectionView.EmptyView>
             <Label Text="No scans yet. A shipment gets its first scan when a courier picks it up." Margin="0,24" HorizontalTextAlignment="Center" Style="{StaticResource CaptionLabelStyle}" />
         </CollectionView.EmptyView>

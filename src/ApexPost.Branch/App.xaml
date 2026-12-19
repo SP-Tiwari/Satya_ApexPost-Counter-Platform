@@ -16,6 +16,7 @@
 
             <converters:StatusToColorConverter x:Key="StatusToColor" />
             <converters:EnumToTextConverter x:Key="EnumToText" />
+            <converters:IsNotEmptyConverter x:Key="IsNotEmpty" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

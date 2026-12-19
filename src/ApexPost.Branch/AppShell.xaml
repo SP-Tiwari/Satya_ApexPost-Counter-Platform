@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- The app's main structure after sign-in: a Shell flyout with four
+     FlyoutItems. Each FlyoutItem's Route is the absolute route the app
+     navigates to in code, for example Shell.Current.GoToAsync("//shipments").
+     On a desktop the flyout stays open beside the page; on a phone it slides
+     in from the menu button. -->
+<Shell
+    x:Class="ApexPost.Branch.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="ApexPost Branch"
+    FlyoutBehavior="{OnIdiom Phone=Flyout, Desktop=Locked, Default=Flyout}"
+    FlyoutWidth="260"
+    FlyoutBackgroundColor="{DynamicResource SurfaceColor}">
+
+    <!-- The signed-in member of staff; its BindingContext is the sign-in result. -->
+    <Shell.FlyoutHeader>
+        <Grid x:Name="FlyoutHeaderGrid" BackgroundColor="{StaticResource Primary}" Padding="20,28,20,20" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Image Source="apexpost_logo.png" HeightRequest="44" WidthRequest="44" VerticalOptions="Start" />
+            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                <Label Text="{Binding Name, Mode=OneWay}" TextColor="{StaticResource White}" FontFamily="OpenSansSemibold" FontSize="16" />
+                <Label Text="{Binding StaffId, Mode=OneWay}" TextColor="{StaticResource White}" FontSize="12" />
+                <Label Text="{Binding StaffRole, Mode=OneWay}" TextColor="{StaticResource Secondary}" FontSize="12" />
+            </VerticalStackLayout>
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem x:Name="DashboardItem" Title="Dashboard" Route="dashboard">
+        <ShellContent x:Name="DashboardContent" Title="Dashboard" />
+    </FlyoutItem>
+
+    <FlyoutItem x:Name="ShipmentsItem" Title="Shipments" Route="shipments">
+        <ShellContent x:Name="ShipmentsContent" Title="Shipments" />
+    </FlyoutItem>
+
+    <FlyoutItem x:Name="NewShipmentItem" Title="New Shipment" Route="newshipment">
+        <ShellContent x:Name="NewShipmentContent" Title="New shipment" />
+    </FlyoutItem>
+
+    <FlyoutItem x:Name="SettingsItem" Title="Settings" Route="settings">
+        <ShellContent x:Name="SettingsContent" Title="Settings" />
+    </FlyoutItem>
+</Shell>

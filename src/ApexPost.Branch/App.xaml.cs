@@ -1,5 +1,6 @@
 using ApexPost.Branch.Data;
 using ApexPost.Branch.Resources.Themes;
+using ApexPost.Branch.ViewModels;
 using ApexPost.Branch.Views;
 using ApexPost.Client;
 
@@ -7,9 +8,9 @@ namespace ApexPost.Branch;
 
 public partial class App : Application
 {
-	// The data service is created once, here, and handed to each page through
-	// its constructor. Week 8 replaces InMemoryShipmentDataService with
-	// ApiShipmentDataService on this one line; nothing else changes.
+	// The data service is created once, here, and handed to each ViewModel
+	// through its constructor. Week 8 replaces InMemoryShipmentDataService
+	// with ApiShipmentDataService on this one line; nothing else changes.
 	private readonly IShipmentDataService dataService = new InMemoryShipmentDataService();
 
 	public App()
@@ -18,28 +19,24 @@ public partial class App : Application
 		ApplyTheme(RequestedTheme == AppTheme.Dark ? AppTheme.Dark : AppTheme.Light);
 	}
 
-	// The member of staff signed in now; null on the sign-in page.
-	public StaffTokenResponse? CurrentStaff { get; private set; }
+	private static App Instance => (App)Current!;
 
 	// The app starts on the sign-in page.
 	protected override Window CreateWindow(IActivationState? activationState) =>
-		new(new SignInPage(dataService)) { Title = "ApexPost Branch" };
+		new(new SignInPage(new SignInViewModel(dataService))) { Title = "ApexPost Branch" };
 
-	// After a successful sign-in the window's root page changes to the main
-	// navigation, so Back cannot return to the sign-in page.
-	public void ShowMain(StaffTokenResponse staff)
-	{
-		CurrentStaff = staff;
-		SetRootPage(new NavigationPage(new DashboardPage(dataService, staff)));
-	}
+	// After a successful sign-in the window's root page changes to the Shell,
+	// so Back cannot return to the sign-in page. The Shell is never wrapped in
+	// a NavigationPage.
+	public static void StartSession(StaffTokenResponse staff) =>
+		Instance.SetRootPage(new AppShell(Instance.dataService, staff));
 
-	// Sign out, or a 401 from the API: forget the token and return to the
-	// sign-in page, with a notice such as "Session expired".
-	public void ShowSignIn(string? notice = null)
+	// Sign out, or a 401 from the API: forget the token and change the root
+	// back to the sign-in page, with a notice such as "Session expired".
+	public static void EndSession(string? notice)
 	{
-		dataService.SignOut();
-		CurrentStaff = null;
-		SetRootPage(new SignInPage(dataService, notice));
+		Instance.dataService.SignOut();
+		Instance.SetRootPage(new SignInPage(new SignInViewModel(Instance.dataService, notice)));
 	}
 
 	private void SetRootPage(Page page)

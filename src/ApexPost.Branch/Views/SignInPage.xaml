@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Sign-in. Layout: a VerticalStackLayout for the form, because the fields
-     simply follow one another; a HorizontalStackLayout for the logo and title
-     row; a ScrollView so the form stays reachable when the Android keyboard
-     covers half the screen. On a desktop the form is limited to 420 wide. -->
+<!-- Sign-in. BindingContext: SignInViewModel.
+     Layout: a VerticalStackLayout for the form, because the fields simply
+     follow one another; a HorizontalStackLayout for the logo and title row;
+     a ScrollView so the form stays reachable when the Android keyboard covers
+     half the screen. On a desktop the form is limited to 420 wide. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.SignInPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -27,33 +28,43 @@
                 </HorizontalStackLayout>
 
                 <!-- "Session expired" or "You have signed out". -->
-                <Label x:Name="NoticeLabel" IsVisible="False" TextColor="{DynamicResource AccentColor}" FontFamily="OpenSansSemibold" />
+                <Label
+                    Text="{Binding Notice, Mode=OneWay}"
+                    IsVisible="{Binding Notice, Converter={StaticResource IsNotEmpty}}"
+                    TextColor="{DynamicResource AccentColor}"
+                    FontFamily="OpenSansSemibold" />
 
                 <Label Text="Staff ID" Style="{StaticResource CaptionLabelStyle}" />
                 <Entry
                     x:Name="StaffIdEntry"
+                    Text="{Binding StaffId, Mode=TwoWay}"
                     Placeholder="for example demo-staff-04"
                     Keyboard="Plain"
                     IsSpellCheckEnabled="False"
                     IsTextPredictionEnabled="False"
                     ReturnType="Next"
-                    TextChanged="OnFieldChanged"
                     Completed="OnStaffIdCompleted" />
 
                 <Label Text="Password" Style="{StaticResource CaptionLabelStyle}" />
                 <Entry
                     x:Name="PasswordEntry"
+                    Text="{Binding Password, Mode=TwoWay}"
                     Placeholder="Password"
                     IsPassword="True"
                     Keyboard="Default"
                     ReturnType="Go"
-                    TextChanged="OnFieldChanged"
-                    Completed="OnSignInClicked" />
+                    ReturnCommand="{Binding SignInCommand}" />
 
-                <Label x:Name="ErrorLabel" IsVisible="False" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+                <Label
+                    Text="{Binding ErrorMessage, Mode=OneWay}"
+                    IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}"
+                    Style="{StaticResource FieldErrorLabelStyle}"
+                    FontSize="14" />
 
-                <Button x:Name="SignInButton" Text="Sign in" IsEnabled="False" Clicked="OnSignInClicked" />
-                <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" />
+                <!-- Enabled only while SignInCommand.CanExecute is true: both
+                     fields filled and no sign-in running. -->
+                <Button Text="Sign in" Command="{Binding SignInCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 
                 <Label Style="{StaticResource CaptionLabelStyle}" HorizontalOptions="Center">
                     <Label.FormattedText>

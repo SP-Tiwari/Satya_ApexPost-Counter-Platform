@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A custom floating bottom bar (a ContentView, not a Shell TabBar) for
+     Dashboard, Shipments and Settings. Usage on a page:
+     <controls:BottomBar ActiveRoute="shipments" />
+     The item for ActiveRoute is highlighted, and tapping it does not navigate
+     again. The bar floats: a rounded card with a margin, above the page. -->
+<ContentView
+    x:Class="ApexPost.Branch.Controls.BottomBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Name="Bar">
+    <Border
+        Style="{StaticResource CardBorderStyle}"
+        StrokeShape="RoundRectangle 26"
+        Padding="6"
+        Margin="{OnIdiom Phone='16,4,16,12', Desktop='0,4,0,16', Default='16,4,16,12'}"
+        MaximumWidthRequest="520"
+        HorizontalOptions="Fill">
+        <Border.Shadow>
+            <Shadow Radius="12" Opacity="0.18" Offset="0,4" />
+        </Border.Shadow>
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+            <Button x:Name="DashboardButton" Grid.Column="0" Text="Dashboard"
+                    Command="{Binding NavigateCommand, Source={x:Reference Bar}}" CommandParameter="dashboard" />
+            <Button x:Name="ShipmentsButton" Grid.Column="1" Text="Shipments"
+                    Command="{Binding NavigateCommand, Source={x:Reference Bar}}" CommandParameter="shipments" />
+            <Button x:Name="SettingsButton" Grid.Column="2" Text="Settings"
+                    Command="{Binding NavigateCommand, Source={x:Reference Bar}}" CommandParameter="settings" />
+        </Grid>
+    </Border>
+</ContentView>
