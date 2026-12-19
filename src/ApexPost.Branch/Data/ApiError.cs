@@ -20,8 +20,6 @@ public sealed record ApiError(int? Status, string Message, IReadOnlyDictionary<s
 	// No answer from the server at all: the screen offers a retry.
 	public bool IsNetworkFailure => Status is null;
 
-	public string? FieldError(string field) => FieldErrors.GetValueOrDefault(field);
-
 	public static ApiError From(Exception exception) => exception switch
 	{
 		ApiException<ValidationProblemDetails> validation => new ApiError(

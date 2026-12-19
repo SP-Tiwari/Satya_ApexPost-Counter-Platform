@@ -25,8 +25,6 @@ public sealed class AsyncRelayCommand : ICommand
 
 	public event EventHandler? CanExecuteChanged;
 
-	public bool IsExecuting => isExecuting;
-
 	public bool CanExecute(object? parameter) => !isExecuting && (canExecute?.Invoke(parameter) ?? true);
 
 	// ICommand.Execute returns void, so it starts the task; the ViewModels'
