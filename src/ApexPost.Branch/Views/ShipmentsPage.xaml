@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Shipments list. BindingContext: ShipmentsViewModel.
      Layout: an AbsoluteLayout holds the content, so the floating "New
-     shipment" button can sit over the bottom-right corner of the list; inside
-     it a Grid stacks the search rows, the status chips, the list and the
-     paging row, giving the list all the remaining height ("*"). The status
+     shipment" button can sit over its bottom-right corner, where the paging
+     row leaves room for it (it covers no shipment); inside it a Grid stacks
+     the search rows, the status chips, the list and the paging row, giving
+     the list all the remaining height ("*"). The status
      chips are in a FlexLayout, so they wrap on a narrow phone. There is no
      ScrollView: the CollectionView scrolls itself. The floating bottom bar is
      below the content. -->
@@ -13,7 +14,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
     Title="Shipments">
+
+    <!-- Each time the page appears (first visit, back from the details page,
+         or after a save or delete) the ViewModel reloads the list. -->
+    <ContentPage.Behaviors>
+        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
 
     <Grid RowDefinitions="*,Auto">
         <AbsoluteLayout>
@@ -100,10 +108,6 @@
                             <Label Text="Clear the filters, or try another city or status." HorizontalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
                         </VerticalStackLayout>
                     </CollectionView.EmptyView>
-                    <!-- Room below the last item, so the floating button never covers it. -->
-                    <CollectionView.Footer>
-                        <BoxView HeightRequest="64" Color="Transparent" />
-                    </CollectionView.Footer>
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="14,10">
@@ -127,20 +131,26 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
 
-                <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                    <Button Text="Previous" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PreviousPageCommand}" />
-                    <Label Grid.Column="1" Text="{Binding PageText, Mode=OneWay}" HorizontalOptions="Center" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
-                    <Button Grid.Column="2" Text="Next" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NextPageCommand}" />
+                <!-- Paging, kept to the left: the right end of this row (the "*"
+                     column) is left free for the floating button, which sits
+                     there, so it never covers a shipment in the list. The row is
+                     as tall as that button. -->
+                <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" MinimumHeightRequest="{OnPlatform Android=56, WinUI=44}">
+                    <Button Text="Previous" VerticalOptions="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PreviousPageCommand}" />
+                    <Label Grid.Column="1" Text="{Binding PageText, Mode=OneWay}" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                    <Button Grid.Column="2" Text="Next" VerticalOptions="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NextPageCommand}" />
                 </Grid>
             </Grid>
 
             <!-- Floating "New shipment" button. Platform styling: a round "+"
                  (the Android floating action button) on Android, a labelled
-                 button on Windows. Placed above the paging row. -->
+                 button on Windows. It floats in the bottom-right corner, in
+                 the free right end of the paging row: the margin is the page
+                 padding, so it lines up with that row and covers no shipment. -->
             <Button
                 AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
                 AbsoluteLayout.LayoutFlags="PositionProportional"
-                Margin="{OnPlatform Android='0,0,20,76', WinUI='0,0,36,76'}"
+                Margin="{OnIdiom Phone='0,0,16,12', Desktop='0,0,32,16', Default='0,0,24,16'}"
                 Text="{OnPlatform Android='+', WinUI='+  New shipment'}"
                 FontSize="{OnPlatform Android=26, WinUI=14}"
                 WidthRequest="{OnPlatform Android=56, WinUI=-1}"

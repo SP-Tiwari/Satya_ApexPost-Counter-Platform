@@ -12,7 +12,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:markup="clr-namespace:ApexPost.Branch.MarkupExtensions"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
     Title="Dashboard">
+
+    <!-- Each time the page appears, the ViewModel reloads the counts, so they
+         are current after a shipment is created or deleted. -->
+    <ContentPage.Behaviors>
+        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Refresh" Command="{Binding LoadCommand}" />
