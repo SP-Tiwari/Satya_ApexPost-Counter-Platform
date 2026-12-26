@@ -79,6 +79,8 @@
                     <Button Text="New shipment" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToNewShipmentCommand}" />
                     <Button Text="Dispatch bag" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToDispatchBagCommand}" />
                     <Button Text="Nearest branch" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToBranchFinderCommand}" />
+                    <Button Text="Import CSV" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToCsvImportCommand}" />
+                    <Button Text="End-of-day report" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToDayReportCommand}" />
                     <Button Text="Settings" WidthRequest="170" Margin="0,0,12,12" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToSettingsCommand}" />
                 </FlexLayout>
             </VerticalStackLayout>

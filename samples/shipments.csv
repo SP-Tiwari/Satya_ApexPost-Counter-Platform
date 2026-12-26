@@ -1,0 +1,14 @@
+TrackingNumber,RecipientName,RecipientPhone,RecipientAddress,RecipientCity,WeightKg
+APX-95000001,Ananya Rao,+919810000101,14 Lake View Road,Pune,1.20
+APX-95000002,Rohan Mehta,+919810000102,7 Marine Drive,Mumbai,3.45
+APX-95000003,Fatima Shaikh,+919810000103,"Flat 4B, Palm Residency",Hyderabad,0.80
+APX-95000004,Karthik Iyer,+919810000104,22 Temple Street,Chennai,12.00
+APX-95000005,Neha Gupta,98765,5 Civil Lines,Delhi,2.10
+APX-95000006,Arjun Singh,+919810000106,31 Station Road,Lucknow,120
+APX-90000010,Duplicate Of Existing,+919810000107,1 Existing Lane,Pune,1.00
+APX-95000007,Meera Pillai,+919810000108,9 Church Street,Bengaluru,4.75
+APX-123,Short Number,+919810000109,2 Short Road,Nagpur,1.00
+APX-95000008,,+919810000110,3 Nameless Road,Pune,1.00
+APX-95000009,Heavy Parcel,+919810000111,8 Weight Road,Mumbai,heavy
+APX-95000001,Repeated Line,+919810000112,10 Repeat Road,Pune,1.50
+APX-95000010,Missing Column,+919810000113,6 Short Row,Delhi

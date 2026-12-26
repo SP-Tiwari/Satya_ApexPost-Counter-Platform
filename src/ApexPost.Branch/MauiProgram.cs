@@ -2,6 +2,7 @@ using ApexPost.Branch.Data;
 using ApexPost.Branch.ViewModels;
 using ApexPost.Branch.Views;
 using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Storage;
 using ZXing.Net.Maui.Controls;
 
 namespace ApexPost.Branch;
@@ -30,6 +31,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IShipmentDataService, ApiShipmentDataService>();
 		builder.Services.AddSingleton<StaffSession>();
 		builder.Services.AddSingleton<IntakeStore>();
+		// The Toolkit's file saver (UC7), injected so the report ViewModel does
+		// not reach for a static.
+		builder.Services.AddSingleton<IFileSaver>(FileSaver.Default);
 
 		builder.Services.AddTransient<DashboardPage>();
 		builder.Services.AddTransient<DashboardViewModel>();
@@ -53,6 +57,10 @@ public static class MauiProgram
 		builder.Services.AddTransient<BranchFinderViewModel>();
 		builder.Services.AddTransient<BranchDetailsPage>();
 		builder.Services.AddTransient<BranchDetailsViewModel>();
+		builder.Services.AddTransient<DayReportPage>();
+		builder.Services.AddTransient<DayReportViewModel>();
+		builder.Services.AddTransient<CsvImportPage>();
+		builder.Services.AddTransient<CsvImportViewModel>();
 
 		HandlerCustomizations.Apply();
 

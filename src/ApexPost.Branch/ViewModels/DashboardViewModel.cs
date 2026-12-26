@@ -76,6 +76,13 @@ public sealed partial class DashboardViewModel : ViewModelBase
 	[RelayCommand]
 	private static Task GoToBranchFinderAsync() => Shell.Current.GoToAsync(Routes.BranchFinder);
 
+	// The end-of-day report (UC7) and the CSV import (UC5), pushed likewise.
+	[RelayCommand]
+	private static Task GoToDayReportAsync() => Shell.Current.GoToAsync(Routes.DayReport);
+
+	[RelayCommand]
+	private static Task GoToCsvImportAsync() => Shell.Current.GoToAsync(Routes.CsvImport);
+
 	private async Task<string> CountAsync(ShipmentStatus? status) =>
 		(await dataService.ListShipmentsAsync(1, 1, status, city: null)).TotalCount.ToString(CultureInfo.CurrentCulture);
 }

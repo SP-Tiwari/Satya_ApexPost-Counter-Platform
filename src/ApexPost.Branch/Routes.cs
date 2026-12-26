@@ -15,6 +15,8 @@ public static class Routes
 	public const string Intake = "intake";
 	public const string BranchFinder = "branch-finder";
 	public const string BranchDetails = "branch-details";
+	public const string DayReport = "day-report";
+	public const string CsvImport = "csv-import";
 
 	// Query parameter of the branch details: the branch's ID, such as BR-PUN-01.
 	public const string BranchId = "branchId";
