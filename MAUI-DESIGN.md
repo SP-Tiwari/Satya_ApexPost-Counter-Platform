@@ -4,6 +4,8 @@ ApexPost Branch App is the .NET MAUI app branch staff use on the ApexPost API (v
 
 This document grew with each of the four milestones and is now complete for Weeks 7–8; [Status by milestone](#status-by-milestone) records what each milestone delivered.
 
+> **Week 9 changes.** This document describes the app as submitted for Weeks 7–8. Week 9 replaced some of what it describes, as the Week 9 brief requires: the hand-written MVVM classes (§9.2) by CommunityToolkit.Mvvm; constructor passing and `PushAsync` (§8) by registered Shell routes with query parameters, with pages created through MAUI's service container; runtime-resolved bindings by compiled bindings (`x:DataType`); `LoadOnAppearingBehavior` (§9.3) by the Toolkit's `EventToCommandBehavior`; the dark-theme switch (§3.2) by Light/Dark/System modes saved with Preferences; and the emulator address `10.0.2.2` (§1) by `127.0.0.1` with `adb reverse`, for a phone over USB. The current design of those parts is in [WEEK9-DESIGN.md](WEEK9-DESIGN.md).
+
 ## Contents
 
 1. [Project structure](#1-project-structure)

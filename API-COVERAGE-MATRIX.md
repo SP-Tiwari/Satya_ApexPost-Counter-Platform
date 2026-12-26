@@ -10,7 +10,7 @@ Last updated: Weeks 7–8, Milestone 4 (2026-12-19). The Branch App runs on the 
 
 | Front end | Project | Week | Talks to the API through |
 |---|---|---|---|
-| ApexPost Branch App (.NET MAUI, Android and Windows) | `src/ApexPost.Branch` | 7–8 | `IShipmentDataService` → `ApiShipmentDataService` → the typed client |
+| ApexPost Branch App (.NET MAUI, Android and Windows) | `src/ApexPost.Branch` | 7–8, 9 | `IShipmentDataService` → `ApiShipmentDataService` → the typed client |
 | Admin panel (Blazor) | `src/ApexPost.Admin` | 6 | The typed client |
 | Courier console client | `src/ApexPost.Courier.Console` with `src/ApexPost.Courier.Sync` | 4 | Its own typed `HttpClient` (`ApexApiClient`), not the generated client |
 | Client SDK console consumer (demonstration) | `src/ApexPost.Client.Consumer` | 4 | The typed client |
@@ -57,14 +57,27 @@ The categories are kept separate; an operation is in exactly one.
 |---|---|---|---|---|---|
 | 1 | `CreateStaffTokenAsync` | `SignInViewModel.SignInCommand` | Verified, Windows and Android | Admin panel (Week 6; not re-verified in Weeks 7–8) | None |
 | 2 | `ListShipmentsAsync` | `DashboardViewModel.LoadCommand`; `ShipmentsViewModel.LoadCommand`, `ApplyCityCommand`, `ClearFiltersCommand`, `FilterStatusCommand`, `PreviousPageCommand`, `NextPageCommand` | Verified, Windows and Android | Admin panel | None |
-| 3 | `GetShipmentAsync` | `ShipmentsViewModel.FindCommand`; `ShipmentDetailsViewModel.LoadCommand` | Verified, Windows and Android | Admin panel, Client SDK consumer | None |
+| 3 | `GetShipmentAsync` | `ShipmentsViewModel.FindCommand`; `ShipmentDetailsViewModel.LoadCommand`; Week 9: `ShipmentsViewModel.LoadCommand` (a scanned label, UC1), `DispatchBagViewModel` (each scanned parcel is checked, UC3) | Verified, Windows and Android (Week 9 callers: Windows only so far) | Admin panel, Client SDK consumer | None |
 | 4 | `GetShipmentScansAsync` | `ShipmentDetailsViewModel.LoadCommand` | Verified, Windows and Android | Admin panel | None |
-| 5 | `CreateShipmentAsync` | `ShipmentEditViewModel.SaveCommand` (create) | Verified, Windows and Android | Admin panel, Client SDK consumer | None |
+| 5 | `CreateShipmentAsync` | `ShipmentEditViewModel.SaveCommand` (create; Week 9 also pre-filled from a scanned label, UC1); Week 9: `CsvImportViewModel.ImportCommand` (one call per valid CSV row, UC5) | Verified, Windows and Android (Week 9 callers: Windows only so far) | Admin panel, Client SDK consumer | None |
 | 6 | `ReplaceShipmentAsync` | `ShipmentEditViewModel.SaveCommand` (edit) | Verified, Windows and Android | Admin panel | None |
 | 7 | `DeleteShipmentAsync` | `ShipmentEditViewModel.DeleteCommand` | Verified, Windows and Android | Admin panel | None |
 | 8 | `ChangeShipmentStatusAsync` | `ShipmentEditViewModel.SaveCommand` (when the status Picker changed) | Called; 403 verified, Windows and Android | None | A courier-facing status screen, signed in with a courier token |
 | 9 | `UploadShipmentScansAsync` | — | — | Courier console client (verified live 2026-12-19), Client SDK consumer | None for the Branch App. A production courier sign-in (see below) |
 | 10 | `GetPartnerShipmentAsync` | — | — | None | None from ApexPost; a partner's own system, if a later week asks for a partner integration |
+
+## Week 9 additions
+
+Week 9 uses no new API operation; the API is unchanged. The new Branch App screens reuse operations #3 and #5 above:
+
+| Week 9 screen | Operation | Verified |
+|---|---|---|
+| Scan to find (UC1): a scanned or typed label | #3 `GET /api/v2/shipments/{trackingNumber}`: 200 opens the details, 404 offers "Create shipment" | Windows, 2026-12-26 ([WEEK9-DESIGN.md §12](WEEK9-DESIGN.md#12-verification-log)) |
+| Create shipment from a scanned label (UC1) | #5 `POST /api/v2/shipments`: 201 | Windows, 2026-12-26 |
+| Dispatch bag (UC3): each parcel | #3: 200 adds it, 404 refuses it | Windows, 2026-12-26 |
+| CSV import (UC5): each valid row | #5: 201, 400 (phone, weight) and 409 (existing) shown on the row | Windows, 2026-12-26 |
+
+Android verification of these screens is pending (no physical device could be connected to the development VM; see [WEEK9-DESIGN.md §10](WEEK9-DESIGN.md#10-running-on-an-android-phone)). What Week 9 needs and the API does not offer (dispatch bags, intake records and photos, branches, a batch create) is kept on the device and listed in [WEEK9-DESIGN.md §11](WEEK9-DESIGN.md#11-api-gaps).
 
 ## Endpoints outside the v2 contract
 

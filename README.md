@@ -589,12 +589,12 @@ The app's API address is set in one place, [src/ApexPost.Branch/ApiEndpoints.cs]
 | Platform | Base address | Start the API with |
 |---|---|---|
 | Windows | `https://localhost:7280/` | `dotnet run --project src/ApexPost.Api --launch-profile https` |
-| Android emulator | `http://10.0.2.2:5280/` | the HTTP-only command below |
+| Android phone (USB) or emulator | `http://127.0.0.1:5280/`, forwarded to the PC by `adb reverse tcp:5280 tcp:5280` | the HTTP-only command below |
 
-The Android emulator reaches the PC's `localhost` through `10.0.2.2` and does not trust the ASP.NET Core development certificate, so it uses the API's plain HTTP port, **in Development only**. The API redirects HTTP to HTTPS whenever it knows an HTTPS port, so for the emulator it is started with an HTTP address only. No API file changes: the redirect then finds no HTTPS port and passes the request on (the API logs the warning `Failed to determine the https port for redirect`).
+Since Week 9 the app runs on a physical Android phone (the device features need one). A phone cannot reach the PC's `localhost`, so `adb reverse` forwards port 5280 on the device to port 5280 on the PC over the USB cable; the same command works for the emulator. Android does not trust the ASP.NET Core development certificate, so it uses the API's plain HTTP port, **in Development only**, allowed for `127.0.0.1` only by [network_security_config.xml](src/ApexPost.Branch/Platforms/Android/Resources/xml/network_security_config.xml). The API redirects HTTP to HTTPS whenever it knows an HTTPS port, so for Android it is started with an HTTP address only. No API file changes: the redirect then finds no HTTPS port and passes the request on (the API logs the warning `Failed to determine the https port for redirect`).
 
 ```powershell
-# The API over HTTP only, for the Android emulator (Development)
+# The API over HTTP only, for Android (Development)
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 $env:ASPNETCORE_URLS = "http://localhost:5280"
 dotnet run --project src/ApexPost.Api --no-launch-profile
@@ -602,7 +602,57 @@ dotnet run --project src/ApexPost.Api --no-launch-profile
 
 Checked on 2026-12-19: started this way, `GET http://localhost:5280/api/v2/shipments` without a token returned `401` and a sign-in with a wrong password returned `401` Problem Details ("The staff ID or password is incorrect."), with no redirect.
 
-Checked from the app itself on the same day, on the Android emulator (Pixel 7, Android 16): a temporary build called `POST /api/v2/auth/token` through the typed client at `http://10.0.2.2:5280/` and showed the API's answer, `401` "The staff ID or password is incorrect."; the API logged `HTTP POST /api/v2/auth/token responded 401`. Plain HTTP is allowed for `10.0.2.2` only, by [network_security_config.xml](src/ApexPost.Branch/Platforms/Android/Resources/xml/network_security_config.xml).
+Checked from the app itself on the same day (Weeks 7–8, before the Week 9 change of address), on the Android emulator (Pixel 7, Android 16): a temporary build called `POST /api/v2/auth/token` through the typed client at the emulator alias `http://10.0.2.2:5280/` and showed the API's answer, `401` "The staff ID or password is incorrect."; the API logged `HTTP POST /api/v2/auth/token responded 401`.
+
+### Run on an Android phone (Week 9)
+
+1. On the phone, turn on **Developer options → USB debugging**, connect it by USB and accept the computer's key. `adb devices` must list it as `device`.
+2. Start the API over HTTP only (the command above).
+3. Forward the API port to the phone: `adb reverse tcp:5280 tcp:5280` (run it again after reconnecting the cable; `adb reverse --list` shows it).
+4. Build and run on the phone: `dotnet build src/ApexPost.Branch -f net10.0-android -t:Run`, or choose the phone in Visual Studio's target list.
+
+The phone reaches the API through the USB cable, so the API and its database must run **on the same PC the phone is plugged into**. A remote or browser-based VM cannot be used for the phone test, because the phone's USB stays on the local computer.
+
+### Set up a laptop for the phone test (Week 9)
+
+Everything below happens on the laptop. Secrets live in each machine's user-secrets and are never in the repository, so a fresh clone has none.
+
+1. **Tools.**
+   - Visual Studio 2026 (18.x) with the **.NET Multi-platform App UI development** and **ASP.NET and web development** workloads. This installs the .NET SDK (the project was built with SDK 11.0.101, targeting .NET 10) and the Android SDK.
+   - Check the workloads with `dotnet workload list`: `android` and `maui-windows` must be listed. If not: `dotnet workload install android maui-windows`.
+   - SQL Server (Express, Developer or LocalDB) and `sqlcmd`; the EF Core tool: `dotnet tool install --global dotnet-ef`.
+   - A trusted development certificate: `dotnet dev-certs https --trust`.
+2. **Clone the branch:** `git clone <repository URL>`, then `git checkout week9-branch-ops`.
+3. **Database.** From the repository root: `./scripts/setup-database.ps1` (creates an empty `ApexPostDb` and stores its connection string in the Web project's user-secrets; see [SQL Server setup](#sql-server-setup)). Then `./scripts/run-demo.ps1`: it applies the migrations, creates the demo staff logins and the demo shipments, and **prints the demo staff password** once. Stop it with Ctrl+C after it has started.
+4. **API secrets** (the API has its own user-secrets):
+   ```powershell
+   # The same connection string the script stored for the Web project
+   dotnet user-secrets list --project src/ApexPost.Web
+   dotnet user-secrets set "ConnectionStrings:ApexPostDb" "<that connection string>" --project src/ApexPost.Api
+   # The JWT signing key (the API refuses to start without one)
+   dotnet user-jwts create --project src/ApexPost.Api --name COURIER-DEMO-07 --role Courier --claim courierId=COURIER-DEMO-07 --valid-for 1h
+   ```
+5. **Check on Windows first:** start the API with `dotnet run --project src/ApexPost.Api --launch-profile https`, run the Branch app on **Windows Machine**, and sign in as `demo-staff-04` with the printed password. The dashboard should show the shipment counts.
+6. **Phone:** follow [Run on an Android phone](#run-on-an-android-phone-week-9) above: the API over HTTP only, `adb devices` showing the phone as `device`, `adb reverse tcp:5280 tcp:5280`, then run on the phone.
+
+### What works on Windows (Week 9)
+
+The device features are built for Android. On Windows each one has a fallback instead of the hardware (decision D8), and nothing crashes:
+
+| Feature | Windows |
+|---|---|
+| Scanner (UC1, UC3) | No camera preview; "Camera scanning is not available on this device", and manual tracking-number entry |
+| Shipment label (UC4) | Works as on Android (QR code and Code 128 barcode) |
+| Dispatch bag (UC3) | Works with manual entry instead of the camera |
+| Counter intake (UC2) | The photo is chosen from an image file instead of the camera; "Location is not available on this device", and the intake is saved without a location |
+
+| CSV import (UC5) | Works as on Android (the file picker filters on `.csv`) |
+| Nearest branch (UC6) | "Location is not available on this device"; staff choose their city, and the branches are sorted by distance from it |
+| End-of-day report (UC7) | Works as on Android (FileSaver opens Save As) |
+
+A sample import file is in [samples/shipments.csv](samples/shipments.csv).
+
+**Allowed packages (Week 9):** `CommunityToolkit.Mvvm` 8.4.2, `CommunityToolkit.Maui` 16.0.0 and one barcode library, `ZXing.Net.Maui.Controls` 0.10.4 (decision D1). No other package is added.
 
 ### Build and run the app
 
@@ -622,7 +672,7 @@ In Visual Studio, set `ApexPost.Branch` as the startup project and choose **Wind
 
 ### Run against the live API
 
-1. Start the API: on Windows with `--launch-profile https`, for the Android emulator with the HTTP-only command above.
+1. Start the API: on Windows with `--launch-profile https`; for Android (phone or emulator) with the HTTP-only command above and `adb reverse tcp:5280 tcp:5280`.
 2. Start the app and sign in with a demo staff login and the demo staff password (see [Demo logins](#run-the-demo); the password is never written in this repository):
 
    | Staff ID | Role | Can in the app |
@@ -646,6 +696,9 @@ Every flow and every API response the app handles (400, 401, 403, 404, 409, 429,
 
 ## Documentation and sample records
 
+- [Week 9 design](WEEK9-DESIGN.md): Week 9, Branch Operations Toolkit: the status of each requirement, the allowed packages and the D1 package check, the CommunityToolkit.Mvvm migration (before and after), compiled bindings, the Shell route table, query parameters and complex objects, converters and behaviors, the Light/Dark/System theme system, Settings and Preferences, the device use cases UC1–UC7 with their permissions and Windows fallbacks, running on an Android phone, the API gaps, the verification log and the evidence index
+- [Week 9 decisions](DECISIONS.md): decisions D1–D8, written by the project owner from their own measurements (in progress)
+- [AI usage note](AI-USAGE.md): which AI tool was used in Week 9, for what, and what was reviewed and changed (in progress)
 - [MAUI design](MAUI-DESIGN.md): Weeks 7–8, ApexPost Branch App: project structure, handlers and the two handler customisations, XAML decisions (compilation, resources, styles, themes, markup extensions), the data service, what the API does not support, the layout and controls of each screen, platform styling, the screen-to-endpoint table, navigation, MVVM, the live API service with every flow verified on Windows and Android, and the evidence index
 - [Weeks 7–8 evidence](docs/week7-8/): the Branch App's live screenshots for Windows and Android (light and dark, and every API error), the API request logs of the live runs, the Courier Console session, the Milestone 4 and final regression runs, and the final clean build
 - [API coverage matrix](API-COVERAGE-MATRIX.md): every v2 API operation, its business purpose, who may call it, the front-end screen that uses it and its integration status (completed, restricted, pending, or external partner workflow)
