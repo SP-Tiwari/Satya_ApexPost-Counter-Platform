@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Counter intake (UC2). BindingContext: IntakeViewModel. Opened by route
+     (intake?trackingNumber=...) from the details page.
+     Layout: a ScrollView (the form is taller than a phone screen, and the
+     keyboard covers half of it) with a VerticalStackLayout of cards that
+     follow one another: photo, condition, notes, location; then the
+     messages and the buttons. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.IntakePage"
+    x:Name="ThisPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
+    xmlns:data="clr-namespace:ApexPost.Branch.Data"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:IntakeViewModel"
+    Title="Receive at counter">
+
+    <!-- Leaving the page without saving deletes the photo taken for it. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Disappearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LeaveCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <converters:PhotoPathToImageConverter x:Key="PhotoPathToImage" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}"
+            Spacing="{StaticResource SpacingMedium}"
+            MaximumWidthRequest="640"
+            HorizontalOptions="Fill">
+            <Label Text="{Binding TrackingNumber, StringFormat='Receive {0}', Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+
+            <!-- Photo: camera on Android, an image file on Windows (D8). -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                    <Label Text="Photo" Style="{StaticResource SubtitleLabelStyle}" />
+                    <Image
+                        Source="{Binding PhotoPath, Converter={StaticResource PhotoPathToImage}}"
+                        IsVisible="{Binding HasPhoto}"
+                        HeightRequest="220"
+                        Aspect="AspectFit" />
+                    <Label Text="No photo yet." IsVisible="{Binding HasPhoto, Converter={StaticResource InvertedBool}}" Style="{StaticResource CaptionLabelStyle}" />
+                    <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}">
+                        <Button Text="{Binding PhotoButtonText, Mode=OneWay}" Command="{Binding TakePhotoCommand}" />
+                        <Button Text="Remove" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RemovePhotoCommand}" IsVisible="{Binding HasPhoto}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Condition: one of four (two-way through RadioButtonGroup). -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}" RadioButtonGroup.GroupName="Condition" RadioButtonGroup.SelectedValue="{Binding Condition, Mode=TwoWay}">
+                    <Label Text="Condition" Style="{StaticResource SubtitleLabelStyle}" />
+                    <FlexLayout Wrap="Wrap">
+                        <RadioButton Content="Good" Value="{x:Static data:ParcelCondition.Good}" Margin="0,0,16,0" />
+                        <RadioButton Content="Damaged" Value="{x:Static data:ParcelCondition.Damaged}" Margin="0,0,16,0" />
+                        <RadioButton Content="Wet" Value="{x:Static data:ParcelCondition.Wet}" Margin="0,0,16,0" />
+                        <RadioButton Content="Opened" Value="{x:Static data:ParcelCondition.Opened}" Margin="0,0,16,0" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                    <Label Text="Notes (optional, up to 200 characters)" Style="{StaticResource SubtitleLabelStyle}" />
+                    <Editor Text="{Binding Notes, Mode=TwoWay}" Placeholder="For example: corner crushed, tape intact" AutoSize="TextChanges" MinimumHeightRequest="80">
+                        <Editor.Behaviors>
+                            <behaviors:CharacterLimitBehavior Limit="200" />
+                        </Editor.Behaviors>
+                    </Editor>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Location: GPS on Android; not available on Windows (D8). -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                    <Label Text="Location" Style="{StaticResource SubtitleLabelStyle}" />
+                    <Label Text="{Binding LocationText, Mode=OneWay}" />
+                    <Button Text="Mark received here" Command="{Binding MarkReceivedHereCommand}" IsVisible="{Binding IsAndroid}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- A refused permission: the reason and Open settings. -->
+            <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}" IsVisible="{Binding PermissionMessage, Converter={StaticResource IsNotEmpty}}">
+                <Label Text="{Binding PermissionMessage, Mode=OneWay}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" VerticalOptions="Center" MaximumWidthRequest="420" />
+                <Button Text="Open settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" />
+            </HorizontalStackLayout>
+
+            <Label Text="{Binding ErrorMessage, Mode=OneWay}" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+
+            <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}">
+                <Button Text="Save intake" Command="{Binding SaveCommand}" />
+                <Button Text="Cancel" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

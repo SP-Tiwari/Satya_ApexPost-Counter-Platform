@@ -77,6 +77,7 @@
                 <FlexLayout Wrap="Wrap" JustifyContent="Start">
                     <Button Text="Shipments" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToShipmentsCommand}" />
                     <Button Text="New shipment" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToNewShipmentCommand}" />
+                    <Button Text="Dispatch bag" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToDispatchBagCommand}" />
                     <Button Text="Settings" WidthRequest="170" Margin="0,0,12,12" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToSettingsCommand}" />
                 </FlexLayout>
             </VerticalStackLayout>

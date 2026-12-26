@@ -10,6 +10,13 @@ public static class Routes
 	public const string ShipmentDetails = "shipment-details";
 	public const string ShipmentEdit = "shipment-edit";
 	public const string Scanner = "scanner";
+	public const string DispatchBag = "dispatch-bag";
+	public const string BagSummary = "bag-summary";
+	public const string Intake = "intake";
+
+	// Navigation parameter of the bag summary: the closed DispatchBag object
+	// itself, passed with ShellNavigationQueryParameters (UC3, decision D6).
+	public const string Bag = "bag";
 
 	// Query parameter: the shipment's tracking number, such as APX-12345678.
 	public const string TrackingNumber = "trackingNumber";
@@ -40,6 +47,10 @@ public static class Routes
 	// shipment-edit?trackingNumber=APX-12345678
 	public static string ShipmentEditFor(string trackingNumber) =>
 		$"{ShipmentEdit}?{TrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
+
+	// intake?trackingNumber=APX-12345678: receive the parcel at the counter (UC2).
+	public static string IntakeFor(string trackingNumber) =>
+		$"{Intake}?{TrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
 
 	// shipment-edit?newTrackingNumber=APX-12345678: create, pre-filled.
 	public static string NewShipmentFor(string trackingNumber) =>

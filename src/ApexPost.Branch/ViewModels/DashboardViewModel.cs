@@ -67,6 +67,11 @@ public sealed partial class DashboardViewModel : ViewModelBase
 	[RelayCommand]
 	private static Task GoToSettingsAsync() => Shell.Current.GoToAsync("//settings");
 
+	// The dispatch bag (UC3) is a registered route, pushed on top of the
+	// dashboard; Done on its summary comes back here ("../..").
+	[RelayCommand]
+	private static Task GoToDispatchBagAsync() => Shell.Current.GoToAsync(Routes.DispatchBag);
+
 	private async Task<string> CountAsync(ShipmentStatus? status) =>
 		(await dataService.ListShipmentsAsync(1, 1, status, city: null)).TotalCount.ToString(CultureInfo.CurrentCulture);
 }

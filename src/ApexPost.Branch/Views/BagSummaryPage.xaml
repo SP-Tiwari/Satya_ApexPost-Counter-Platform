@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The closed bag's summary (UC3). BindingContext: BagSummaryViewModel,
+     which received the DispatchBag object by route.
+     Layout: a ScrollView with a VerticalStackLayout: the bag's heading and
+     totals, the count by city, the parcels, and the two buttons. The short
+     lists are BindableLayouts (no CollectionView inside a ScrollView). -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.BagSummaryPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:data="clr-namespace:ApexPost.Branch.Data"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:BagSummaryViewModel"
+    Title="Bag summary">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}"
+            Spacing="{StaticResource SpacingMedium}"
+            MaximumWidthRequest="640"
+            HorizontalOptions="Fill">
+            <Label Text="{Binding Bag.Id, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+            <Label Text="{Binding TimeText, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                    <Label Text="{Binding CountText, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" FontSize="18" />
+                    <Label Text="{Binding WeightText, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="By destination" Style="{StaticResource SubtitleLabelStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding CityCounts}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CityCount">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding City, Mode=OneWay}" />
+                                <Label Grid.Column="1" Text="{Binding Count, Mode=OneWay}" FontFamily="OpenSansSemibold" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Parcels" Style="{StaticResource SubtitleLabelStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="data:BagItem">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding TrackingNumber, Mode=OneWay}" />
+                                <Label Grid.Column="1" Text="{Binding City, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+
+            <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}">
+                <Button Text="Start a new bag" Command="{Binding NewBagCommand}" />
+                <Button Text="Done" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding DoneCommand}" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

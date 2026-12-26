@@ -29,6 +29,7 @@ public static class MauiProgram
 		// to InMemoryShipmentDataService changes this one line only.
 		builder.Services.AddSingleton<IShipmentDataService, ApiShipmentDataService>();
 		builder.Services.AddSingleton<StaffSession>();
+		builder.Services.AddSingleton<IntakeStore>();
 
 		builder.Services.AddTransient<DashboardPage>();
 		builder.Services.AddTransient<DashboardViewModel>();
@@ -42,6 +43,12 @@ public static class MauiProgram
 		builder.Services.AddTransient<SettingsViewModel>();
 		builder.Services.AddTransient<ScannerPage>();
 		builder.Services.AddTransient<ScannerViewModel>();
+		builder.Services.AddTransient<DispatchBagPage>();
+		builder.Services.AddTransient<DispatchBagViewModel>();
+		builder.Services.AddTransient<BagSummaryPage>();
+		builder.Services.AddTransient<BagSummaryViewModel>();
+		builder.Services.AddTransient<IntakePage>();
+		builder.Services.AddTransient<IntakeViewModel>();
 
 		HandlerCustomizations.Apply();
 

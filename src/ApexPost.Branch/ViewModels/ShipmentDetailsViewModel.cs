@@ -16,19 +16,37 @@ namespace ApexPost.Branch.ViewModels;
 public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttributable
 {
 	private readonly IShipmentDataService dataService;
+	private readonly IntakeStore intakeStore;
 
-	public ShipmentDetailsViewModel(IShipmentDataService dataService)
+	public ShipmentDetailsViewModel(IShipmentDataService dataService, IntakeStore intakeStore)
 	{
 		this.dataService = dataService;
+		this.intakeStore = intakeStore;
 		TrackingNumber = string.Empty;
 	}
+
+	// The latest counter intake of this shipment (UC2), from the device.
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(IntakeSummary), nameof(IntakeLocationText))]
+	public partial IntakeRecord? LatestIntake { get; private set; }
+
+	public string IntakeSummary => LatestIntake is { } intake
+		? $"{intake.ReceivedAt:g} by {intake.StaffId} · {intake.Condition}"
+		: string.Empty;
+
+	public string IntakeLocationText => LatestIntake switch
+	{
+		{ HasLocation: true } intake => $"{intake.Latitude:F6}, {intake.Longitude:F6} · ±{intake.AccuracyMetres:F0} m",
+		not null => "No location recorded",
+		_ => string.Empty
+	};
 
 	[ObservableProperty]
 	public partial string TrackingNumber { get; private set; }
 
 	// Null until the first load completes.
 	[ObservableProperty]
-	[NotifyCanExecuteChangedFor(nameof(EditCommand))]
+	[NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(ReceiveCommand))]
 	public partial ShipmentResponse? Shipment { get; private set; }
 
 	public ObservableCollection<ScanResponse> Scans { get; } = [];
@@ -64,6 +82,7 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
 	protected override void OnBusyChanged()
 	{
 		EditCommand.NotifyCanExecuteChanged();
+		ReceiveCommand.NotifyCanExecuteChanged();
 	}
 
 	// GET /api/v2/shipments/{trackingNumber} and GET .../scans, each time the
@@ -78,7 +97,12 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
 		Scans.Clear();
 		foreach (var scan in history.Result)
 			Scans.Add(scan);
+		LatestIntake = await intakeStore.GetLatestAsync(TrackingNumber);
 	});
+
+	// Counter intake (UC2) by route; back here, the page shows the new intake.
+	[RelayCommand(CanExecute = nameof(CanEdit))]
+	private Task ReceiveAsync() => Shell.Current.GoToAsync(Routes.IntakeFor(TrackingNumber));
 
 	[RelayCommand]
 	private void ShowOverview() => Show(scans: false, label: false);

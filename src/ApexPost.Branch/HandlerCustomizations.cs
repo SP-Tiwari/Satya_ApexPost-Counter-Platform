@@ -5,7 +5,7 @@ using Microsoft.Maui.Platform;
 
 namespace ApexPost.Branch;
 
-// Two handler customisations through the handler's property mapper. Each one
+// Three handler customisations through the handler's property mapper. Each one
 // adds an entry to a control's mapper (AppendToMapping), so MAUI runs it for
 // every control of that type, right after its own update of the same
 // property. The platform code is compiled only for its own platform (#if).
@@ -39,6 +39,24 @@ public static class HandlerCustomizations
 		EntryHandler.Mapper.AppendToMapping("ApexPostTextBoxStyle", (handler, entry) =>
 		{
 #if WINDOWS
+			handler.PlatformView.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(8);
+			handler.PlatformView.SelectionHighlightColor =
+				new Microsoft.UI.Xaml.Media.SolidColorBrush(global::Windows.UI.Color.FromArgb(255, 0x0B, 0x3D, 0x91));
+#endif
+		});
+
+		// 3. Week 9, the Editor (new this week: the intake notes, UC2). It
+		//    gets the same look as the Entry fields on both platforms: on
+		//    Android the native EditText's underline is replaced by the
+		//    rounded box, and text starts at the top of the multi-line field
+		//    (Android centres it vertically by default); on Windows the native
+		//    TextBox gets the rounder corners and the navy selection.
+		EditorHandler.Mapper.AppendToMapping(nameof(IView.Background), (handler, editor) =>
+		{
+#if ANDROID
+			handler.PlatformView.Background = RoundedBox(handler.PlatformView.Context!, editor.Background);
+			handler.PlatformView.Gravity = Android.Views.GravityFlags.Top | Android.Views.GravityFlags.Start;
+#elif WINDOWS
 			handler.PlatformView.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(8);
 			handler.PlatformView.SelectionHighlightColor =
 				new Microsoft.UI.Xaml.Media.SolidColorBrush(global::Windows.UI.Color.FromArgb(255, 0x0B, 0x3D, 0x91));
