@@ -55,6 +55,8 @@
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B3D91" BaseSize="128,128" />
 		<MauiImage Include="Resources\Images\*" />
 		<MauiFont Include="Resources\Fonts\*" />
+		<!-- Week 9: raw files read at run time (the branch list, UC6). -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>

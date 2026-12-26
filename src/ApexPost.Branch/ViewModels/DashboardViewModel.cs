@@ -72,6 +72,10 @@ public sealed partial class DashboardViewModel : ViewModelBase
 	[RelayCommand]
 	private static Task GoToDispatchBagAsync() => Shell.Current.GoToAsync(Routes.DispatchBag);
 
+	// The branch finder (UC6), also pushed on top of the dashboard.
+	[RelayCommand]
+	private static Task GoToBranchFinderAsync() => Shell.Current.GoToAsync(Routes.BranchFinder);
+
 	private async Task<string> CountAsync(ShipmentStatus? status) =>
 		(await dataService.ListShipmentsAsync(1, 1, status, city: null)).TotalCount.ToString(CultureInfo.CurrentCulture);
 }

@@ -49,6 +49,10 @@ public static class MauiProgram
 		builder.Services.AddTransient<BagSummaryViewModel>();
 		builder.Services.AddTransient<IntakePage>();
 		builder.Services.AddTransient<IntakeViewModel>();
+		builder.Services.AddTransient<BranchFinderPage>();
+		builder.Services.AddTransient<BranchFinderViewModel>();
+		builder.Services.AddTransient<BranchDetailsPage>();
+		builder.Services.AddTransient<BranchDetailsViewModel>();
 
 		HandlerCustomizations.Apply();
 

@@ -19,6 +19,8 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute(Routes.DispatchBag, typeof(DispatchBagPage));
 		Routing.RegisterRoute(Routes.BagSummary, typeof(BagSummaryPage));
 		Routing.RegisterRoute(Routes.Intake, typeof(IntakePage));
+		Routing.RegisterRoute(Routes.BranchFinder, typeof(BranchFinderPage));
+		Routing.RegisterRoute(Routes.BranchDetails, typeof(BranchDetailsPage));
 	}
 
 	public AppShell(StaffTokenResponse staff)

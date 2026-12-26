@@ -13,6 +13,11 @@ public static class Routes
 	public const string DispatchBag = "dispatch-bag";
 	public const string BagSummary = "bag-summary";
 	public const string Intake = "intake";
+	public const string BranchFinder = "branch-finder";
+	public const string BranchDetails = "branch-details";
+
+	// Query parameter of the branch details: the branch's ID, such as BR-PUN-01.
+	public const string BranchId = "branchId";
 
 	// Navigation parameter of the bag summary: the closed DispatchBag object
 	// itself, passed with ShellNavigationQueryParameters (UC3, decision D6).
@@ -51,6 +56,10 @@ public static class Routes
 	// intake?trackingNumber=APX-12345678: receive the parcel at the counter (UC2).
 	public static string IntakeFor(string trackingNumber) =>
 		$"{Intake}?{TrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
+
+	// branch-details?branchId=BR-PUN-01 (UC6).
+	public static string BranchDetailsFor(string branchId) =>
+		$"{BranchDetails}?{BranchId}={Uri.EscapeDataString(branchId)}";
 
 	// shipment-edit?newTrackingNumber=APX-12345678: create, pre-filled.
 	public static string NewShipmentFor(string trackingNumber) =>
