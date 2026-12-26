@@ -5,13 +5,23 @@
      Style="{StaticResource ...}".
      BasedOn: an explicit style starts from another style and changes only what
      differs, such as TitleLabelStyle from BaseLabelStyle.
-     Theme colours use {DynamicResource}, so they follow a theme switch at
-     runtime; fixed colours use {StaticResource}.
+     Static vs dynamic: theme colours use {DynamicResource}, so they follow a
+     theme switch at runtime; fixed values (brand colours, spacing, sizes,
+     corner radii) use {StaticResource}, resolved once when the XAML loads.
+     {AppThemeBinding} picks a light or dark value directly from the theme in
+     use, without a dictionary key.
      OnPlatform and OnIdiom give Android and Windows, and phones and desktops,
      different values from one style. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Fixed values, the same in both themes: always {StaticResource}. -->
+    <x:Double x:Key="SpacingSmall">8</x:Double>
+    <x:Double x:Key="SpacingMedium">12</x:Double>
+    <x:Double x:Key="TouchTargetHeight">44</x:Double>
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <x:Int32 x:Key="PillCornerRadius">20</x:Int32>
 
     <!-- Pages -->
     <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
@@ -83,7 +93,7 @@
         <Setter Property="TextColor" Value="{StaticResource White}" />
         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
         <Setter Property="Padding" Value="16,10" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetHeight}" />
         <!-- Platform styling: pill-shaped buttons on Android, the squarer
              Fluent look on Windows. -->
         <Setter Property="CornerRadius">
@@ -138,7 +148,7 @@
     <Style x:Key="BottomBarItemStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{DynamicResource SecondaryTextColor}" />
-        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}" />
         <Setter Property="Padding" Value="8,8" />
         <Setter Property="FontSize" Value="13" />
     </Style>
@@ -148,6 +158,13 @@
         <Setter Property="TextColor" Value="{StaticResource White}" />
     </Style>
 
+    <!-- The bar's global Scan action: an action, not a page, so it is never
+         "active"; the brand yellow makes it stand out in both themes. -->
+    <Style x:Key="BottomBarScanItemStyle" TargetType="Button" BasedOn="{StaticResource BottomBarItemStyle}">
+        <Setter Property="BackgroundColor" Value="{StaticResource Secondary}" />
+        <Setter Property="TextColor" Value="{StaticResource Black}" />
+    </Style>
+
     <!-- Inputs -->
     <Style TargetType="Entry">
         <Setter Property="FontFamily" Value="OpenSansRegular" />
@@ -155,7 +172,7 @@
         <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
         <Setter Property="PlaceholderColor" Value="{DynamicResource SecondaryTextColor}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource InputBackgroundColor}" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetHeight}" />
     </Style>
 
     <Style TargetType="Picker">
@@ -164,11 +181,14 @@
         <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
         <Setter Property="TitleColor" Value="{DynamicResource SecondaryTextColor}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource InputBackgroundColor}" />
-        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetHeight}" />
     </Style>
 
+    <!-- AppThemeBinding: the busy spinner is ApexPost navy on the light theme
+         and ApexPost yellow on the dark theme, chosen from the theme in use
+         (the device's theme in System mode). -->
     <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{DynamicResource AccentColor}" />
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource Secondary}}" />
     </Style>
 
     <!-- Cards: dashboard statistics, list items and detail panels. -->
@@ -177,7 +197,49 @@
         <Setter Property="Stroke" Value="{DynamicResource BorderColor}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="Padding" Value="16" />
+        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+    </Style>
+
+    <!-- Week 9, scanner: the frame over the camera preview that the label is
+         lined up in. Its stroke and fill flash green or red after a scan
+         (DataTriggers on the page). Fixed colours: the preview is always dark. -->
+    <Style x:Key="ScanFrameStyle" TargetType="Border">
+        <Setter Property="WidthRequest" Value="260" />
+        <Setter Property="HeightRequest" Value="180" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{StaticResource White}" />
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+    </Style>
+
+    <!-- Week 9, shipment label (UC4): a white sheet with black print in both
+         themes, as a paper label must be to scan well. Platform-specific
+         (OnPlatform): on Android it is a card raised by a shadow; on Windows,
+         where the label is printed, it has a dashed cutting line instead. -->
+    <Style x:Key="LabelSheetStyle" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource White}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 4" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Stroke" Value="{StaticResource Black}" />
+        <Setter Property="StrokeThickness" Value="{OnPlatform Android=0, WinUI=1}" />
+        <Setter Property="StrokeDashArray">
+            <Setter.Value>
+                <OnPlatform x:TypeArguments="DoubleCollection">
+                    <On Platform="WinUI" Value="6,4" />
+                </OnPlatform>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <OnPlatform x:TypeArguments="Shadow">
+                    <On Platform="Android">
+                        <Shadow Brush="{StaticResource Black}" Opacity="0.25" Radius="8" Offset="0,3" />
+                    </On>
+                </OnPlatform>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- A small coloured status badge; the page binds its BackgroundColor to

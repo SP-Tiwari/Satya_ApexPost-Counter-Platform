@@ -10,17 +10,22 @@
      below the content. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.ShipmentsPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
-    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:DataType="vm:ShipmentsViewModel"
     Title="Shipments">
 
     <!-- Each time the page appears (first visit, back from the details page,
-         or after a save or delete) the ViewModel reloads the list. -->
+         or after a save or delete) the ViewModel reloads the list: the
+         Toolkit's EventToCommandBehavior runs LoadCommand on Appearing. -->
     <ContentPage.Behaviors>
-        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <Grid RowDefinitions="*,Auto">
@@ -46,7 +51,11 @@
                         Placeholder="Tracking number, such as APX-10000001"
                         Keyboard="Plain"
                         ReturnType="Search"
-                        ReturnCommand="{Binding FindCommand}" />
+                        ReturnCommand="{Binding FindCommand}">
+                        <Entry.Behaviors>
+                            <behaviors:TrackingNumberBehavior />
+                        </Entry.Behaviors>
+                    </Entry>
                     <Button Grid.Column="1" Text="Find" Command="{Binding FindCommand}" />
                 </Grid>
 
@@ -66,12 +75,12 @@
                      filled with its status colour by a DataTrigger. -->
                 <FlexLayout Grid.Row="2" Wrap="Wrap" BindableLayout.ItemsSource="{Binding StatusFilters}">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="vm:StatusFilterOption">
                             <Button
                                 Text="{Binding Text, Mode=OneWay}"
                                 BorderColor="{Binding Color, Mode=OneWay}"
                                 Style="{StaticResource ChipButtonStyle}"
-                                Command="{Binding FilterStatusCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}}"
+                                Command="{Binding FilterStatusCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}, x:DataType=vm:ShipmentsViewModel}"
                                 CommandParameter="{Binding .}">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
@@ -95,13 +104,18 @@
                     <Button Text="Retry" IsVisible="{Binding IsNetworkError}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" />
                 </HorizontalStackLayout>
 
-                <!-- An item tap is handled by a command (SelectionChangedCommand). -->
+                <!-- An item tap is handled by a command: the Toolkit's
+                     EventToCommandBehavior runs OpenShipmentCommand on
+                     SelectionChanged, and the ViewModel reads the two-way
+                     bound SelectedShipment. -->
                 <CollectionView
                     Grid.Row="4"
                     ItemsSource="{Binding Shipments}"
                     SelectionMode="Single"
-                    SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
-                    SelectionChangedCommand="{Binding OpenShipmentCommand}">
+                    SelectedItem="{Binding SelectedShipment, Mode=TwoWay}">
+                    <CollectionView.Behaviors>
+                        <toolkit:EventToCommandBehavior EventName="SelectionChanged" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding OpenShipmentCommand}" />
+                    </CollectionView.Behaviors>
                     <CollectionView.EmptyView>
                         <VerticalStackLayout Padding="0,32" Spacing="4" HorizontalOptions="Center">
                             <Label Text="No shipments match these filters." HorizontalOptions="Center" Style="{StaticResource SubtitleLabelStyle}" />
@@ -109,7 +123,7 @@
                         </VerticalStackLayout>
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="client:ShipmentResponse">
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="14,10">
                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
                                     <Label Text="{Binding TrackingNumber, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" />

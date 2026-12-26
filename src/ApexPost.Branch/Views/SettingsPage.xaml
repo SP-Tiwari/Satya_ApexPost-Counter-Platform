@@ -1,27 +1,50 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Settings. BindingContext: SettingsViewModel.
      Layout: a VerticalStackLayout of cards, because the settings simply
-     follow one another; inside the theme card a Grid puts the label on the
-     left and the Switch on the right edge. The floating bottom bar is below. -->
+     follow one another; inside the bag limit card a Grid puts the value on
+     the left and the Stepper on the right edge. The floating bottom bar is
+     below. The theme and the bag limit are two-way bound and saved with
+     Preferences as soon as they change. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:SettingsViewModel"
     Title="Settings">
 
     <Grid RowDefinitions="*,Auto">
         <ScrollView>
-            <VerticalStackLayout Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}" Spacing="12" MaximumWidthRequest="640" HorizontalOptions="Fill">
+            <VerticalStackLayout Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}" Spacing="{StaticResource SpacingMedium}" MaximumWidthRequest="640" HorizontalOptions="Fill">
                 <Label Text="Settings" Style="{StaticResource TitleLabelStyle}" />
 
                 <Border Style="{StaticResource CardBorderStyle}">
-                    <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                        <Label Text="Theme" Style="{StaticResource SubtitleLabelStyle}" />
+                        <Picker
+                            Title="{OnPlatform Android='Theme', WinUI=''}"
+                            ItemsSource="{Binding ThemeOptions}"
+                            SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                            ItemDisplayBinding="{Binding Text, x:DataType=vm:ThemeOption}" />
+                        <Label Text="System follows the device's light or dark setting, also while the app is open. Remembered on this device." Style="{StaticResource CaptionLabelStyle}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMedium}">
                         <VerticalStackLayout>
-                            <Label Text="Dark theme" Style="{StaticResource SubtitleLabelStyle}" />
-                            <Label Text="Switches every screen at once" Style="{StaticResource CaptionLabelStyle}" />
+                            <Label Text="Dispatch bag limit" Style="{StaticResource SubtitleLabelStyle}" />
+                            <Label Text="{Binding BagLimit, StringFormat='{0} parcels per bag', Mode=OneWay}" />
+                            <Label Text="Used by the dispatch bag scanner. Remembered on this device." Style="{StaticResource CaptionLabelStyle}" />
                         </VerticalStackLayout>
-                        <Switch Grid.Column="1" IsToggled="{Binding IsDarkTheme, Mode=TwoWay}" OnColor="{DynamicResource AccentColor}" VerticalOptions="Center" />
+                        <Stepper
+                            Grid.Column="1"
+                            VerticalOptions="Center"
+                            Increment="1"
+                            Minimum="{Binding MinimumBagLimit, Mode=OneTime}"
+                            Maximum="{Binding MaximumBagLimit, Mode=OneTime}"
+                            Value="{Binding BagLimit, Mode=TwoWay}" />
                     </Grid>
                 </Border>
 
@@ -29,12 +52,12 @@
                     <VerticalStackLayout Spacing="2">
                         <Label Text="API address in use" Style="{StaticResource SubtitleLabelStyle}" />
                         <Label Text="{Binding ApiAddress, Mode=OneWay}" />
-                        <Label Text="Set per platform in ApiEndpoints.cs: Windows uses HTTPS on localhost, the Android emulator uses HTTP on 10.0.2.2." Style="{StaticResource CaptionLabelStyle}" />
+                        <Label Text="Set per platform in ApiEndpoints.cs: Windows uses HTTPS on localhost; Android uses HTTP on 127.0.0.1, forwarded to the PC over USB by adb reverse." Style="{StaticResource CaptionLabelStyle}" />
                     </VerticalStackLayout>
                 </Border>
 
                 <Border Style="{StaticResource CardBorderStyle}">
-                    <VerticalStackLayout Spacing="8">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
                         <Label Text="Signed in as" Style="{StaticResource SubtitleLabelStyle}" />
                         <Label Text="{Binding StaffText, Mode=OneWay}" />
                         <Label Text="{Binding RoleText, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />

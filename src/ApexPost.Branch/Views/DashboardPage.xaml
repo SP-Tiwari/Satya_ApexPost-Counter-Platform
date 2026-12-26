@@ -8,17 +8,22 @@
      holds no CollectionView), and the floating bottom bar below it. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.DashboardPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:markup="clr-namespace:ApexPost.Branch.MarkupExtensions"
-    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:DashboardViewModel"
     Title="Dashboard">
 
     <!-- Each time the page appears, the ViewModel reloads the counts, so they
-         are current after a shipment is created or deleted. -->
+         are current after a shipment is created or deleted. The Toolkit's
+         EventToCommandBehavior turns the page's Appearing event into
+         LoadCommand, so no code-behind is needed. -->
     <ContentPage.Behaviors>
-        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <ContentPage.ToolbarItems>

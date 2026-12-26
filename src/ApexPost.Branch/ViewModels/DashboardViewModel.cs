@@ -1,59 +1,49 @@
 using System.Globalization;
 using ApexPost.Branch.Data;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Client;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 // Dashboard screen: the four statistic cards and the quick actions.
-public sealed class DashboardViewModel : ViewModelBase
+public sealed partial class DashboardViewModel : ViewModelBase
 {
 	private const string NotLoaded = "–";
 
 	private readonly IShipmentDataService dataService;
-	private string allCount = NotLoaded;
-	private string inTransitCount = NotLoaded;
-	private string deliveredCount = NotLoaded;
-	private string failedCount = NotLoaded;
 
-	public DashboardViewModel(IShipmentDataService dataService, StaffTokenResponse staff)
+	public DashboardViewModel(IShipmentDataService dataService, StaffSession session)
 	{
 		this.dataService = dataService;
+		var staff = session.Current;
 		Greeting = $"Hello, {staff.Name}";
 		RoleText = staff.Role == "Admin"
 			? $"{staff.StaffId} · Administrator: can create, edit and delete shipments"
 			: $"{staff.StaffId} · Read-only: can view shipments";
-
-		LoadCommand = new AsyncRelayCommand(LoadAsync);
-		// Quick actions go to the flyout routes with absolute Shell routes.
-		GoToShipmentsCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//shipments"));
-		GoToNewShipmentCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//newshipment"));
-		GoToSettingsCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//settings"));
+		AllCount = InTransitCount = DeliveredCount = FailedCount = NotLoaded;
 	}
 
 	public string Greeting { get; }
 
 	public string RoleText { get; }
 
-	public string AllCount { get => allCount; private set => SetProperty(ref allCount, value); }
+	[ObservableProperty]
+	public partial string AllCount { get; private set; }
 
-	public string InTransitCount { get => inTransitCount; private set => SetProperty(ref inTransitCount, value); }
+	[ObservableProperty]
+	public partial string InTransitCount { get; private set; }
 
-	public string DeliveredCount { get => deliveredCount; private set => SetProperty(ref deliveredCount, value); }
+	[ObservableProperty]
+	public partial string DeliveredCount { get; private set; }
 
-	public string FailedCount { get => failedCount; private set => SetProperty(ref failedCount, value); }
-
-	public AsyncRelayCommand LoadCommand { get; }
-
-	public AsyncRelayCommand GoToShipmentsCommand { get; }
-
-	public AsyncRelayCommand GoToNewShipmentCommand { get; }
-
-	public AsyncRelayCommand GoToSettingsCommand { get; }
+	[ObservableProperty]
+	public partial string FailedCount { get; private set; }
 
 	// Each card is the totalCount of GET /api/v2/shipments with a status
 	// filter and one item per page; the API has no summary endpoint and no
 	// creation date, so "All shipments" replaces "Shipments today".
+	[RelayCommand]
 	private Task LoadAsync() => RunAsync(async () =>
 	{
 		var counts = await Task.WhenAll(
@@ -66,6 +56,16 @@ public sealed class DashboardViewModel : ViewModelBase
 		DeliveredCount = counts[2];
 		FailedCount = counts[3];
 	});
+
+	// Quick actions go to the flyout routes with absolute Shell routes.
+	[RelayCommand]
+	private static Task GoToShipmentsAsync() => Shell.Current.GoToAsync("//shipments");
+
+	[RelayCommand]
+	private static Task GoToNewShipmentAsync() => Shell.Current.GoToAsync("//newshipment");
+
+	[RelayCommand]
+	private static Task GoToSettingsAsync() => Shell.Current.GoToAsync("//settings");
 
 	private async Task<string> CountAsync(ShipmentStatus? status) =>
 		(await dataService.ListShipmentsAsync(1, 1, status, city: null)).TotalCount.ToString(CultureInfo.CurrentCulture);

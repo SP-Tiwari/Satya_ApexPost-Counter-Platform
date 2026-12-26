@@ -39,8 +39,13 @@
     </Application>
   </Applications>
 
+  <!-- Week 9: the camera capability is declared, as the assignment asks. The
+       app does not scan with the camera on Windows (decision D8: manual
+       entry instead). The app runs unpackaged (WindowsPackageType None), so
+       this manifest applies only to a packaged build. -->
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="webcam" />
   </Capabilities>
 
 </Package>

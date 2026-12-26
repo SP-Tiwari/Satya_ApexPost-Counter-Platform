@@ -1,23 +1,26 @@
-using ApexPost.Branch.Data;
-using ApexPost.Branch.ViewModels;
 using ApexPost.Branch.Views;
 using ApexPost.Client;
 
 namespace ApexPost.Branch;
 
-// Sets the flyout header's BindingContext and gives each flyout page its
-// ViewModel, built with the one data service (no DI container, no route
-// registration). Each page is created the first time its item is opened.
+// The app's Shell. Its BindingContext is the signed-in member of staff, shown
+// in the flyout header. The flyout pages are created by the Shell through the
+// service container (ContentTemplate in AppShell.xaml), as are the pages of
+// the registered routes below.
 public partial class AppShell : Shell
 {
-	public AppShell(IShipmentDataService dataService, StaffTokenResponse staff)
+	// Routes are global, so they are registered once, however many times a
+	// new Shell is created by signing in again.
+	static AppShell()
+	{
+		Routing.RegisterRoute(Routes.ShipmentDetails, typeof(ShipmentDetailsPage));
+		Routing.RegisterRoute(Routes.ShipmentEdit, typeof(ShipmentEditPage));
+		Routing.RegisterRoute(Routes.Scanner, typeof(ScannerPage));
+	}
+
+	public AppShell(StaffTokenResponse staff)
 	{
 		InitializeComponent();
-		FlyoutHeaderGrid.BindingContext = staff;
-
-		DashboardContent.ContentTemplate = new DataTemplate(() => new DashboardPage(new DashboardViewModel(dataService, staff)));
-		ShipmentsContent.ContentTemplate = new DataTemplate(() => new ShipmentsPage(new ShipmentsViewModel(dataService)));
-		NewShipmentContent.ContentTemplate = new DataTemplate(() => new ShipmentEditPage(new ShipmentEditViewModel(dataService, shipment: null)));
-		SettingsContent.ContentTemplate = new DataTemplate(() => new SettingsPage(new SettingsViewModel(staff)));
+		BindingContext = staff;
 	}
 }

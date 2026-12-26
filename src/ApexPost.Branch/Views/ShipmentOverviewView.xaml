@@ -8,7 +8,9 @@
     x:Class="ApexPost.Branch.Views.ShipmentOverviewView"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:ApexPost.Branch.Controls">
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:ShipmentDetailsViewModel">
     <ScrollView>
         <Border Style="{StaticResource CardBorderStyle}" VerticalOptions="Start">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{OnIdiom Phone=16, Desktop=32, Default=16}" RowSpacing="12">

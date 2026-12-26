@@ -4,19 +4,27 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
-    xmlns:themes="clr-namespace:ApexPost.Branch.Resources.Themes">
+    xmlns:themes="clr-namespace:ApexPost.Branch.Resources.Themes"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
-                <!-- The starting theme; App.ApplyTheme replaces it at runtime. -->
+                <!-- The starting theme; App replaces it with the theme in use
+                     (Light, Dark or the device's theme in System mode). -->
                 <themes:LightTheme />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <converters:StatusToColorConverter x:Key="StatusToColor" />
             <converters:EnumToTextConverter x:Key="EnumToText" />
-            <converters:IsNotEmptyConverter x:Key="IsNotEmpty" />
+            <!-- CommunityToolkit.Maui converters: true when a text has
+                 content (shows a message label only when there is a message),
+                 the opposite of a bool, and true when a value is set (shows a
+                 notice only while there is something to report). -->
+            <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="IsNotEmpty" />
+            <toolkit:InvertedBoolConverter x:Key="InvertedBool" />
+            <toolkit:IsNotNullConverter x:Key="IsNotNull" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

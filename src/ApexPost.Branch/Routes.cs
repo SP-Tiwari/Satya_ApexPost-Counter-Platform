@@ -1,0 +1,47 @@
+namespace ApexPost.Branch;
+
+// The Shell routes registered with Routing.RegisterRoute (see AppShell), and
+// the query parameter names they take. ViewModels navigate with these URIs
+// (Shell.Current.GoToAsync), never by creating a page. The flyout routes
+// ("//dashboard", "//shipments", "//newshipment", "//settings") are the
+// FlyoutItem routes in AppShell.xaml.
+public static class Routes
+{
+	public const string ShipmentDetails = "shipment-details";
+	public const string ShipmentEdit = "shipment-edit";
+	public const string Scanner = "scanner";
+
+	// Query parameter: the shipment's tracking number, such as APX-12345678.
+	public const string TrackingNumber = "trackingNumber";
+
+	// Query parameter of the edit page in create mode: the tracking number to
+	// pre-fill, when a scanned label has no shipment yet (UC1).
+	public const string NewTrackingNumber = "newTrackingNumber";
+
+	// Query parameter of the scanner: why it was opened. One scanner page
+	// serves every purpose and returns what it read to the page that opened
+	// it, with GoToAsync("..", parameters).
+	public const string Purpose = "purpose";
+
+	// Purpose: find a shipment by its label (the global Scan action, UC1).
+	public const string PurposeFind = "find";
+
+	// The scanner's result parameter: the tracking number it read.
+	public const string ScannedValue = "scannedValue";
+
+	// The global Scan action: the Shipments list, with the scanner on top of
+	// it, so the scanned value returns to the list, which finds the shipment.
+	public const string ScanToFind = $"//shipments/{Scanner}?{Purpose}={PurposeFind}";
+
+	// shipment-details?trackingNumber=APX-12345678
+	public static string ShipmentDetailsFor(string trackingNumber) =>
+		$"{ShipmentDetails}?{TrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
+
+	// shipment-edit?trackingNumber=APX-12345678
+	public static string ShipmentEditFor(string trackingNumber) =>
+		$"{ShipmentEdit}?{TrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
+
+	// shipment-edit?newTrackingNumber=APX-12345678: create, pre-filled.
+	public static string NewShipmentFor(string trackingNumber) =>
+		$"{ShipmentEdit}?{NewTrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
+}

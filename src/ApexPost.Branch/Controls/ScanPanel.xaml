@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The scan panel, shared by the find scanner (UC1) and the dispatch bag
+     (UC3). BindingContext: a ScanSession (set by the page that hosts it).
+     Layout: a VerticalStackLayout, because the parts follow one another: the
+     camera area, the status text, the permission notice and manual entry.
+     The camera area is a Grid whose children share one cell, so the overlay
+     frame and the torch button sit on top of the camera preview. The preview
+     itself is added by the code-behind on Android only (decision D8: no
+     camera on Windows). -->
+<ContentView
+    x:Class="ApexPost.Branch.Controls.ScanPanel"
+    x:Name="Panel"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:ScanSession">
+
+    <ContentView.Resources>
+        <!-- CommunityToolkit.Maui converter: the torch button's text from IsTorchOn. -->
+        <toolkit:BoolToObjectConverter x:Key="TorchText" x:TypeArguments="x:String" TrueObject="Torch off" FalseObject="Torch on" />
+    </ContentView.Resources>
+
+    <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
+        <!-- Camera preview with the overlay frame (Android, camera allowed). -->
+        <Grid x:Name="CameraHost" HeightRequest="{Binding CameraHeight, Source={x:Reference Panel}, x:DataType=controls:ScanPanel}" IsVisible="{Binding IsCameraReady}" BackgroundColor="{StaticResource Black}">
+            <Border Style="{StaticResource ScanFrameStyle}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding Feedback}" Value="{x:Static vm:ScanFeedback.Accepted}">
+                        <Setter Property="Stroke" Value="{StaticResource StatusDeliveredColor}" />
+                        <Setter Property="BackgroundColor" Value="#3316A34A" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding Feedback}" Value="{x:Static vm:ScanFeedback.Rejected}">
+                        <Setter Property="Stroke" Value="{StaticResource ErrorColor}" />
+                        <Setter Property="BackgroundColor" Value="#33DC2626" />
+                    </DataTrigger>
+                </Border.Triggers>
+            </Border>
+            <Button
+                Text="{Binding IsTorchOn, Converter={StaticResource TorchText}}"
+                Command="{Binding ToggleTorchCommand}"
+                Style="{StaticResource SecondaryButtonStyle}"
+                BackgroundColor="{StaticResource White}"
+                HorizontalOptions="End"
+                VerticalOptions="Start"
+                Margin="12" />
+        </Grid>
+
+        <!-- The status line; it also flashes green or red with the result,
+             which is the feedback on Windows, where there is no camera frame. -->
+        <Label Text="{Binding StatusText, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" FontSize="15">
+            <Label.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding Feedback}" Value="{x:Static vm:ScanFeedback.Accepted}">
+                    <Setter Property="TextColor" Value="{StaticResource StatusDeliveredColor}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Label" Binding="{Binding Feedback}" Value="{x:Static vm:ScanFeedback.Rejected}">
+                    <Setter Property="TextColor" Value="{StaticResource ErrorColor}" />
+                </DataTrigger>
+            </Label.Triggers>
+        </Label>
+
+        <!-- Camera access refused: Try again (refused once) and Open settings. -->
+        <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}" IsVisible="{Binding Refusal, Converter={StaticResource IsNotNull}}">
+            <Button Text="Try again" Command="{Binding RetryPermissionCommand}" IsVisible="{Binding CanAskAgain}" />
+            <Button Text="Open settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" />
+        </HorizontalStackLayout>
+
+        <Border Style="{StaticResource CardBorderStyle}">
+            <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                <Label Text="Manual entry" Style="{StaticResource SubtitleLabelStyle}" />
+                <Label Text="Enter the tracking number from the label, such as APX-12345678." Style="{StaticResource CaptionLabelStyle}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSmall}">
+                    <Entry
+                        Text="{Binding ManualEntry, Mode=TwoWay}"
+                        Placeholder="APX-12345678"
+                        Keyboard="Plain"
+                        IsSpellCheckEnabled="False"
+                        IsTextPredictionEnabled="False"
+                        ReturnType="Go"
+                        ReturnCommand="{Binding UseManualEntryCommand}">
+                        <Entry.Behaviors>
+                            <behaviors:TrackingNumberBehavior />
+                        </Entry.Behaviors>
+                    </Entry>
+                    <Button Grid.Column="1" Text="{Binding EntryButtonText, Source={x:Reference Panel}, x:DataType=controls:ScanPanel}" Command="{Binding UseManualEntryCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

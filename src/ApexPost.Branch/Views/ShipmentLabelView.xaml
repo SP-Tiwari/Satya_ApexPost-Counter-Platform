@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The details page's "Label" content (UC4): a printable shipment label with
+     the tracking number, the recipient's city and the weight, a QR code and a
+     Code 128 barcode of the tracking number, drawn as images by
+     ZXing.Net.Maui (decision D1, see Data/LabelImages.cs). Both codes are
+     large enough to scan from another device's screen or from paper, which
+     is how the scanner (UC1, UC3) is tested with real labels.
+     Layout: a ScrollView (the label is taller than a small phone screen) with
+     the label sheet centred; the sheet is a VerticalStackLayout, because its
+     lines follow one another, with a two-column Grid for city and weight.
+     The sheet stays white with black print in the dark theme too
+     (LabelSheetStyle): a barcode needs dark bars on a light background.
+     BindingContext: the details page's ShipmentDetailsViewModel (inherited
+     from the content host). -->
+<ContentView
+    x:Class="ApexPost.Branch.Views.ShipmentLabelView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:ShipmentDetailsViewModel">
+    <ScrollView>
+        <VerticalStackLayout Spacing="{StaticResource SpacingMedium}" HorizontalOptions="Center" Padding="0,4,0,16">
+            <Border Style="{StaticResource LabelSheetStyle}" WidthRequest="360">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                    <Label Text="ApexPost" TextColor="{StaticResource Primary}" FontFamily="OpenSansSemibold" FontSize="16" />
+                    <Label Text="{Binding TrackingNumber, Mode=OneWay}" TextColor="{StaticResource Black}" FontFamily="OpenSansSemibold" FontSize="26" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding Shipment.Recipient.City, StringFormat='To {0}', Mode=OneWay}" TextColor="{StaticResource Black}" FontSize="16" />
+                        <Label Grid.Column="1" Text="{Binding Shipment.WeightKg, StringFormat='{0:F2} kg', Mode=OneWay}" TextColor="{StaticResource Black}" FontSize="16" />
+                    </Grid>
+                    <Image
+                        Source="{Binding QrCodeImage, Mode=OneWay}"
+                        WidthRequest="200"
+                        HeightRequest="200"
+                        Margin="0,8,0,0"
+                        HorizontalOptions="Center" />
+                    <Image
+                        Source="{Binding BarcodeImage, Mode=OneWay}"
+                        WidthRequest="320"
+                        HeightRequest="96"
+                        Margin="0,8,0,0"
+                        HorizontalOptions="Center" />
+                    <Label Text="{Binding TrackingNumber, Mode=OneWay}" TextColor="{StaticResource Black}" FontSize="14" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+            <Label
+                Text="Scan the QR code or the barcode with the Scan action or the dispatch bag scanner."
+                Style="{StaticResource CaptionLabelStyle}"
+                HorizontalTextAlignment="Center"
+                MaximumWidthRequest="360" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>
