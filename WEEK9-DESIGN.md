@@ -19,6 +19,7 @@ The app is still a client of the live ApexPost API through the Week 4 typed clie
 11. [API gaps](#11-api-gaps)
 12. [Verification log](#12-verification-log)
 13. [Evidence](#13-evidence)
+14. [Submission checklist](#14-submission-checklist)
 
 ## 1. Status by requirement
 
@@ -27,19 +28,19 @@ Each column is recorded separately: code written is not the same as built, and b
 | Requirement | Where | Implemented | Built (Android + Windows, 0 warnings) | Runtime tested | Device | Evidence |
 |---|---|---|---|---|---|---|
 | A1 `x:DataType` everywhere, XC0022/XC0025 as errors | every file in `Views/`, `Controls/`, `AppShell.xaml`; [ApexPost.Branch.csproj](src/ApexPost.Branch/ApexPost.Branch.csproj) | Yes | Yes | n/a (build-time check) | n/a | [build log](docs/week9/logs/build-week9-clean.txt) |
-| A2 Two-way binding (forms, Settings) | `ShipmentEditPage`, `SignInPage`, `ShipmentsPage`, `SettingsPage`, `ScannerPage` | Yes (intake and import screens: M2/M3) | Yes | Windows | Pending | Pending |
-| A4 Toolkit converters | [App.xaml](src/ApexPost.Branch/App.xaml) | Yes (2) | Yes | Windows | Pending | — |
-| B1 Routes registered | [AppShell.xaml.cs](src/ApexPost.Branch/AppShell.xaml.cs) | 3 of 10 (the rest arrive with their pages in M2/M3) | Yes | Windows | Pending | — |
+| A2 Two-way binding (forms, Settings, intake, import) | `ShipmentEditPage`, `SignInPage`, `ShipmentsPage`, `SettingsPage`, `ScanPanel` (manual entry), `IntakePage` (condition, notes), `BranchFinderPage` (city); the import screen has no input field besides the file picker | Yes | Yes | Windows | Pending | Pending |
+| A4 Toolkit converters | `IsStringNotNullOrWhiteSpaceConverter`, `InvertedBoolConverter`, `IsNotNullConverter` ([App.xaml](src/ApexPost.Branch/App.xaml)); `BoolToObjectConverter` (`ScanPanel`, `DayReportPage`) | Yes (4) | Yes | Windows | Pending | — |
+| B1 Routes registered | [AppShell.xaml.cs](src/ApexPost.Branch/AppShell.xaml.cs): `shipment-details`, `shipment-edit`, `scanner`, `intake`, `dispatch-bag`, `bag-summary`, `csv-import`, `branch-finder`, `day-report`, `label`, and `branch-details` | Yes: all 10 routes the brief lists, plus `branch-details` | Yes | Windows | Pending | — |
 | B2 Simple query parameters | `shipment-details?trackingNumber=`, `shipment-edit?trackingNumber=`, `shipment-edit?newTrackingNumber=`, `scanner?purpose=` | Yes | Yes | Windows | Pending | Pending |
-| B4 Result returned with `GoToAsync("..", parameters)` | `ScannerViewModel` → `ShipmentsViewModel` | Yes (purpose `find`) | Yes | Windows | Pending | Pending |
-| B5 `IQueryAttributable`; ViewModels never reach into pages | `ShipmentDetailsViewModel`, `ShipmentEditViewModel`, `ScannerViewModel`, `ShipmentsViewModel` | Yes | Yes | Windows | Pending | — |
+| B4 Result returned with `GoToAsync("..", parameters)` | `ScannerViewModel` → `ShipmentsViewModel` | Yes, for `scanner?purpose=find`. **Not** for the brief's other examples, `scanner?purpose=bag` and `scanner?purpose=intake`: the reason is in §5, "Scanner purposes not reused" | Yes | Windows | Pending | Pending |
+| B5 `IQueryAttributable`; ViewModels never reach into pages | `ShipmentDetailsViewModel`, `ShipmentEditViewModel`, `ScannerViewModel`, `ShipmentsViewModel`, `BagSummaryViewModel`, `IntakeViewModel`, `BranchDetailsViewModel`, `LabelViewModel` | Yes | Yes | Windows | Pending | — |
 | B6 Relative routes | `..` (save, cancel, scanner), `../..` (after delete), `../shipment-details?...` (after a create from a scan) | Yes | Yes | Windows | Pending | — |
 | B7 Flyout and bottom bar kept; global Scan | [BottomBar.xaml](src/ApexPost.Branch/Controls/BottomBar.xaml) | Yes | Yes | Windows | Pending | Pending |
 | C1 `ObservableObject`, `[ObservableProperty]` | all ViewModels | Yes | Yes | Windows (see §12) | Pending | — |
-| C2 `[RelayCommand]`, CanExecute, `[NotifyCanExecuteChangedFor]`, `AllowConcurrentExecutions = false` | all ViewModels | Yes (CSV cancellation: M3) | Yes | Windows | Pending | — |
-| C3 `[NotifyPropertyChangedFor]` | `ShipmentsViewModel`, `ShipmentEditViewModel`, `ScannerViewModel` | Yes | Yes | Windows | Pending | — |
+| C2 `[RelayCommand]`, CanExecute, `[NotifyCanExecuteChangedFor]`, `AllowConcurrentExecutions = false` | all ViewModels | Yes | Yes | Windows | Pending | — |
+| C3 `[NotifyPropertyChangedFor]` | `ShipmentsViewModel`, `ShipmentEditViewModel`, `ScannerViewModel`, `ScanSession`, `ShipmentDetailsViewModel`, `DispatchBagViewModel`, `IntakeViewModel`, `BagSummaryViewModel`, `CsvImportViewModel` | Yes | Yes | Windows | Pending | — |
 | C4 Hand-written MVVM classes removed | `Mvvm/` deleted (in Git history) | Yes | Yes | n/a | n/a | — |
-| C5 `EventToCommandBehavior` | Appearing on 4 pages; `SelectionChanged` on the shipments list | Yes | Yes | Windows | Pending | — |
+| C5 `EventToCommandBehavior` | `Appearing` on Dashboard, Shipments, Details, Edit, Scanner, Dispatch bag, Label, Branch finder, Branch details and End-of-day report; `Disappearing` on Scanner, Dispatch bag and Intake; `SelectionChanged` on the shipments list | Yes | Yes | Windows | Pending | — |
 | E1 Separate dictionaries merged in App.xaml | `Resources/Styles/Colors.xaml`, `Styles.xaml`, `Resources/Themes/LightTheme.xaml`, `DarkTheme.xaml` | Yes (since Weeks 7–8) | Yes | Windows | Pending | — |
 | E2 Static vs dynamic | [Styles.xaml](src/ApexPost.Branch/Resources/Styles/Styles.xaml) | Yes | Yes | n/a | n/a | — |
 | E3 Implicit, `BasedOn` and `AppThemeBinding` | Styles.xaml | Yes | Yes | Windows | Pending | — |
@@ -47,10 +48,10 @@ Each column is recorded separately: code written is not the same as built, and b
 | Phone connection over USB | [ApiEndpoints.cs](src/ApexPost.Branch/ApiEndpoints.cs), `network_security_config.xml` | Yes | Yes | Pending | Blocked (§10) | — |
 | UC1 Scan to find: found → details by route; not found → "Create shipment" pre-filled by a query parameter; manual entry | `ScannerViewModel`, `ShipmentsViewModel`, `ShipmentEditViewModel` | Yes | Yes | Windows (manual entry, see §12) | Pending | Windows screenshots; Android pending |
 | UC1 camera preview, overlay frame, torch, Android camera permission flow | `ScannerPage` (+ code-behind), `DevicePermissions` | Yes | Yes | n/a on Windows (D8) | Pending | Android pending |
-| UC4 Label: QR and Code 128, tracking number, city, weight | `ShipmentLabelView`, `LabelImages` | Yes | Yes | Windows (both codes decoded, light and dark) | Pending | Windows screenshots; Android pending |
+| UC4 Label: QR and Code 128, tracking number, city, weight, on its own page (route `label`) | `LabelPage`, `LabelViewModel`, `LabelImages` | Yes | Yes | Windows (opened by route; both codes decoded, light and dark) | Pending | Windows screenshots; Android pending |
 | F Scan feedback: colour flash; vibration on Android | `ScannerViewModel`, `ScannerPage` | Yes | Yes | n/a on Windows (no camera); manual entry has no flash | Pending | Android pending |
 | F Platform-specific style (OnPlatform) | `LabelSheetStyle` | Yes | Yes | Windows (dashed line) | Pending | Windows screenshot |
-| C Own behavior 1 | `TrackingNumberBehavior` | Yes | Yes | Windows (the scanner's Use button follows the format; colour not measured) | Pending | — |
+| C Own behavior 1: upper-cases, allows only APX- followed by 8 digits, marks the field invalid until it matches | `TrackingNumberBehavior` | Yes | Yes | Windows (wrong characters refused, 12-character limit, red until complete; see §12) | Pending | — |
 | D8 Windows fallback: scanner | `ScanSession.StartAsync` | Yes | Yes | Windows | n/a | Windows screenshots |
 | UC3 Dispatch bag: continuous scan, duplicate / unknown / full refused, live count, limit from Settings, Close bag → summary with the `DispatchBag` object | `DispatchBagViewModel`, `BagSummaryViewModel`, `DispatchBag` | Yes | Yes | Windows (manual entry, see §12) | Pending | Windows screenshots; Android pending |
 | UC2 Counter intake: photo (retake, remove) under AppDataDirectory, condition, notes, record on the device, shown on details | `IntakeViewModel`, `IntakeStore`, `ShipmentOverviewView` | Yes | Yes | Windows (photo from a file, see §12) | Pending | Windows screenshots; Android pending |
@@ -59,7 +60,7 @@ Each column is recorded separately: code written is not the same as built, and b
 | B3 Complex object between ViewModels | `DispatchBag` → `bag-summary` (`ShellNavigationQueryParameters`) | Yes | Yes | Windows | Pending | — |
 | F Grouped CollectionView with EmptyView (dispatch bag) | `DispatchBagPage` | Yes | Yes | Windows | Pending | Windows screenshots |
 | F Handler customisation for a control added this week | `HandlerCustomizations` (Editor) | Yes | Yes | Windows (rounded notes field) | Pending | — |
-| A Own converters (new) | `BagFillToColorConverter`, `PhotoPathToImageConverter` | Yes | Yes | Windows | Pending | — |
+| A Own converters (at least four) | Week 9: `BagFillToColorConverter`, `PhotoPathToImageConverter` (with a placeholder), `DistanceConverter`, `RowStateToColorConverter`, `CoordinatesConverter`; Weeks 7–8: `StatusToColorConverter`, `EnumToTextConverter` | Yes | Yes | Windows | Pending | — |
 | C Own behavior 2 | `CharacterLimitBehavior` (intake notes) | Yes | Yes | Windows (field accepts the notes; 200-character limit not exercised) | Pending | — |
 | UC6 Nearest branch: branches.json (10 branches), sorted by `Location.CalculateDistance`, distance converter, tap → details | `BranchFinderViewModel`, `BranchDetailsViewModel`, `BranchCatalog`, `DistanceConverter` | Yes | Yes | Windows (city choice, see §12) | Pending | Windows screenshots; Android pending |
 | UC6 location fix and location permission flow | `BranchFinderViewModel.LocateAsync` | Yes | Yes | n/a on Windows (D8) | Pending | Android pending |
@@ -67,9 +68,13 @@ Each column is recorded separately: code written is not the same as built, and b
 | UC5 CSV import: FilePicker with file types per platform, parse, grouped preview (valid / invalid with reasons), create through the API with progress and Cancel, 400 / 409 per row | `CsvImportViewModel`, `Csv`, `ImportRow`, `RowStateToColorConverter` | Yes | Yes | Windows (see §12) | Pending | Windows screenshots; Android pending |
 | C `[RelayCommand]` cancellation | `CsvImportViewModel.ImportAsync(CancellationToken)` with `IncludeCancelCommand` (`ImportCancelCommand`); `DayReportViewModel.ExportAsync(CancellationToken)` | Yes | Yes | Windows (import cancelled after 432 of 500 rows) | Pending | Windows screenshot |
 | UC7 End-of-day report: summary by condition, CSV export with the Toolkit `FileSaver` | `DayReportViewModel` | Yes | Yes | Windows (see §12) | Pending | Windows screenshots; Android pending |
-| G DECISIONS.md: D1–D8 in the owner's own words, with their own measurements and screenshots | [DECISIONS.md](DECISIONS.md) (structure only) | — | — | — | — | **Pending: owner** (the measurements need the phone) |
+| G DECISIONS.md: D1–D8 in the owner's own words, with their own measurements and screenshots | [DECISIONS.md](DECISIONS.md) (in progress: D1–D3 written from the owner's answers, **not complete**: D1 wording awaiting the owner's confirmation, D2 1600 px / quality 80 and D3 Medium / 10 s provisional until measured, all measurements PENDING — ANDROID ON HOLD; D5 rules accepted as the starting position and checked against the code; D4–D8 factual tables filled, the owner's reasoning still to be written) | — | — | — | — | **Pending: owner** (the measurements need the phone) |
 | G Handwritten signed summary photographed with the app's intake camera | `docs/week9/decisions-handwritten.jpg` | — | — | — | — | **Pending: owner** |
 | H AI usage note | [AI-USAGE.md](AI-USAGE.md) (draft) | — | — | — | — | **Pending: owner** review and declaration |
+| A Coordinates converter ("18.9322° N, 72.8347° E") | `CoordinatesConverter`: branch details, intake page, the details page's intake card | Yes | Yes | Windows (branch details); the intake's GPS coordinates need a fix: Android | Pending | Windows screenshot |
+| A StringFormat for the import progress ("16 of 500 processed") | `CsvImportPage` MultiBinding on `ProcessedCount`, `ImportTotal` | Yes | Yes | Windows | Pending | Windows screenshot |
+| UC3 `DispatchBag` counts the duplicates rejected; the summary shows them | `DispatchBag.DuplicatesRejected`, `BagSummaryPage` | Yes | Yes | Windows ("2 duplicate scan(s) rejected") | Pending | Windows screenshot |
+| **Gap against the brief (not implemented, by the owner's decision)** | Part B's examples `scanner?purpose=intake` and `scanner?purpose=bag` are not used; the reason is in §5 | **No** | — | — | — | Nothing is claimed for it |
 | H `samples/shipments.csv` (13 rows: 5 invalid on the device with different reasons, 2 refused 400 by the API, 1 existing → 409) | [samples/shipments.csv](samples/shipments.csv) | Yes | n/a | Windows (imported, see §12) | Pending | — |
 
 ## 2. Packages
@@ -144,12 +149,12 @@ The generator writes the property body, the `PropertyChanged` notification, the 
 |---|---|---|
 | `[ObservableProperty]` | every ViewModel; `StatusFilterOption.IsSelected` | Generated change notification |
 | `[RelayCommand]` (async) | Sign in, Load, Find, Save, Delete, Cancel, paging, navigation | Generated `IAsyncRelayCommand` |
-| `[RelayCommand]` (sync) | `FilterStatus`, `ShowOverview`, `ShowScans`, `SignOut` | Generated `IRelayCommand` |
+| `[RelayCommand]` (sync) | `FilterStatus`, `ShowOverview`, `ShowScans`, `SignOut`, `ToggleTorch`, `RemovePhoto`, `OpenSettings` | Generated `IRelayCommand` |
 | `CanExecute` + `[NotifyCanExecuteChangedFor]` | `SignInViewModel.StaffId/Password` → `SignInCommand`; the six form fields → `SaveCommand`; `ShipmentsViewModel.TrackingNumber` → `FindCommand`; `ShipmentDetailsViewModel.Shipment` → `EditCommand`; `ScannerViewModel.ManualEntry` → `UseManualEntryCommand` | A button is enabled only when its command can run |
 | `AllowConcurrentExecutions = false` | `SignInCommand`, `SaveCommand`, `DeleteCommand` (it is also the Toolkit default for every async command) | A double tap cannot sign in twice or create two shipments |
 | `[NotifyPropertyChangedFor]` | `ShipmentsViewModel.CurrentPage/TotalPages` → `PageText`; `ShipmentEditViewModel.EditingTrackingNumber` → `IsEditing`, `Heading`; `ShipmentEditViewModel.FieldErrors` → the six `*Error` properties; `ScannerViewModel.Purpose` → `Heading` | Computed properties are announced when what they depend on changes |
 | Generated `On…Changed` hooks | `ViewModelBase.OnIsBusyChanged`; `SettingsViewModel.OnSelectedThemeChanged`, `OnBagLimitChanged` | Run code when a property changes |
-| CancellationToken (CSV import) | M3 | — |
+| CancellationToken (CSV import) | `CsvImportViewModel.ImportAsync(CancellationToken)` with `IncludeCancelCommand = true`, which generates `ImportCancelCommand` (the "Cancel import" button); also `DayReportViewModel.ExportAsync(CancellationToken)`, passed to FileSaver | The import stops before the next row; the rest are marked "Not sent" |
 
 `IsBusy` is declared in `ViewModelBase`, so a derived ViewModel cannot put `[NotifyCanExecuteChangedFor]` on it; each ViewModel whose commands depend on `IsBusy` re-checks them in `OnBusyChanged`, which the generated `OnIsBusyChanged` hook calls.
 
@@ -159,17 +164,31 @@ Every page, ContentView and DataTemplate declares `x:DataType`, so XamlC compile
 
 | File | `x:DataType` |
 |---|---|
-| `SignInPage`, `DashboardPage`, `ShipmentsPage`, `ShipmentDetailsPage`, `ShipmentEditPage`, `SettingsPage`, `ScannerPage` | Its ViewModel |
+| `SignInPage`, `DashboardPage`, `ShipmentsPage`, `ShipmentDetailsPage`, `ShipmentEditPage`, `SettingsPage`, `ScannerPage`, `DispatchBagPage`, `BagSummaryPage`, `IntakePage`, `BranchFinderPage`, `BranchDetailsPage`, `CsvImportPage`, `DayReportPage`, `LabelPage` | Its ViewModel |
 | `ShipmentOverviewView`, `ShipmentScansView` | `ShipmentDetailsViewModel` (they inherit the details page's BindingContext) |
+| `ScanPanel` | `ScanSession` (set by the scanner and dispatch bag pages: `BindingContext="{Binding Scan}"`) |
 | `AppShell` | `ApexPost.Client.StaffTokenResponse` (the flyout header shows the signed-in member of staff) |
 | `BottomBar`, `StatCard`, `StatusBadge` | The control itself (their bindings use `Source={x:Reference …}`) |
-| DataTemplates | `ShipmentResponse` (shipment list), `ScanResponse` (scan history), `StatusFilterOption` (status chips) |
+| DataTemplates | `ShipmentResponse` (shipment list), `ScanResponse` (scan history), `StatusFilterOption` (status chips), `BagGroup` and `BagItem` (dispatch bag), `CityCount` and `BagItem` (bag summary), `BranchDistance` (branch finder), `ImportGroup` and `ImportRow` (CSV preview), `ConditionCount` and `IntakeRecord` (end-of-day report) |
 | Bindings with their own source | `x:DataType` on the binding itself: the chip command (`RelativeSource AncestorType`), the controls' `x:Reference` bindings, the Picker `ItemDisplayBinding`s |
 
 In [ApexPost.Branch.csproj](src/ApexPost.Branch/ApexPost.Branch.csproj):
 
 - `XC0022` and `XC0025` are no longer in `NoWarn` (Weeks 7–8 suppressed them, because compiled bindings were out of scope then), and they are listed in `WarningsAsErrors`. `Directory.Build.props` also sets `TreatWarningsAsErrors`.
 - `MauiEnableXamlCBindingWithSourceCompilation` is `true`, so bindings with an explicit `Source` are compiled as well.
+
+**StringFormat (Part A).**
+
+| Value | Where | Format |
+|---|---|---|
+| Weight | Shipments list, overview, label, dispatch bag | `{0:F2} kg` |
+| Local time | Dispatch bag items (`{0:t}`), end-of-day report items (`{0:t}`), scan history (`{0:dd MMM yyyy, HH:mm}`) | Local date and time formats |
+| Local date | End-of-day report heading | `Counter intakes on {0:D}` |
+| Counts | Settings (`{0} parcels per bag`), bag groups (` ({0})`), CSV rows (`Line {0}`) | Text around a number |
+| Distance | Branch finder | `DistanceConverter` ("850 m", "3.2 km"), not StringFormat |
+| Import progress | CSV import | MultiBinding `{}{0} of {1} processed` on `ProcessedCount` and `ImportTotal` ("16 of 500 processed") |
+| Coordinates and accuracy | Intake page, the details page's intake card, branch details | `CoordinatesConverter` ("18.9322° N, 72.8347° E"); accuracy `±{0:F0} m`; fix time `{0:T}` |
+| Duplicates rejected | Bag summary | `{0} duplicate scan(s) rejected` |
 
 ## 5. Shell routes and query parameters
 
@@ -185,7 +204,7 @@ ViewModels navigate only with `Shell.Current.GoToAsync` URIs. No ViewModel creat
 | `shipment-details` | `ShipmentDetailsPage` | `trackingNumber` | `ShipmentsViewModel` (list tap, Find, a scanned value) |
 | `shipment-edit` | `ShipmentEditPage` (edit mode) | `trackingNumber` | `ShipmentDetailsViewModel` (Edit) |
 | `shipment-edit` | `ShipmentEditPage` (create mode, pre-filled) | `newTrackingNumber` | `ShipmentsViewModel`, when a scanned label has no shipment and staff choose "Create shipment" (UC1) |
-| `scanner` | `ScannerPage` | `purpose` (`find`; `bag` in M2) | The bottom bar's Scan action: `//shipments/scanner?purpose=find` |
+| `scanner` | `ScannerPage` | `purpose` (`find`) | The bottom bar's Scan action: `//shipments/scanner?purpose=find` |
 | `dispatch-bag` | `DispatchBagPage` | — | `DashboardViewModel` (Dispatch bag quick action), pushed on the dashboard |
 | `bag-summary` | `BagSummaryPage` | `bag`: the `DispatchBag` object (`ShellNavigationQueryParameters`) | `DispatchBagViewModel` (Close bag) |
 | `intake` | `IntakePage` | `trackingNumber` | `ShipmentDetailsViewModel` (Receive at counter) |
@@ -194,7 +213,16 @@ ViewModels navigate only with `Shell.Current.GoToAsync` URIs. No ViewModel creat
 | `csv-import` | `CsvImportPage` | — | `DashboardViewModel` (Import CSV) |
 | `day-report` | `DayReportPage` | — | `DashboardViewModel` (End-of-day report) |
 
-The label (UC4) is a section of the details page, not a route of its own.
+| `label` | `LabelPage` | `trackingNumber` | `ShipmentDetailsViewModel` (the Label button) |
+
+### Scanner purposes not reused
+
+The brief gives `scanner?purpose=find`, `scanner?purpose=intake` and `scanner?purpose=bag` as examples of one scanner page reused for several purposes, each returning its value with `GoToAsync("..", parameters)`. Only `purpose=find` is implemented this way; the other two are **not**, and nothing is claimed for them. The reasons, from the current implementation:
+
+- **Dispatch bag:** it scans continuously. Each parcel is checked against the API and added to the list on the same page, with the live counter and the feedback in view. The scanner route returns one value and closes (`..`), so reusing it for the bag would mean leaving and re-entering the scanner for every parcel and losing the counter in between. Both pages share the same scanning code instead: the `ScanPanel` control and its `ScanSession` (camera, torch, manual entry, feedback).
+- **Counter intake:** it is opened from a shipment's details page, so the tracking number is already known when the intake starts; the intake has no scan step to return a value from.
+
+Adding `purpose=intake` (for example to check that the parcel in hand matches the shipment) and `purpose=bag` would be possible later; the owner decided not to do it in this pass.
 
 ### The three forms of navigation
 
@@ -214,7 +242,8 @@ The label (UC4) is a section of the details page, not a route of its own.
 |---|---|---|---|
 | Own converter | `StatusToColorConverter`, `EnumToTextConverter` (since Weeks 7–8) | Status badges, status and scan-type text | Kept |
 | Own converter (new) | [BagFillToColorConverter](src/ApexPost.Branch/Converters/BagFillToColorConverter.cs) | Dispatch bag: the counter's and the progress bar's colour from how full the bag is (green, amber from 80 %, red when full) | Done |
-| Own converter (new) | [PhotoPathToImageConverter](src/ApexPost.Branch/Converters/PhotoPathToImageConverter.cs) | Intake page and the details page's intake card: a saved photo's path as an image | Done |
+| Own converter (new) | [PhotoPathToImageConverter](src/ApexPost.Branch/Converters/PhotoPathToImageConverter.cs) | Intake page and the details page's intake card: a saved photo's path as an image, or the placeholder image (`Resources/Images/photo_placeholder.svg`) when there is no photo | Done |
+| Own converter (new) | [CoordinatesConverter](src/ApexPost.Branch/Converters/CoordinatesConverter.cs) | A `Location` as "18.9322° N, 72.8347° E": branch details, the intake page's GPS fix, the details page's intake card | Done |
 | Own converter (new) | [DistanceConverter](src/ApexPost.Branch/Converters/DistanceConverter.cs) | Branch finder: kilometres as "850 m", "3.2 km" or "148 km" | Done |
 | Own converter (new) | [RowStateToColorConverter](src/ApexPost.Branch/Converters/RowStateToColorConverter.cs) | CSV import: each row's state text in green (created), red (invalid, refused), purple (sending), grey (not sent) or navy (ready) | Done |
 | Toolkit converter | `BoolToObjectConverter` (key `YesNo`) | End-of-day report: "photo" or "no photo" from `HasPhoto` | Done |
@@ -223,7 +252,7 @@ The label (UC4) is a section of the details page, not a route of its own.
 | Toolkit converter | `IsNotNullConverter` (key `IsNotNull`) | Scanner: the Try again / Open settings row shows only after camera access was refused | Done |
 | Toolkit converter | `BoolToObjectConverter` (key `TorchText`) | Scanner: the torch button reads "Torch on" or "Torch off" from `IsTorchOn` | Done |
 | Toolkit behavior | `EventToCommandBehavior` | `Appearing` → `LoadCommand` on Dashboard, Shipments, Details and Edit; the shipment list's `SelectionChanged` → `OpenShipmentCommand`; the scanner's `Appearing` → `StartCommand` and `Disappearing` → `StopCommand`. It replaced the app's own `LoadOnAppearingBehavior` (removed) and the CollectionView's `SelectionChangedCommand` | Done |
-| Own behavior 1 | [TrackingNumberBehavior](src/ApexPost.Branch/Behaviors/TrackingNumberBehavior.cs) | The tracking-number fields (Find, scanner manual entry, create form): upper-cases while typing and shows the text in the error colour until it matches `APX-` and eight digits | Done |
+| Own behavior 1 | [TrackingNumberBehavior](src/ApexPost.Branch/Behaviors/TrackingNumberBehavior.cs) | The tracking-number fields (Find, scanner manual entry, create form): upper-cases while typing; allows only text that can still become `APX-` followed by eight digits (any other character is refused, and the field holds at most 12 characters); shows the text in the error colour until it matches | Done |
 | Own behavior 2 | [CharacterLimitBehavior](src/ApexPost.Branch/Behaviors/CharacterLimitBehavior.cs) | The intake notes (`Editor`): stops at 200 characters and shows the text in the error colour in the last tenth | Done |
 
 ## 7. Theme system and resources
@@ -255,9 +284,9 @@ A check of every XAML file found no theme colour used with `{StaticResource}`.
 | Setting | Key | Values | Used by |
 |---|---|---|---|
 | Theme mode | `theme` | `Unspecified` (System, the default), `Light`, `Dark` | `App` at start-up; `SettingsViewModel` |
-| Dispatch bag limit | `bagLimit` | 1–100, default 20 | `SettingsViewModel`; the dispatch bag (UC3, M2) |
+| Dispatch bag limit | `bagLimit` | 1–100, default 20 | `SettingsViewModel`; the dispatch bag (UC3) |
 
-The Settings page binds a Picker (`SelectedTheme`, two-way) and a Stepper (`BagLimit`, two-way). Each change is saved immediately (`OnSelectedThemeChanged`, `OnBagLimitChanged`) and the theme is applied at once. The default bag limit and what happens at the limit are decision D7.
+The Settings page binds a Picker (`SelectedTheme`, two-way) and a Stepper (`BagLimit`, two-way). Each change is saved immediately (`OnSelectedThemeChanged`, `OnBagLimitChanged`) and the theme is applied at once. The default bag limit (20) and what happens at the limit (further parcels are refused with a message) are the owner's decision D7.
 
 ## 9. Device use cases UC1–UC7
 
@@ -284,9 +313,9 @@ The bottom bar's **Scan** item (yellow, an action rather than a page, so it is n
 
 ### UC4: shipment label
 
-The details page has a third section, **Label** ([ShipmentLabelView.xaml](src/ApexPost.Branch/Views/ShipmentLabelView.xaml)), next to Overview and Scan history: the tracking number, "To city", the weight, a QR code (200 x 200) and a Code 128 barcode (320 x 96) of the tracking number, drawn at twice that pixel size so they stay sharp. The sheet is white with black print in both themes, because a barcode needs dark bars on a light background; `LabelSheetStyle` is the week's platform-specific style (OnPlatform): a shadow on Android, a dashed cutting line on Windows, where the label is printed. The images are drawn the first time the label is opened (`ShowLabelCommand`). Why they are images rather than ZXing's generator control is in §2.
+The details page's **Label** button opens the label page by route, `label?trackingNumber=...` ([LabelPage.xaml](src/ApexPost.Branch/Views/LabelPage.xaml), [LabelViewModel](src/ApexPost.Branch/ViewModels/LabelViewModel.cs)); the ViewModel reads the shipment from the API when the page appears. The label shows the tracking number, "To city", the weight, a QR code (200 x 200) and a Code 128 barcode (320 x 96) of the tracking number, drawn at twice that pixel size so they stay sharp. The sheet is white with black print in both themes, because a barcode needs dark bars on a light background; `LabelSheetStyle` is the week's platform-specific style (OnPlatform): a shadow on Android, a dashed cutting line on Windows, where the label is printed. The images are drawn when the page loads (`LoadCommand`). Why they are images rather than ZXing's generator control is in §2.
 
-**How it was checked on Windows.** Screenshots of the label (light and dark) were decoded with ZXing.Net in a separate scratch program: the QR code and the Code 128 barcode both read `APX-90000010`. Scanning a label with the phone is still to be done on the Samsung M35.
+**How it was checked on Windows.** Screenshots of the label page (light and dark) were decoded with ZXing.Net in a separate scratch program: the QR code and the Code 128 barcode both read `APX-90000010`. Scanning a label with the phone is still to be done on the Samsung M35.
 
 ### The shared scan panel
 
@@ -304,7 +333,7 @@ Opened from the dashboard's **Dispatch bag** quick action (route `dispatch-bag`)
 | Any other refusal (network, 401, …) | Not added; the reason is shown (a 401 ends the session as everywhere) |
 | Known shipment | Added: "Added … (to city). 7 of 20." |
 
-The list is a grouped CollectionView ([DispatchBagPage](src/ApexPost.Branch/Views/DispatchBagPage.xaml)), one group per destination city in alphabetical order, each item with its weight, scan time and status badge, and an EmptyView. The live counter ("7 / 20") and a progress bar take their colour from `BagFillToColorConverter`. **Close bag** passes the `DispatchBag` object to [BagSummaryPage](src/ApexPost.Branch/Views/BagSummaryPage.xaml) by route (§5): the bag's ID, opened and closed times and staff ID, count and total weight, the count by city and the parcels. "Start a new bag" goes back (`..`) to the bag page, which already holds a new, empty bag; "Done" goes back two pages (`../..`) to the dashboard.
+The list is a grouped CollectionView ([DispatchBagPage](src/ApexPost.Branch/Views/DispatchBagPage.xaml)), one group per destination city in alphabetical order, each item with its weight, scan time and status badge, and an EmptyView. The live counter ("7 / 20") and a progress bar take their colour from `BagFillToColorConverter`. **Close bag** passes the `DispatchBag` object to [BagSummaryPage](src/ApexPost.Branch/Views/BagSummaryPage.xaml) by route (§5): the bag's ID, opened and closed times and staff ID, count and total weight, the number of duplicate scans rejected (`DispatchBag.DuplicatesRejected`), the count by city and the parcels. "Start a new bag" goes back (`..`) to the bag page, which already holds a new, empty bag; "Done" goes back two pages (`../..`) to the dashboard.
 
 ### UC2: counter intake
 
@@ -312,7 +341,7 @@ From the details page's **Receive at counter** (route `intake?trackingNumber=...
 
 - **Photo.** Android: `MediaPicker.CapturePhotoAsync` after asking for camera access. Windows (D8): `MediaPicker.PickPhotosAsync`, an image file. The photo is copied to `intake-photos/` under `FileSystem.AppDataDirectory` as `{trackingNumber}-{date-time}`. Retake replaces it (the old file is deleted); Remove deletes it; leaving the page without saving deletes it. The size limit and compression passed to MediaPicker (1600 px, quality 80) are **placeholders until the owner's D2 measurements**.
 - **Condition** (Good, Damaged, Wet, Opened: RadioButtons, two-way through `RadioButtonGroup.SelectedValue`) and optional **notes** (an `Editor` with `CharacterLimitBehavior`, 200 characters).
-- **Mark received here** (Android): asks for location access, then one `Geolocation.GetLocationAsync` with a timeout, and shows the coordinates, accuracy and time of the fix, or that no fix came in time. The accuracy (Medium) and timeout (10 s) are **placeholders until the owner's D3 measurements**. Windows (D8): the button is not shown; "Location is not available on this device. The intake can be saved without a location."
+- **Mark received here** (Android): asks for location access, then one `Geolocation.GetLocationAsync` with a timeout, and shows the coordinates (`CoordinatesConverter`, "18.5204° N, 73.8567° E"), the accuracy (`±{0:F0} m`) and the time of the fix, or that no fix came in time. Before a photo is taken, the photo area shows the placeholder image (`PhotoPathToImageConverter`). The accuracy (Medium) and timeout (10 s) are **placeholders until the owner's D3 measurements**. Windows (D8): the button is not shown; "Location is not available on this device. The intake can be saved without a location."
 - **Save** writes an [IntakeRecord](src/ApexPost.Branch/Data/IntakeRecord.cs) to [IntakeStore](src/ApexPost.Branch/Data/IntakeStore.cs) (a JSON file in the app's data folder; no database package is allowed) and goes back to the details page, whose Overview now shows a **Received at counter** card: time, staff and condition, notes, location (or "No location recorded") and the photo.
 
 **Permissions (D4).** Camera (photo) and location are asked for when the button is pressed. Refused: a message with **Open settings**; the intake can still be saved without a photo or location. Declared in the Android manifest: `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `uses-feature gps required="false"`, and a `queries` entry for the camera app (`IMAGE_CAPTURE`); `location` in the Windows package manifest.
@@ -333,9 +362,16 @@ From the dashboard's **Import CSV** (route `csv-import`), [CsvImportPage](src/Ap
 2. **Parse** ([Csv](src/ApexPost.Branch/Data/Csv.cs), quoted fields allowed). The header must be `TrackingNumber,RecipientName,RecipientPhone,RecipientAddress,RecipientCity,WeightKg`.
 3. **Device checks**, each with its reason: the number of fields, the tracking-number format, a tracking number repeated in the file ("Duplicate of line N"), an empty recipient field, a weight that is not a number. The phone format, the weight range and an existing tracking number are left to the API, whose answer appears on the row.
 4. **Preview:** a grouped CollectionView, "Ready to import (n)" and "Invalid, not imported (n)", with an EmptyView before a file is chosen.
-5. **Import ready rows:** one `POST /api/v2/shipments` per row, in file order, with a progress bar and "Importing 3 of 8: …"; each row then shows "Created (201)" or "Refused (400): …" / "Refused (409): …" in the colour from `RowStateToColorConverter`. **Cancel import** is the command the Toolkit generates for a cancellable `[RelayCommand]` (`IncludeCancelCommand`, `ImportCancelCommand`): the import stops before the next row, and the rest are marked "Not sent". A 401 ends the session.
+5. **Import ready rows:** one `POST /api/v2/shipments` per row, in file order, with a progress bar, "Importing APX-…" and the count through StringFormat ("16 of 500 processed", a MultiBinding on `ProcessedCount` and `ImportTotal`); each row then shows "Created (201)" or "Refused (400): …" / "Refused (409): …" in the colour from `RowStateToColorConverter`. **Cancel import** is the command the Toolkit generates for a cancellable `[RelayCommand]` (`IncludeCancelCommand`, `ImportCancelCommand`): the import stops before the next row, and the rest are marked "Not sent". A 401 ends the session.
 
-The rules marked as **placeholders until the owner's decision D5**: invalid rows are listed and not sent; the import carries on past a refused row; a duplicate in the file is invalid from its second line; at most 500 rows per file.
+The D5 rules, accepted by the owner as the **starting position** (the owner's reasoning in DECISIONS.md D5 is still to be written), checked against [CsvImportViewModel](src/ApexPost.Branch/ViewModels/CsvImportViewModel.cs):
+
+| Rule | Where in the code | Checked on Windows |
+|---|---|---|
+| Invalid rows are listed and not sent | `Check` marks them `Invalid`; `ImportAsync` sends only `Ready` rows | Yes: `samples/shipments.csv`, 5 invalid rows, none in the API log |
+| The import carries on past a row the API refuses | The `catch` marks the row `Refused` and the loop continues; only a 401 (session ended) or Cancel stops it | Yes: the 400s and the 409 sit between created rows in the sample; 500-row file: 516 refused across two runs, the import kept going |
+| A duplicate in the file is invalid from its second line | `firstLine` keeps the line of the first **valid** occurrence; a later one is "Duplicate of line N" (if the first occurrence was itself invalid, the next one can be ready) | Yes: sample line 13 repeats line 2 ("Duplicate of line 2") |
+| At most 500 rows per file | `MaximumRows = 500`; a longer file is refused as a whole in the preview, not cut short | 500 rows: yes (imported). **A file over 500 rows: not tested** |
 
 [samples/shipments.csv](samples/shipments.csv) has 13 rows: 5 valid, 2 the API refuses with 400 (phone format, weight 120 kg), 1 that already exists (`APX-90000010`, 409), and 5 invalid on the device, each for a different reason.
 
@@ -369,7 +405,8 @@ Still to run on a physical phone, once a PC that can reach both the phone and th
 | The `{OnPlatform}` / `{OnIdiom}` phone layouts (one-column form, round "+" button, Picker dialog title) | Phone screenshots |
 | UC1 with the camera: scan a UC4 label (QR and Code 128) shown on the laptop and printed; existing shipment → details; unknown → "Create shipment"; torch; green and red flash with vibration | Phone screenshots (light and dark) |
 | Camera permission: allowed; refused once (Try again, Open settings); refused permanently (Open settings) | Phone screenshots (D4) |
-| UC4 label on the phone (shadowed sheet) | Phone screenshots (light and dark) |
+| UC4 label page on the phone (shadowed sheet) | Phone screenshots (light and dark) |
+| The intake's GPS coordinates through `CoordinatesConverter` (needs a real fix) | Phone screenshot |
 | D1 measurements: decode time of the same label, 3 attempts, screen and paper | Owner's measurements for DECISIONS.md |
 | UC3 with the camera: continuous scanning, a rejected duplicate (flash and vibration), the summary | Phone screenshots (light and dark); 3 scans in the recording |
 | UC2 with the camera and GPS: photo, retake, remove; "Mark received here" (coordinates, accuracy, time); location refused once and permanently | Phone screenshots; D2 photo sizes and D3 fix times and accuracy for DECISIONS.md |
@@ -440,6 +477,11 @@ The API is not changed (a rule of the assignment). What the device use cases nee
 | 2026-12-26 22:58 | UC5 Cancel on Windows | **Passed.** A scratch file of 500 rows that the API refuses (phone `12345`, so nothing is stored): Import, then Cancel import after about 0.7 s: "Done: 0 created, 432 refused by the API, 68 not sent, of 500." |
 | 2026-12-26 22:59 | Clean-up | The five shipments created by the import were deleted through the app (`DELETE` 204 each); the list is back to "28 shipment(s)" |
 | 2026-12-26 23:00 | Dark theme on the new pages | Dispatch bag, branch finder, end-of-day report and intake captured in Dark: readable, theme colours applied; the theme set back to System |
+| 2026-12-27 00:10 | Five gap fixes approved by the owner (code) | The `label` route (`LabelPage`, `LabelViewModel`; the details page's Label button navigates to it; `ShipmentLabelView` removed); `TrackingNumberBehavior` refuses characters that cannot form `APX-` and eight digits and limits the field to 12 characters; import progress through a StringFormat MultiBinding; `CoordinatesConverter`; the photo placeholder in `PhotoPathToImageConverter`; `DispatchBag.DuplicatesRejected` on the summary. Scanner reuse for `purpose=intake` and `purpose=bag` not implemented (§5). Both targets: 0 warnings, 0 errors |
+| 2026-12-27 00:20 | Gap fixes tested on Windows | **Passed.** Label: details → Label opened the `Label` page by route (`GET …/APX-90000010` 200); QR and Code 128 decoded as `APX-90000010`, light and dark. Behavior: `apx-9` → `APX-9`; `apx-9x`, `B` and `APX 9` refused (the field kept `APX-9` / `APX-90000010`); `APX-90000010` accepted; a 13th character refused; `APX-9000` shown in the error colour. Import: "337 of 500 processed" during the run, "500 of 500 processed" at the end; a new file hid the count; Cancel: "16 of 500 processed", 484 not sent. Coordinates: branch details "18.9322° N, 72.8347° E". Placeholder: the intake page shows it before a photo. Duplicates: APX-90000010 scanned three times and APX-90000003 once: "2 of 20 parcels", "2 duplicate scan(s) rejected" |
+| 2026-12-27 00:25 | Regression on Windows | Dashboard 28 / 5 / 6 / 0; UC1 unknown number → "Create shipment" offer with the list loaded; UC6 finder and details; UC3 bag and summary; UC2 intake page; UC5 import; UC7 report opens (0 intakes on 27 December: the only test intake was on the 26th). No 5xx in the API log |
+| 2026-12-27 00:30 | Full test suite and clean build | `dotnet test ApexPost.slnx`: 1831 passed, 0 failed. Non-incremental build of both targets: 0 warnings, 0 errors |
+| 2026-12-27 | D5 rules checked against the code (docs only) | The four rules the owner accepted as the starting position match `CsvImportViewModel` (§9, UC5). Tested on Windows: invalid rows not sent, carrying on past 400/409, a duplicate line in the file, 500 rows. **Not tested:** a file over 500 rows |
 | Pending | Physical Android device: blocked, see §10 | — |
 
 ## 13. Evidence
@@ -455,9 +497,32 @@ Everything here comes from the Windows VM. The Android screenshots in light and 
 | `windows-dark-shipments.png` | The shipments list in Dark |
 | `windows-light-scanner-manual-entry.png`, `windows-dark-scanner-manual-entry.png` | UC1 on Windows: no camera, manual entry (D8) |
 | `windows-light-uc1-create-offer.png`, `windows-light-uc1-create-prefilled.png` | UC1: an unknown scanned number, "Create shipment", the pre-filled form |
-| `windows-light-uc4-label.png`, `-label-barcode.png`, `windows-dark-uc4-label.png`, `-label-barcode.png` | UC4: the label, QR code and Code 128 barcode, light and dark (all four decoded as `APX-90000010`) |
-| `windows-light-uc3-bag-full.png`, `windows-light-uc3-bag-duplicate.png`, `windows-light-uc3-bag-summary.png`, `windows-dark-uc3-bag.png` | UC3: a full bag (red counter), a rejected duplicate, the summary; the bag in Dark |
+| `windows-light-uc4-label.png`, `-label-barcode.png`, `windows-dark-uc4-label.png`, `-label-barcode.png` | UC4: the label page (route `label`), QR code and Code 128 barcode, light and dark (all four decoded as `APX-90000010`) |
+| `windows-light-behavior-tracking-number.png` | `TrackingNumberBehavior`: an incomplete number shown in the error colour |
+| `windows-light-uc3-bag-full.png`, `windows-light-uc3-bag-duplicate.png`, `windows-light-uc3-bag-summary.png`, `windows-dark-uc3-bag.png` | UC3: a full bag (red counter), a rejected duplicate, the summary with "2 duplicate scan(s) rejected"; the bag in Dark |
 | `windows-light-uc2-intake-photo-file.png`, `windows-light-uc2-location-unavailable.png`, `windows-light-uc2-details-intake.png`, `windows-dark-uc2-intake.png` | UC2 on Windows: a photo from a file, location not available (D8), the intake on the details page; the intake page in Dark |
-| `windows-light-uc6-finder-city.png`, `windows-dark-uc6-finder-city.png`, `windows-light-uc6-branch-details.png` | UC6 on Windows: branches sorted from a chosen city (D8), a branch's details |
-| `windows-light-uc5-preview.png`, `windows-light-uc5-result.png`, `windows-light-uc5-cancelled.png` | UC5: the preview (valid and invalid rows), the result with the API's 400 and 409, a cancelled import |
+| `windows-light-uc6-finder-city.png`, `windows-dark-uc6-finder-city.png`, `windows-light-uc6-branch-details.png` | UC6 on Windows: branches sorted from a chosen city (D8), a branch's details with "18.9322° N, 72.8347° E" |
+| `windows-light-uc5-preview.png`, `windows-light-uc5-result.png`, `windows-light-uc5-progress.png`, `windows-light-uc5-cancelled.png` | UC5: the preview (valid and invalid rows), the result with the API's 400 and 409, the progress count ("500 of 500 processed"), a cancelled import ("16 of 500 processed") |
+| `windows-light-uc2-intake-placeholder.png` | UC2: the intake page before a photo, with the placeholder image |
 | `windows-light-uc7-report-summary.png`, `windows-light-uc7-report-saved.png`, `windows-dark-uc7-report-summary.png` | UC7: the summary and the saved file |
+
+## 14. Submission checklist
+
+What the assignment's Part H and Part G ask for, and where each stands. Nothing here is marked done until it has been verified.
+
+| Deliverable | Status |
+|---|---|
+| Branch `week9-branch-ops` with small commits | Done: pushed, six commits |
+| Merged into main by a pull request | **Pending:** the owner's approval, after the Android tests |
+| Repository link in the README | Done (top of README.md) |
+| WEEK9-DESIGN.md: route table, complex objects, Toolkit migration (before and after), converters and behaviors, each use case with its permission flow and Windows fallback, theme system, API gaps | Done for Windows; the Android results are pending (§10) |
+| Screenshots in `docs/week9/`, from Android, light and dark (UC1–UC7, each permission denied, Settings System/Light/Dark) | **Pending (Android).** The Windows screenshots, including the Windows fallback for each device feature, are done (§13) |
+| Personal evidence: own label scanned with the phone, handwritten parcel label received through UC2, trainer's personal code scanned through UC1 | **Pending (Android, owner)** |
+| Screen recording, 60–90 seconds | **Pending (Android, owner)** |
+| `samples/shipments.csv` (at least 12 rows, at least 4 invalid with different errors, at least 1 existing number) | Done: 13 rows, 5 invalid on the device, 2 refused 400, 1 refused 409 |
+| README: running on an Android device, what works on Windows, the allowed packages | Done |
+| AI usage note | **Pending: owner** ([AI-USAGE.md](AI-USAGE.md) is a draft for the owner's review and declaration) |
+| DECISIONS.md, D1–D8 in the owner's own words with their own measurements and screenshots | **Pending: owner** ([DECISIONS.md](DECISIONS.md) is in progress) |
+| Handwritten signed D1–D8 summary photographed with the app's intake camera (`docs/week9/decisions-handwritten.jpg`) | **Pending (Android, owner)** |
+| The five approved gap fixes (the `label` route, the behavior's input restriction, StringFormat progress, the coordinates converter and photo placeholder, duplicates in the `DispatchBag`) | Done and tested on Windows (§12); Android pending |
+| Scanner reuse for `purpose=intake` and `purpose=bag` | **Not implemented**, by the owner's decision; the reason is in §5 |
