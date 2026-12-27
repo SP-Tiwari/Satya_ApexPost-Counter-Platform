@@ -129,6 +129,11 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
 			await using (var target = File.Create(path))
 				await source.CopyToAsync(target);
 
+			// On Android the camera's file is a temporary copy in the app's cache.
+			// On Windows it can be the user's own picture, so it is kept.
+			if (IsAndroid)
+				File.Delete(photo.FullPath);
+
 			DeletePhotoFile();
 			PhotoPath = path;
 		});
@@ -156,6 +161,9 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
 			return;
 		}
 
+		// Cleared first: MAUI treats two positions with the same coordinates as
+		// equal, so without this a second fix would keep the first one's time.
+		Location = null;
 		LocationText = $"Getting a location fix (up to {LocationFix.Timeout.TotalSeconds:0} seconds)…";
 		Location? fix = null;
 		await RunAsync(async () => fix = await LocationFix.GetAsync());

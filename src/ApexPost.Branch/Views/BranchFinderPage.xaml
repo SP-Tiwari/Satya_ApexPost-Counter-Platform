@@ -30,17 +30,22 @@
         MaximumWidthRequest="760">
         <Label Text="Nearest branch" Style="{StaticResource TitleLabelStyle}" />
 
-        <HorizontalStackLayout Grid.Row="1" Spacing="{StaticResource SpacingMedium}">
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="24" />
-            <Label Text="{Binding StatusText, Mode=OneWay}" VerticalOptions="Center" />
-            <Button Text="Locate again" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LocateCommand}" IsVisible="{Binding IsAndroid}" />
-        </HorizontalStackLayout>
+        <!-- The message has the full width, so that a long one wraps; Locate
+             again is under it, inside a phone's width. -->
+        <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource SpacingSmall}">
+            <Label Text="{Binding StatusText, Mode=OneWay}" />
+            <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}">
+                <Button Text="Locate again" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LocateCommand}" IsVisible="{Binding IsAndroid}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="24" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
 
-        <!-- Location refused: the reason and Open settings. -->
-        <HorizontalStackLayout Grid.Row="2" Spacing="{StaticResource SpacingMedium}" IsVisible="{Binding PermissionMessage, Converter={StaticResource IsNotEmpty}}">
-            <Label Text="{Binding PermissionMessage, Mode=OneWay}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" VerticalOptions="Center" MaximumWidthRequest="460" />
-            <Button Text="Open settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" />
-        </HorizontalStackLayout>
+        <!-- Location refused: the reason, with Open settings under it, so that
+             the button stays inside a phone's width. -->
+        <VerticalStackLayout Grid.Row="2" Spacing="{StaticResource SpacingSmall}" IsVisible="{Binding PermissionMessage, Converter={StaticResource IsNotEmpty}}">
+            <Label Text="{Binding PermissionMessage, Mode=OneWay}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+            <Button Text="Open settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" HorizontalOptions="Start" />
+        </VerticalStackLayout>
 
         <!-- Manual city choice (decision D8 on Windows). -->
         <VerticalStackLayout Grid.Row="3" Spacing="4" IsVisible="{Binding ShowCityChoice}">

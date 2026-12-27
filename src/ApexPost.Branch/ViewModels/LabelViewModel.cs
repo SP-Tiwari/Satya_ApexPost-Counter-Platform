@@ -44,7 +44,7 @@ public sealed partial class LabelViewModel : ViewModelBase, IQueryAttributable
 	private Task LoadAsync() => RunAsync(async () =>
 	{
 		Shipment = await dataService.GetShipmentAsync(TrackingNumber);
-		QrCodeImage ??= await LabelImages.CreateAsync(TrackingNumber, ZXing.Net.Maui.BarcodeFormat.QrCode, 400, 400);
-		BarcodeImage ??= await LabelImages.CreateAsync(TrackingNumber, ZXing.Net.Maui.BarcodeFormat.Code128, 640, 192);
+		QrCodeImage ??= LabelImages.Create(TrackingNumber, ZXing.BarcodeFormat.QR_CODE, 400, 400);
+		BarcodeImage ??= LabelImages.Create(TrackingNumber, ZXing.BarcodeFormat.CODE_128, 640, 192);
 	});
 }

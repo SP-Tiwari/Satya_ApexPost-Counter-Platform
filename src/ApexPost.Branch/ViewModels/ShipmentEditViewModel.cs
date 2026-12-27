@@ -260,8 +260,8 @@ public sealed partial class ShipmentEditViewModel : ViewModelBase, IQueryAttribu
 	// A weight that is not a number is sent as missing, and the API answers
 	// with its own validation message for the field.
 	private decimal? ParseWeight() =>
-		decimal.TryParse(WeightText, NumberStyles.Number, CultureInfo.CurrentCulture, out var weight)
-		|| decimal.TryParse(WeightText, NumberStyles.Number, CultureInfo.InvariantCulture, out weight)
+		Weights.TryParse(WeightText, CultureInfo.CurrentCulture, out var weight)
+		|| Weights.TryParse(WeightText, CultureInfo.InvariantCulture, out weight)
 			? weight
 			: null;
 }

@@ -38,11 +38,15 @@
                     </DataTrigger>
                 </Border.Triggers>
             </Border>
+            <!-- Fixed colours, navy on white in both themes: the button sits on
+                 the camera preview, not on the themed page. -->
             <Button
                 Text="{Binding IsTorchOn, Converter={StaticResource TorchText}}"
                 Command="{Binding ToggleTorchCommand}"
                 Style="{StaticResource SecondaryButtonStyle}"
                 BackgroundColor="{StaticResource White}"
+                TextColor="{StaticResource Primary}"
+                BorderColor="{StaticResource Primary}"
                 HorizontalOptions="End"
                 VerticalOptions="Start"
                 Margin="12" />

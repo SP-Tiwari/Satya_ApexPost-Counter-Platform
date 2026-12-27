@@ -3,9 +3,10 @@
      Layout: a Grid for the four statistic cards, because they are aligned in
      rows and columns: two columns on a phone, four in one row on a desktop
      ({OnIdiom} on the column definitions and on each card's Grid.Row /
-     Grid.Column). A FlexLayout for the quick-action tiles, which wrap onto a
-     new line when the screen is narrow. A ScrollView for small phones (it
-     holds no CollectionView), and the floating bottom bar below it. -->
+     Grid.Column). The quick actions use the same Grid columns, so they line up
+     with the cards and each button keeps its normal height. A ScrollView for
+     small phones (it holds no CollectionView), and the floating bottom bar
+     below it. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.DashboardPage"
     x:Name="ThisPage"
@@ -74,15 +75,19 @@
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Start" />
 
                 <Label Text="Quick actions" Style="{StaticResource SubtitleLabelStyle}" />
-                <FlexLayout Wrap="Wrap" JustifyContent="Start">
-                    <Button Text="Shipments" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToShipmentsCommand}" />
-                    <Button Text="New shipment" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToNewShipmentCommand}" />
-                    <Button Text="Dispatch bag" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToDispatchBagCommand}" />
-                    <Button Text="Nearest branch" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToBranchFinderCommand}" />
-                    <Button Text="Import CSV" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToCsvImportCommand}" />
-                    <Button Text="End-of-day report" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToDayReportCommand}" />
-                    <Button Text="Settings" WidthRequest="170" Margin="0,0,12,12" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToSettingsCommand}" />
-                </FlexLayout>
+                <Grid
+                    ColumnDefinitions="{OnIdiom Phone='*,*', Desktop='*,*,*,*', Default='*,*'}"
+                    RowDefinitions="Auto,Auto,Auto,Auto"
+                    ColumnSpacing="12"
+                    RowSpacing="12">
+                    <Button Grid.Row="0" Grid.Column="0" Text="Shipments" Command="{Binding GoToShipmentsCommand}" />
+                    <Button Grid.Row="0" Grid.Column="1" Text="New shipment" Command="{Binding GoToNewShipmentCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}" Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}" Text="Dispatch bag" Command="{Binding GoToDispatchBagCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}" Grid.Column="{OnIdiom Phone=1, Desktop=3, Default=1}" Text="Nearest branch" Command="{Binding GoToBranchFinderCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=2, Desktop=1, Default=2}" Grid.Column="0" Text="Import CSV" Command="{Binding GoToCsvImportCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=2, Desktop=1, Default=2}" Grid.Column="1" Text="End-of-day report" Command="{Binding GoToDayReportCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=3, Desktop=1, Default=3}" Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}" Text="Settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToSettingsCommand}" />
+                </Grid>
             </VerticalStackLayout>
         </ScrollView>
 

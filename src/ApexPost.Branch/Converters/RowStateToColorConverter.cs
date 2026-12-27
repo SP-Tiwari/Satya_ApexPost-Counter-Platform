@@ -5,7 +5,8 @@ namespace ApexPost.Branch.Converters;
 
 // A CSV import row's state (UC5) as the colour of its state text: green when
 // created, red when invalid or refused, the in-transit purple while sending,
-// grey when not sent, navy when ready. Colours from Resources/Styles/Colors.xaml.
+// grey when not sent, and the theme's accent when ready (navy in Light, pale
+// blue in Dark). Colours from Resources/Styles/Colors.xaml and Resources/Themes.
 public sealed class RowStateToColorConverter : IValueConverter
 {
 	public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -16,7 +17,7 @@ public sealed class RowStateToColorConverter : IValueConverter
 			ImportRowState.Invalid or ImportRowState.Refused => "ErrorColor",
 			ImportRowState.Sending => "StatusInTransitColor",
 			ImportRowState.NotSent => "StatusCreatedColor",
-			_ => "Primary"
+			_ => "AccentColor"
 		};
 		return Application.Current?.Resources.TryGetValue(key, out var color) == true && color is Color found
 			? found

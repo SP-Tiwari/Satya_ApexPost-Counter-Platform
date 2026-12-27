@@ -85,7 +85,9 @@ public sealed partial class DayReportViewModel : ViewModelBase
 				r.StaffId,
 				r.Notes]));
 
-		using var stream = new MemoryStream(new UTF8Encoding(encoderShouldEmitUTF8Identifier: true).GetBytes(csv.ToString()));
+		// The UTF-8 marker (BOM) comes first, so that Excel reads the notes as
+		// UTF-8; GetBytes does not write it.
+		using var stream = new MemoryStream([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv.ToString())]);
 		var result = await fileSaver.SaveAsync($"apexpost-intake-{Day:yyyy-MM-dd}.csv", stream, cancellationToken);
 		ExportResult = result.IsSuccessful
 			? $"Saved {Records.Count} record(s) to {result.FilePath}"

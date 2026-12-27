@@ -127,6 +127,7 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 		string Field(int index) => index < fields.Count ? fields[index].Trim() : string.Empty;
 		var trackingNumber = TrackingNumbers.Normalize(Field(0));
 		var name = Field(1);
+		var weight = 0m;
 
 		string? reason = null;
 		if (fields.Count != Columns.Length)
@@ -137,8 +138,8 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 			reason = $"Duplicate of line {earlier} in this file.";
 		else if (new[] { name, Field(2), Field(3), Field(4) }.Any(string.IsNullOrEmpty))
 			reason = "A recipient field is empty (name, phone, address and city are required).";
-		else if (!decimal.TryParse(Field(5), NumberStyles.Number, CultureInfo.InvariantCulture, out _))
-			reason = $"Weight \"{Field(5)}\" is not a number.";
+		else if (!Weights.TryParse(Field(5), CultureInfo.InvariantCulture, out weight))
+			reason = $"Weight \"{Field(5)}\" is not a number. Use a point for decimals, such as 1.5.";
 
 		if (reason is not null)
 			return new ImportRow(lineNumber, trackingNumber, name) { State = ImportRowState.Invalid, Reason = reason };
@@ -155,7 +156,7 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 				RecipientPhone = Field(2),
 				RecipientAddress = Field(3),
 				RecipientCity = Field(4),
-				WeightKg = decimal.Parse(Field(5), NumberStyles.Number, CultureInfo.InvariantCulture)
+				WeightKg = weight
 			}
 		};
 	}

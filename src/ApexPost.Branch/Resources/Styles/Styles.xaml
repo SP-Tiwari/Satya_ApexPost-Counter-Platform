@@ -144,12 +144,14 @@
         <Setter Property="Margin" Value="0,0,8,8" />
     </Style>
 
-    <!-- Bottom bar items: the active one is filled, the others are plain text. -->
+    <!-- Bottom bar items: the active one is filled, the others are plain text.
+         The side padding is small because four items share a phone's width:
+         "Dashboard" must fit in a quarter of the bar. -->
     <Style x:Key="BottomBarItemStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{DynamicResource SecondaryTextColor}" />
         <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}" />
-        <Setter Property="Padding" Value="8,8" />
+        <Setter Property="Padding" Value="2,8" />
         <Setter Property="FontSize" Value="13" />
     </Style>
 
@@ -182,6 +184,18 @@
         <Setter Property="TitleColor" Value="{DynamicResource SecondaryTextColor}" />
         <Setter Property="BackgroundColor" Value="{DynamicResource InputBackgroundColor}" />
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetHeight}" />
+    </Style>
+
+    <!-- The bag limit's − and + buttons. The colour follows the theme; on
+         Android, HandlerCustomizations applies it to the two native buttons. -->
+    <Style TargetType="Stepper">
+        <Setter Property="BackgroundColor" Value="{DynamicResource BorderColor}" />
+    </Style>
+
+    <!-- The intake page's condition options. Without a colour of their own,
+         Android fills them with its dark window colour in the dark theme. -->
+    <Style TargetType="RadioButton">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceColor}" />
     </Style>
 
     <!-- AppThemeBinding: the busy spinner is ApexPost navy on the light theme

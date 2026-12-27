@@ -5,7 +5,7 @@ using Microsoft.Maui.Platform;
 
 namespace ApexPost.Branch;
 
-// Three handler customisations through the handler's property mapper. Each one
+// Four handler customisations through the handler's property mapper. Each one
 // adds an entry to a control's mapper (AppendToMapping), so MAUI runs it for
 // every control of that type, right after its own update of the same
 // property. The platform code is compiled only for its own platform (#if).
@@ -62,6 +62,32 @@ public static class HandlerCustomizations
 				new Microsoft.UI.Xaml.Media.SolidColorBrush(global::Windows.UI.Color.FromArgb(255, 0x0B, 0x3D, 0x91));
 #endif
 		});
+
+		// 4. Android: the Stepper's native − and + buttons take their colours
+		//    from the Android theme once, when they are created, so they kept
+		//    the old theme after a switch in Settings. They are coloured from
+		//    the app's theme instead. It is attached to the Background entry,
+		//    so it runs again when the theme changes that colour.
+		StepperHandler.Mapper.AppendToMapping(nameof(IView.Background), (handler, stepper) =>
+		{
+#if ANDROID
+			if (stepper.Background is not SolidPaint { Color: { } fill })
+				return;
+
+			var text = (Color)Application.Current!.Resources["PrimaryTextColor"];
+			var buttons = handler.PlatformView;
+			// The colour belongs to the buttons, not to the row behind them.
+			buttons.Background = null;
+			for (var i = 0; i < buttons.ChildCount; i++)
+			{
+				if (buttons.GetChildAt(i) is not Android.Widget.Button button)
+					continue;
+
+				button.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(fill.ToPlatform());
+				button.SetTextColor(EnabledOrFaded(text));
+			}
+#endif
+		});
 	}
 
 #if ANDROID
@@ -72,5 +98,12 @@ public static class HandlerCustomizations
 		box.SetColor((background as SolidPaint)?.Color?.ToPlatform() ?? Android.Graphics.Color.Transparent);
 		return box;
 	}
+
+	// The full colour while a button is enabled, and a faded one at the
+	// Stepper's minimum or maximum, where Android disables the button.
+	private static Android.Content.Res.ColorStateList EnabledOrFaded(Color color) =>
+		new(
+			[[Android.Resource.Attribute.StateEnabled], []],
+			[color.ToPlatform().ToArgb(), color.WithAlpha(0.38f).ToPlatform().ToArgb()]);
 #endif
 }

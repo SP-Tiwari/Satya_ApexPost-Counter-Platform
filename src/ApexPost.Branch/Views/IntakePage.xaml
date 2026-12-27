@@ -84,7 +84,7 @@
                                 <FormattedString>
                                     <Span Text="{Binding Location.Accuracy, StringFormat='±{0:F0} m', Mode=OneWay}" />
                                     <Span Text=" · " />
-                                    <Span Text="{Binding Location.Timestamp, StringFormat='{0:T}', Mode=OneWay}" />
+                                    <Span Text="{Binding Location.Timestamp.LocalDateTime, StringFormat='{0:T}', Mode=OneWay}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
@@ -93,11 +93,12 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- A refused permission: the reason and Open settings. -->
-            <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}" IsVisible="{Binding PermissionMessage, Converter={StaticResource IsNotEmpty}}">
-                <Label Text="{Binding PermissionMessage, Mode=OneWay}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" VerticalOptions="Center" MaximumWidthRequest="420" />
-                <Button Text="Open settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" />
-            </HorizontalStackLayout>
+            <!-- A refused permission: the reason, with Open settings under it,
+                 so that the button stays inside a phone's width. -->
+            <VerticalStackLayout Spacing="{StaticResource SpacingSmall}" IsVisible="{Binding PermissionMessage, Converter={StaticResource IsNotEmpty}}">
+                <Label Text="{Binding PermissionMessage, Mode=OneWay}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+                <Button Text="Open settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" HorizontalOptions="Start" />
+            </VerticalStackLayout>
 
             <Label Text="{Binding ErrorMessage, Mode=OneWay}" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
 
