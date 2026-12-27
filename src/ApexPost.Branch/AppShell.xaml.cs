@@ -23,6 +23,7 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute(Routes.BranchDetails, typeof(BranchDetailsPage));
 		Routing.RegisterRoute(Routes.DayReport, typeof(DayReportPage));
 		Routing.RegisterRoute(Routes.CsvImport, typeof(CsvImportPage));
+		Routing.RegisterRoute(Routes.Label, typeof(LabelPage));
 	}
 
 	public AppShell(StaffTokenResponse staff)

@@ -1,25 +1,36 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The details page's "Label" content (UC4): a printable shipment label with
-     the tracking number, the recipient's city and the weight, a QR code and a
-     Code 128 barcode of the tracking number, drawn as images by
-     ZXing.Net.Maui (decision D1, see Data/LabelImages.cs). Both codes are
+<!-- The printable shipment label (UC4). BindingContext: LabelViewModel.
+     Opened by route (label?trackingNumber=...) from the details page.
+     The label shows the tracking number, the recipient's city and the weight,
+     a QR code and a Code 128 barcode of the tracking number, drawn as images
+     by ZXing.Net.Maui (decision D1, see Data/LabelImages.cs). Both codes are
      large enough to scan from another device's screen or from paper, which
      is how the scanner (UC1, UC3) is tested with real labels.
      Layout: a ScrollView (the label is taller than a small phone screen) with
      the label sheet centred; the sheet is a VerticalStackLayout, because its
      lines follow one another, with a two-column Grid for city and weight.
      The sheet stays white with black print in the dark theme too
-     (LabelSheetStyle): a barcode needs dark bars on a light background.
-     BindingContext: the details page's ShipmentDetailsViewModel (inherited
-     from the content host). -->
-<ContentView
-    x:Class="ApexPost.Branch.Views.ShipmentLabelView"
+     (LabelSheetStyle): a barcode needs dark bars on a light background. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.LabelPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
-    x:DataType="vm:ShipmentDetailsViewModel">
+    x:DataType="vm:LabelViewModel"
+    Title="Label">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
     <ScrollView>
-        <VerticalStackLayout Spacing="{StaticResource SpacingMedium}" HorizontalOptions="Center" Padding="0,4,0,16">
+        <VerticalStackLayout Spacing="{StaticResource SpacingMedium}" HorizontalOptions="Center" Padding="{OnIdiom Phone='16', Desktop='32,16', Default='24,16'}">
+            <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}">
+                <Label Text="{Binding ErrorMessage, Mode=OneWay}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" VerticalOptions="Center" />
+                <Button Text="Retry" IsVisible="{Binding IsNetworkError}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" />
+            </HorizontalStackLayout>
             <Border Style="{StaticResource LabelSheetStyle}" WidthRequest="360">
                 <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
                     <Label Text="ApexPost" TextColor="{StaticResource Primary}" FontFamily="OpenSansSemibold" FontSize="16" />
@@ -50,4 +61,4 @@
                 MaximumWidthRequest="360" />
         </VerticalStackLayout>
     </ScrollView>
-</ContentView>
+</ContentPage>

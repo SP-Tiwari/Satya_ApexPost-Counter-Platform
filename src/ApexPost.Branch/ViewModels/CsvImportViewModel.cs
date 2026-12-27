@@ -45,6 +45,16 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 	[ObservableProperty]
 	public partial double Progress { get; private set; }
 
+	// The progress counts, shown with StringFormat as "7 of 12 processed".
+	[ObservableProperty]
+	public partial int ProcessedCount { get; private set; }
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasImportStarted))]
+	public partial int ImportTotal { get; private set; }
+
+	public bool HasImportStarted => ImportTotal > 0;
+
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(PickFileCommand), nameof(ImportCommand))]
 	public partial bool IsImporting { get; private set; }
@@ -82,6 +92,7 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 	{
 		Groups.Clear();
 		Progress = 0;
+		ProcessedCount = ImportTotal = 0;
 		var records = Csv.Parse(text).Where(r => r.Count > 1 || r[0].Length > 0).ToList();
 		if (records.Count == 0 || !records[0].Select(f => f.Trim()).SequenceEqual(Columns, StringComparer.OrdinalIgnoreCase))
 		{
@@ -160,6 +171,8 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 		var rows = ReadyRows.ToArray();
 		IsImporting = true;
 		Progress = 0;
+		ProcessedCount = 0;
+		ImportTotal = rows.Length;
 		try
 		{
 			for (var i = 0; i < rows.Length; i++)
@@ -175,7 +188,7 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 					break;
 				}
 
-				StatusText = $"Importing {i + 1} of {rows.Length}: {row.TrackingNumber}";
+				StatusText = $"Importing {row.TrackingNumber}…";
 				row.State = ImportRowState.Sending;
 				row.Reason = "Sending…";
 				try
@@ -197,7 +210,8 @@ public sealed partial class CsvImportViewModel : ViewModelBase
 						? $"Refused ({error.Status}): {string.Join(" ", error.FieldErrors.Values)}"
 						: $"Refused ({error.Status?.ToString(CultureInfo.InvariantCulture) ?? "no answer"}): {error.Message}";
 				}
-				Progress = (double)(i + 1) / rows.Length;
+				ProcessedCount = i + 1;
+				Progress = (double)ProcessedCount / rows.Length;
 			}
 
 			var all = rows.Length;

@@ -17,6 +17,7 @@ public static class Routes
 	public const string BranchDetails = "branch-details";
 	public const string DayReport = "day-report";
 	public const string CsvImport = "csv-import";
+	public const string Label = "label";
 
 	// Query parameter of the branch details: the branch's ID, such as BR-PUN-01.
 	public const string BranchId = "branchId";
@@ -58,6 +59,10 @@ public static class Routes
 	// intake?trackingNumber=APX-12345678: receive the parcel at the counter (UC2).
 	public static string IntakeFor(string trackingNumber) =>
 		$"{Intake}?{TrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
+
+	// label?trackingNumber=APX-12345678: the printable label (UC4).
+	public static string LabelFor(string trackingNumber) =>
+		$"{Label}?{TrackingNumber}={Uri.EscapeDataString(trackingNumber)}";
 
 	// branch-details?branchId=BR-PUN-01 (UC6).
 	public static string BranchDetailsFor(string branchId) =>

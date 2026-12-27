@@ -11,12 +11,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
-    xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
     xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
     x:DataType="vm:ShipmentDetailsViewModel">
-    <ContentView.Resources>
-        <converters:PhotoPathToImageConverter x:Key="PhotoPathToImage" />
-    </ContentView.Resources>
     <ScrollView>
         <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
         <Border Style="{StaticResource CardBorderStyle}" VerticalOptions="Start">
@@ -72,7 +68,17 @@
                     <Label Text="Received at counter" Style="{StaticResource SubtitleLabelStyle}" />
                     <Label Text="{Binding IntakeSummary, Mode=OneWay}" />
                     <Label Text="{Binding LatestIntake.Notes, Mode=OneWay}" IsVisible="{Binding LatestIntake.Notes, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource CaptionLabelStyle}" />
-                    <Label Text="{Binding IntakeLocationText, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+                    <!-- The GPS fix: coordinates (CoordinatesConverter) and accuracy (StringFormat). -->
+                    <Label IsVisible="{Binding LatestIntake.HasLocation}" Style="{StaticResource CaptionLabelStyle}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding LatestIntake.Coordinates, Converter={StaticResource Coordinates}}" />
+                                <Span Text=" · " />
+                                <Span Text="{Binding LatestIntake.AccuracyMetres, StringFormat='±{0:F0} m', Mode=OneWay}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Text="No location recorded" IsVisible="{Binding LatestIntake.HasLocation, Converter={StaticResource InvertedBool}}" Style="{StaticResource CaptionLabelStyle}" />
                 </VerticalStackLayout>
                 <Image Grid.Column="1" Source="{Binding LatestIntake.PhotoPath, Converter={StaticResource PhotoPathToImage}}" IsVisible="{Binding LatestIntake.HasPhoto}" WidthRequest="96" HeightRequest="96" Aspect="AspectFill" />
             </Grid>

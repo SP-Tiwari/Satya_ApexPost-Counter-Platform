@@ -6,9 +6,9 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-// Shipment details screen: the shipment, its scan history, its printable
-// label (UC4), and the "Overview / Scan history / Label" switch (content
-// switching).
+// Shipment details screen: the shipment, its scan history, the
+// "Overview / Scan history" switch (content switching), its latest counter
+// intake (UC2), and the way to its printable label (UC4, the label route).
 //
 // Reached by route: shipment-details?trackingNumber=APX-12345678. Only the
 // tracking number is passed; LoadCommand then reads the current shipment and
@@ -27,19 +27,12 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
 
 	// The latest counter intake of this shipment (UC2), from the device.
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(IntakeSummary), nameof(IntakeLocationText))]
+	[NotifyPropertyChangedFor(nameof(IntakeSummary))]
 	public partial IntakeRecord? LatestIntake { get; private set; }
 
 	public string IntakeSummary => LatestIntake is { } intake
 		? $"{intake.ReceivedAt:g} by {intake.StaffId} · {intake.Condition}"
 		: string.Empty;
-
-	public string IntakeLocationText => LatestIntake switch
-	{
-		{ HasLocation: true } intake => $"{intake.Latitude:F6}, {intake.Longitude:F6} · ±{intake.AccuracyMetres:F0} m",
-		not null => "No location recorded",
-		_ => string.Empty
-	};
 
 	[ObservableProperty]
 	public partial string TrackingNumber { get; private set; }
@@ -52,23 +45,13 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
 	public ObservableCollection<ScanResponse> Scans { get; } = [];
 
 	// Which section the content host shows: one DataTrigger per section, each
-	// on its own flag (a trigger cannot override a local Content value).
+	// on its own flag (a trigger cannot override a local Content value), so
+	// the overview has a flag of its own too.
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(IsOverviewSelected))]
 	public partial bool IsScansSelected { get; private set; }
 
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(IsOverviewSelected))]
-	public partial bool IsLabelSelected { get; private set; }
-
-	public bool IsOverviewSelected => !IsScansSelected && !IsLabelSelected;
-
-	// The label's codes (UC4), drawn the first time the label is shown.
-	[ObservableProperty]
-	public partial ImageSource? QrCodeImage { get; private set; }
-
-	[ObservableProperty]
-	public partial ImageSource? BarcodeImage { get; private set; }
+	public bool IsOverviewSelected => !IsScansSelected;
 
 	// The Shell passes the route's query parameters here before the page
 	// appears. A navigation back to this page without parameters leaves the
@@ -105,26 +88,14 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
 	private Task ReceiveAsync() => Shell.Current.GoToAsync(Routes.IntakeFor(TrackingNumber));
 
 	[RelayCommand]
-	private void ShowOverview() => Show(scans: false, label: false);
+	private void ShowOverview() => IsScansSelected = false;
 
 	[RelayCommand]
-	private void ShowScans() => Show(scans: true, label: false);
+	private void ShowScans() => IsScansSelected = true;
 
-	// Twice the size they are shown at, so they stay sharp on a high-density
-	// screen and when printed.
+	// The printable label (UC4) by route: label?trackingNumber=...
 	[RelayCommand]
-	private async Task ShowLabelAsync()
-	{
-		Show(scans: false, label: true);
-		QrCodeImage ??= await LabelImages.CreateAsync(TrackingNumber, ZXing.Net.Maui.BarcodeFormat.QrCode, 400, 400);
-		BarcodeImage ??= await LabelImages.CreateAsync(TrackingNumber, ZXing.Net.Maui.BarcodeFormat.Code128, 640, 192);
-	}
-
-	private void Show(bool scans, bool label)
-	{
-		IsScansSelected = scans;
-		IsLabelSelected = label;
-	}
+	private Task OpenLabelAsync() => Shell.Current.GoToAsync(Routes.LabelFor(TrackingNumber));
 
 	// Opens the edit page by route with the tracking number.
 	[RelayCommand(CanExecute = nameof(CanEdit))]

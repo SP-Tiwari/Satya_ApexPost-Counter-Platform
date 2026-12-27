@@ -162,7 +162,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
 		Location = fix;
 		LocationText = fix is null
 			? $"{LocationFix.NoFixMessage} Try again, or save without a location."
-			: LocationFix.Describe(fix);
+			: "Received here:";
 	}
 
 	[RelayCommand]

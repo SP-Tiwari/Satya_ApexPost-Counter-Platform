@@ -13,10 +13,7 @@ public sealed partial class BranchDetailsViewModel : ObservableObject, IQueryAtt
 	private string? branchId;
 
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(CoordinatesText))]
 	public partial BranchOffice? Office { get; private set; }
-
-	public string CoordinatesText => Office is null ? string.Empty : $"{Office.Latitude:F4}, {Office.Longitude:F4}";
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{

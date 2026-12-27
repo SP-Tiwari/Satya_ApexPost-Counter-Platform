@@ -11,7 +11,6 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
-    xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
     xmlns:data="clr-namespace:ApexPost.Branch.Data"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
@@ -23,10 +22,6 @@
         <toolkit:EventToCommandBehavior EventName="Disappearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LeaveCommand}" />
     </ContentPage.Behaviors>
 
-    <ContentPage.Resources>
-        <converters:PhotoPathToImageConverter x:Key="PhotoPathToImage" />
-    </ContentPage.Resources>
-
     <ScrollView>
         <VerticalStackLayout
             Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}"
@@ -35,13 +30,13 @@
             HorizontalOptions="Fill">
             <Label Text="{Binding TrackingNumber, StringFormat='Receive {0}', Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
 
-            <!-- Photo: camera on Android, an image file on Windows (D8). -->
+            <!-- Photo: camera on Android, an image file on Windows (D8). Until
+                 there is one, the converter shows the placeholder image. -->
             <Border Style="{StaticResource CardBorderStyle}">
                 <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
                     <Label Text="Photo" Style="{StaticResource SubtitleLabelStyle}" />
                     <Image
                         Source="{Binding PhotoPath, Converter={StaticResource PhotoPathToImage}}"
-                        IsVisible="{Binding HasPhoto}"
                         HeightRequest="220"
                         Aspect="AspectFit" />
                     <Label Text="No photo yet." IsVisible="{Binding HasPhoto, Converter={StaticResource InvertedBool}}" Style="{StaticResource CaptionLabelStyle}" />
@@ -81,6 +76,19 @@
                 <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
                     <Label Text="Location" Style="{StaticResource SubtitleLabelStyle}" />
                     <Label Text="{Binding LocationText, Mode=OneWay}" />
+                    <!-- The fix: coordinates (CoordinatesConverter), accuracy and time (StringFormat). -->
+                    <VerticalStackLayout Spacing="2" IsVisible="{Binding HasLocation}">
+                        <Label Text="{Binding Location, Converter={StaticResource Coordinates}}" FontFamily="OpenSansSemibold" />
+                        <Label Style="{StaticResource CaptionLabelStyle}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding Location.Accuracy, StringFormat='±{0:F0} m', Mode=OneWay}" />
+                                    <Span Text=" · " />
+                                    <Span Text="{Binding Location.Timestamp, StringFormat='{0:T}', Mode=OneWay}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </VerticalStackLayout>
                     <Button Text="Mark received here" Command="{Binding MarkReceivedHereCommand}" IsVisible="{Binding IsAndroid}" HorizontalOptions="Start" />
                 </VerticalStackLayout>
             </Border>

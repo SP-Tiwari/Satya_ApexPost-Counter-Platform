@@ -14,9 +14,6 @@ public static class LocationFix
 	public static Task<Location?> GetAsync() =>
 		Geolocation.Default.GetLocationAsync(new GeolocationRequest(Accuracy, Timeout));
 
-	public static string Describe(Location fix) =>
-		$"{fix.Latitude:F6}, {fix.Longitude:F6} · ±{fix.Accuracy:F0} m · {fix.Timestamp.ToLocalTime():T}";
-
 	public static string NoFixMessage =>
 		$"No location fix within {Timeout.TotalSeconds:0} seconds.";
 }

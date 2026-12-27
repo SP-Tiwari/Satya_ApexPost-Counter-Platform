@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Shipment details. BindingContext: ShipmentDetailsViewModel.
      Layout: a Grid with a header row (tracking number and status), the
-     "Overview / Scan history / Label" switch, a message row and a content
-     host that takes the remaining height ("*").
+     "Overview / Scan history" switch with the Label button, a message row and
+     a content host that takes the remaining height ("*").
      Content switching: the host shows one ContentView at a time, chosen by
-     three DataTriggers: the overview table (which scrolls itself), the scan
-     CollectionView or the printable label (UC4), so no CollectionView sits
-     inside a ScrollView.
-     All three views inherit this page's BindingContext. -->
+     two DataTriggers: the overview table (which scrolls itself) or the scan
+     CollectionView, so no CollectionView sits inside a ScrollView. Both views
+     inherit this page's BindingContext. The Label button opens the printable
+     label (UC4) by route: label?trackingNumber=... -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
     x:Name="ThisPage"
@@ -29,7 +29,6 @@
     <ContentPage.Resources>
         <views:ShipmentOverviewView x:Key="OverviewView" />
         <views:ShipmentScansView x:Key="ScansView" />
-        <views:ShipmentLabelView x:Key="LabelView" />
     </ContentPage.Resources>
 
     <ContentPage.ToolbarItems>
@@ -52,14 +51,12 @@
             <controls:StatusBadge Grid.Column="1" Status="{Binding Shipment.Status}" />
         </Grid>
 
-        <!-- The switch: the active section's button is filled, the others outlined. -->
+        <!-- The switch: the active section's button is filled, the other outlined.
+             Label opens the printable label page. -->
         <HorizontalStackLayout Grid.Row="1" Spacing="8">
             <Button Text="Overview" Command="{Binding ShowOverviewCommand}" Style="{StaticResource BaseButtonStyle}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsScansSelected}" Value="True">
-                        <Setter Property="Style" Value="{StaticResource SecondaryButtonStyle}" />
-                    </DataTrigger>
-                    <DataTrigger TargetType="Button" Binding="{Binding IsLabelSelected}" Value="True">
                         <Setter Property="Style" Value="{StaticResource SecondaryButtonStyle}" />
                     </DataTrigger>
                 </Button.Triggers>
@@ -71,13 +68,7 @@
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
-            <Button Text="Label" Command="{Binding ShowLabelCommand}" Style="{StaticResource SecondaryButtonStyle}">
-                <Button.Triggers>
-                    <DataTrigger TargetType="Button" Binding="{Binding IsLabelSelected}" Value="True">
-                        <Setter Property="Style" Value="{StaticResource BaseButtonStyle}" />
-                    </DataTrigger>
-                </Button.Triggers>
-            </Button>
+            <Button Text="Label" Command="{Binding OpenLabelCommand}" Style="{StaticResource SecondaryButtonStyle}" />
         </HorizontalStackLayout>
 
         <HorizontalStackLayout Grid.Row="2" Spacing="12">
@@ -101,9 +92,6 @@
                 </DataTrigger>
                 <DataTrigger TargetType="ContentView" Binding="{Binding IsScansSelected}" Value="True">
                     <Setter Property="Content" Value="{StaticResource ScansView}" />
-                </DataTrigger>
-                <DataTrigger TargetType="ContentView" Binding="{Binding IsLabelSelected}" Value="True">
-                    <Setter Property="Content" Value="{StaticResource LabelView}" />
                 </DataTrigger>
             </ContentView.Triggers>
         </ContentView>

@@ -4,7 +4,8 @@ using ApexPost.Client;
 namespace ApexPost.Branch.Data;
 
 // A dispatch bag (UC3): the parcels scanned into one bag before it leaves the
-// branch. It lives on the device only; the API has no bag endpoint (see the
+// branch, its opening and closing times, and how many duplicate scans were
+// rejected. It lives on the device only; the API has no bag endpoint (see the
 // API gaps in WEEK9-DESIGN.md). When the bag is closed, this whole object is
 // passed to the summary page by route (a complex object between ViewModels,
 // decision D6), because the summary shows exactly what was scanned, which the
@@ -35,6 +36,11 @@ public sealed class DispatchBag
 	public int Count => Items.Count;
 
 	public bool IsFull => Count >= Limit;
+
+	// How many scans were refused because the parcel was already in the bag.
+	public int DuplicatesRejected { get; private set; }
+
+	public void RejectDuplicate() => DuplicatesRejected++;
 
 	public decimal TotalWeightKg => Items.Sum(item => item.WeightKg);
 

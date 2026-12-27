@@ -61,6 +61,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<DayReportViewModel>();
 		builder.Services.AddTransient<CsvImportPage>();
 		builder.Services.AddTransient<CsvImportViewModel>();
+		builder.Services.AddTransient<LabelPage>();
+		builder.Services.AddTransient<LabelViewModel>();
 
 		HandlerCustomizations.Apply();
 

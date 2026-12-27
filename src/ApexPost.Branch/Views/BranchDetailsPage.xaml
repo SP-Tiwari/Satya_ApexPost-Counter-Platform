@@ -36,7 +36,7 @@
                     <Label Grid.Row="4" Text="Opening hours" Style="{StaticResource CaptionLabelStyle}" />
                     <Label Grid.Row="4" Grid.Column="1" Text="{Binding Office.OpeningHours, Mode=OneWay}" />
                     <Label Grid.Row="5" Text="Coordinates" Style="{StaticResource CaptionLabelStyle}" />
-                    <Label Grid.Row="5" Grid.Column="1" Text="{Binding CoordinatesText, Mode=OneWay}" />
+                    <Label Grid.Row="5" Grid.Column="1" Text="{Binding Office.Location, Converter={StaticResource Coordinates}}" />
                 </Grid>
             </Border>
         </VerticalStackLayout>

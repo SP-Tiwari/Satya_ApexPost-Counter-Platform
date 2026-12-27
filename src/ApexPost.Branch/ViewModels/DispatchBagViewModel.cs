@@ -70,6 +70,7 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
 
 		if (Bag.Contains(trackingNumber))
 		{
+			Bag.RejectDuplicate();
 			await Scan.RejectAsync($"{trackingNumber} is already in this bag.");
 			return;
 		}

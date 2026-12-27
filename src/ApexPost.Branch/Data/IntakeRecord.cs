@@ -46,4 +46,8 @@ public sealed record IntakeRecord
 
 	[JsonIgnore]
 	public bool HasLocation => Latitude is not null && Longitude is not null;
+
+	// The fix as a Location, for CoordinatesConverter; null without a fix.
+	[JsonIgnore]
+	public Location? Coordinates => HasLocation ? new Location(Latitude!.Value, Longitude!.Value) : null;
 }

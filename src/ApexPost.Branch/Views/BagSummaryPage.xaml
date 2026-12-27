@@ -26,6 +26,7 @@
                 <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
                     <Label Text="{Binding CountText, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" FontSize="18" />
                     <Label Text="{Binding WeightText, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Text="{Binding Bag.DuplicatesRejected, StringFormat='{0} duplicate scan(s) rejected', Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
                 </VerticalStackLayout>
             </Border>
 

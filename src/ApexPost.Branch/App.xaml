@@ -18,6 +18,11 @@
 
             <converters:StatusToColorConverter x:Key="StatusToColor" />
             <converters:EnumToTextConverter x:Key="EnumToText" />
+            <!-- Week 9 converters shared by several pages: a location as
+                 "18.5204° N, 73.8567° E", and a photo path as an image (a
+                 placeholder when there is no photo). -->
+            <converters:CoordinatesConverter x:Key="Coordinates" />
+            <converters:PhotoPathToImageConverter x:Key="PhotoPathToImage" />
             <!-- CommunityToolkit.Maui converters: true when a text has
                  content (shows a message label only when there is a message),
                  the opposite of a bool, and true when a value is set (shows a

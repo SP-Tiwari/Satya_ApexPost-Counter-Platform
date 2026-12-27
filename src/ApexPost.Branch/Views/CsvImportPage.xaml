@@ -35,6 +35,15 @@
 
         <VerticalStackLayout Grid.Row="2" Spacing="6">
             <Label Text="{Binding StatusText, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" FontSize="15" />
+            <!-- Progress through StringFormat, for example "7 of 12 processed". -->
+            <Label IsVisible="{Binding HasImportStarted}" Style="{StaticResource CaptionLabelStyle}">
+                <Label.Text>
+                    <MultiBinding StringFormat="{}{0} of {1} processed">
+                        <Binding Path="ProcessedCount" />
+                        <Binding Path="ImportTotal" />
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
             <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding IsImporting}" />
             <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}">
                 <Button Text="Import ready rows" Command="{Binding ImportCommand}" />
