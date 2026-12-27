@@ -645,7 +645,6 @@ The device features are built for Android. On Windows each one has a fallback in
 | Shipment label (UC4) | Works as on Android (QR code and Code 128 barcode) |
 | Dispatch bag (UC3) | Works with manual entry instead of the camera |
 | Counter intake (UC2) | The photo is chosen from an image file instead of the camera; "Location is not available on this device", and the intake is saved without a location |
-
 | CSV import (UC5) | Works as on Android (the file picker filters on `.csv`) |
 | Nearest branch (UC6) | "Location is not available on this device"; staff choose their city, and the branches are sorted by distance from it |
 | End-of-day report (UC7) | Works as on Android (FileSaver opens Save As) |
