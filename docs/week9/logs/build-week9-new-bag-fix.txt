@@ -1,0 +1,9 @@
+Clean build of ApexPost.Branch, both targets, warnings as errors (2026-12-28 23:23)
+== net10.0-windows10.0.19041.0
+    0 Warning(s)
+    0 Error(s)
+Time Elapsed 00:00:30.11
+== net10.0-android
+    0 Warning(s)
+    0 Error(s)
+Time Elapsed 00:01:56.14

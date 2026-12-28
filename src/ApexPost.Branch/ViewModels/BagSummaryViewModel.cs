@@ -35,9 +35,17 @@ public sealed partial class BagSummaryViewModel : ObservableObject, IQueryAttrib
 			Bag = bag;
 	}
 
-	// Back to the dispatch bag page, which already holds a new, empty bag.
+	// A new dispatch bag page, in place of the old one: two pages back, then
+	// the dispatch-bag route again, as from the dashboard. On Windows a grouped
+	// CollectionView that has shown parcels does not show its EmptyView again
+	// once it is emptied, and neither does a page pushed in the same
+	// navigation as "../.."; a page pushed on its own does.
 	[RelayCommand]
-	private static Task NewBagAsync() => Shell.Current.GoToAsync("..");
+	private static async Task NewBagAsync()
+	{
+		await Shell.Current.GoToAsync("../..");
+		await Shell.Current.GoToAsync(Routes.DispatchBag);
+	}
 
 	// Two pages back, past the bag page, to where the bag was started.
 	[RelayCommand]

@@ -13,7 +13,7 @@
 - Found and fixed defects after the owner approved each fix.
 - Tested the app on Windows and on the owner's phone, took the screenshots and made the screen recording.
 - Wrote WEEK9-DESIGN.md and the Week 9 parts of README.md and API-COVERAGE-MATRIX.md.
-- Helped with DECISIONS.md: asked the owner questions, checked the answers against the code and measurements, and corrected the wording.
+- Reviewed the owner's DECISIONS.md: corrected grammar and formatting, and checked the facts against the code and measurements. The decisions, reasoning and measurements are the owner's own.
 
 ## ChatGPT
 
