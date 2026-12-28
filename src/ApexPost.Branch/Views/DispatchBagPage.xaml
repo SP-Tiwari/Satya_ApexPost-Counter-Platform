@@ -87,6 +87,11 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Button Grid.Row="3" Text="Close bag" Command="{Binding CloseBagCommand}" HorizontalOptions="Fill" />
+        <!-- Full-screen scanner: the one scanner page in bag mode
+             (scanner?purpose=bag); the parcel it reads comes back here. -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingMedium}">
+            <Button Text="Full-screen scanner" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenScannerCommand}" HorizontalOptions="Fill" />
+            <Button Grid.Column="1" Text="Close bag" Command="{Binding CloseBagCommand}" HorizontalOptions="Fill" />
+        </Grid>
     </Grid>
 </ContentPage>

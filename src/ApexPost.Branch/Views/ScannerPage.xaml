@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- The find scanner (UC1). BindingContext: ScannerViewModel. Opened by route
-     (scanner?purpose=find); it returns the tracking number it read to the
-     page below it.
+<!-- The one scanner page. BindingContext: ScannerViewModel. Opened by route
+     (scanner?purpose=find, intake or bag); it returns the tracking number it
+     read to the page below it.
      Layout: a ScrollView (the Android keyboard covers half the screen) with a
-     VerticalStackLayout: the heading, the shared scan panel (camera, status,
-     permission notice, manual entry) and Cancel. -->
+     VerticalStackLayout: the heading, the bag's counter (bag mode only), the
+     shared scan panel (camera, status, permission notice, manual entry) and
+     Cancel. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.ScannerPage"
     x:Name="ThisPage"
@@ -30,6 +31,7 @@
             MaximumWidthRequest="640"
             HorizontalOptions="Fill">
             <Label Text="{Binding Heading, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+            <Label Text="{Binding BagCounterText, Mode=OneWay}" IsVisible="{Binding BagCounterText, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource SubtitleLabelStyle}" />
             <controls:ScanPanel BindingContext="{Binding Scan}" />
             <Button Text="Cancel" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}" HorizontalOptions="Start" />
         </VerticalStackLayout>

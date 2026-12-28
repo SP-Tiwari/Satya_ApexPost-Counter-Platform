@@ -41,8 +41,28 @@ public static class Routes
 	// Purpose: find a shipment by its label (the global Scan action, UC1).
 	public const string PurposeFind = "find";
 
+	// Purpose: check that the parcel's label is the shipment being received
+	// (counter intake, UC2).
+	public const string PurposeIntake = "intake";
+
+	// Purpose: read one parcel for the dispatch bag (UC3); the scanner shows
+	// the bag's counter.
+	public const string PurposeBag = "bag";
+
+	// Query parameters of the scanner in bag mode: how many parcels the bag
+	// holds and its limit, for the counter.
+	public const string BagCount = "bagCount";
+	public const string BagLimit = "bagLimit";
+
 	// The scanner's result parameter: the tracking number it read.
 	public const string ScannedValue = "scannedValue";
+
+	// scanner?purpose=intake, pushed on the intake page.
+	public const string ScanForIntake = $"{Scanner}?{Purpose}={PurposeIntake}";
+
+	// scanner?purpose=bag&bagCount=3&bagLimit=20, pushed on the dispatch bag.
+	public static string ScanForBag(int count, int limit) =>
+		$"{Scanner}?{Purpose}={PurposeBag}&{BagCount}={count}&{BagLimit}={limit}";
 
 	// The global Scan action: the Shipments list, with the scanner on top of
 	// it, so the scanned value returns to the list, which finds the shipment.

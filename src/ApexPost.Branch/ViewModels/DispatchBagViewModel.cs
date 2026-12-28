@@ -15,8 +15,17 @@ namespace ApexPost.Branch.ViewModels;
 // tracking number already in the bag is refused; a tracking number the API
 // does not know (404) is refused. "Close bag" passes the DispatchBag object to
 // the summary page by route.
-public sealed partial class DispatchBagViewModel : ViewModelBase
+//
+// Two ways to scan: the panel on this page, continuously, and the one scanner
+// page for a single parcel (scanner?purpose=bag, with the bag's counter). The
+// scanner returns the value with GoToAsync("..", parameters) and it goes
+// through the same checks as a scan on this page.
+public sealed partial class DispatchBagViewModel : ViewModelBase, IQueryAttributable
 {
+	// A tracking number returned by the scanner page, added once this page has
+	// appeared again (its Appearing restarts the scan panel and its status).
+	private string? returnedScan;
+
 	private readonly IShipmentDataService dataService;
 	private readonly StaffSession session;
 
@@ -26,6 +35,7 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
 		this.session = session;
 		Scan = new ScanSession(AddAsync);
 		Bag = new DispatchBag(session.Current.StaffId, BranchPreferences.BagLimit);
+		Groups = [];
 	}
 
 	public ScanSession Scan { get; }
@@ -35,8 +45,16 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
 	[NotifyCanExecuteChangedFor(nameof(CloseBagCommand))]
 	public partial DispatchBag Bag { get; private set; }
 
-	// The bag list, grouped by destination city.
-	public ObservableCollection<BagGroup> Groups { get; } = [];
+	// The bag list, grouped by destination city. Replaced by a new collection
+	// with the same groups each time the page comes back (StartAsync): on
+	// Windows the grouped CollectionView otherwise keeps a wrong empty state
+	// after the page was hidden (the EmptyView shown over parcels, or missing
+	// for a new, empty bag).
+	[ObservableProperty]
+	public partial ObservableCollection<BagGroup> Groups { get; private set; }
+
+	// False until the page has appeared once.
+	private bool hasAppeared;
 
 	// The live counter, such as "7 / 20".
 	public string CountText => $"{Bag.Count} / {Bag.Limit}";
@@ -45,11 +63,39 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
 	// and the progress bar.
 	public double FillRatio => (double)Bag.Count / Bag.Limit;
 
-	protected override void OnBusyChanged() => CloseBagCommand.NotifyCanExecuteChanged();
+	protected override void OnBusyChanged()
+	{
+		CloseBagCommand.NotifyCanExecuteChanged();
+		OpenScannerCommand.NotifyCanExecuteChanged();
+	}
 
-	// Run when the page appears.
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
+	{
+		if (query.TryGetValue(Routes.ScannedValue, out var value) && value is string trackingNumber)
+			returnedScan = trackingNumber;
+	}
+
+	// Run when the page appears, also when it comes back from the scanner page.
 	[RelayCommand]
-	private Task StartAsync() => Scan.StartAsync("Scan each parcel for this bag.");
+	private async Task StartAsync()
+	{
+		if (hasAppeared)
+			Groups = new ObservableCollection<BagGroup>(Groups);
+		hasAppeared = true;
+
+		await Scan.StartAsync("Scan each parcel for this bag.");
+		if (returnedScan is { } trackingNumber)
+		{
+			returnedScan = null;
+			await AddAsync(trackingNumber);
+		}
+	}
+
+	// The one scanner page in bag mode, with the bag's counter.
+	[RelayCommand(CanExecute = nameof(IsIdle))]
+	private Task OpenScannerAsync() => Shell.Current.GoToAsync(Routes.ScanForBag(Bag.Count, Bag.Limit));
+
+	private bool IsIdle() => !IsBusy;
 
 	// Run when the page disappears.
 	[RelayCommand]

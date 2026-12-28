@@ -30,6 +30,18 @@
             HorizontalOptions="Fill">
             <Label Text="{Binding TrackingNumber, StringFormat='Receive {0}', Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
 
+            <!-- Label check: the one scanner page (scanner?purpose=intake)
+                 returns the label it read; a different shipment is shown as
+                 an error. -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                    <Label Text="Parcel label" Style="{StaticResource SubtitleLabelStyle}" />
+                    <Label Text="{Binding LabelCheckText, Mode=OneWay}" IsVisible="{Binding LabelMismatch, Converter={StaticResource InvertedBool}}" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Text="{Binding LabelCheckText, Mode=OneWay}" IsVisible="{Binding LabelMismatch}" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
+                    <Button Text="Check label" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CheckLabelCommand}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Photo: camera on Android, an image file on Windows (D8). Until
                  there is one, the converter shows the placeholder image. -->
             <Border Style="{StaticResource CardBorderStyle}">

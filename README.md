@@ -641,7 +641,7 @@ The device features are built for Android. On Windows each one has a fallback in
 
 | Feature | Windows |
 |---|---|
-| Scanner (UC1, UC3) | No camera preview; "Camera scanning is not available on this device", and manual tracking-number entry |
+| Scanner (UC1, UC2 label check, UC3) | No camera preview; "Camera scanning is not available on this device", and manual tracking-number entry. The same scanner page serves `purpose=find`, `purpose=intake` and `purpose=bag` |
 | Shipment label (UC4) | Works as on Android (QR code and Code 128 barcode) |
 | Dispatch bag (UC3) | Works with manual entry instead of the camera |
 | Counter intake (UC2) | The photo is chosen from an image file instead of the camera; "Location is not available on this device", and the intake is saved without a location |

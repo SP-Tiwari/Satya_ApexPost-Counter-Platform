@@ -29,6 +29,7 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
 		this.store = store;
 		this.session = session;
 		TrackingNumber = Notes = LocationText = string.Empty;
+		LabelCheckText = "Scan the parcel's label to check that it is this shipment.";
 		Condition = ParcelCondition.Good;
 		IsAndroid = DeviceInfo.Platform == DevicePlatform.Android;
 	}
@@ -76,17 +77,60 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
 	[ObservableProperty]
 	public partial string? PermissionMessage { get; private set; }
 
+	// The result of the label check (scanner?purpose=intake), or the hint.
+	[ObservableProperty]
+	public partial string LabelCheckText { get; private set; }
+
+	// True when the scanned label is a different shipment.
+	[ObservableProperty]
+	public partial bool LabelMismatch { get; private set; }
+
+	// Set while the scanner is open on top of this page, so that the page
+	// disappearing does not count as leaving the intake (Leave).
+	private bool checkingLabel;
+
+	// Two ways in: from the details page with the tracking number, and back
+	// from the scanner with the label it read (scannedValue). The second must
+	// not reset the page.
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		if (query.TryGetValue(Routes.TrackingNumber, out var value) && value is string trackingNumber)
+		{
 			TrackingNumber = trackingNumber;
-		LocationText = IsAndroid
-			? "Not marked yet."
-			: "Location is not available on this device. The intake can be saved without a location.";
+			LocationText = IsAndroid
+				? "Not marked yet."
+				: "Location is not available on this device. The intake can be saved without a location.";
+		}
+
+		if (query.TryGetValue(Routes.ScannedValue, out var scanned) && scanned is string label)
+		{
+			LabelMismatch = !string.Equals(label, TrackingNumber, StringComparison.OrdinalIgnoreCase);
+			LabelCheckText = LabelMismatch
+				? $"The label reads {label}, not {TrackingNumber}. Check that this is the right parcel."
+				: $"Label checked: {label} matches this shipment.";
+		}
+	}
+
+	// Opens the one scanner page (scanner?purpose=intake); it returns the
+	// label it read with GoToAsync("..", parameters).
+	[RelayCommand(CanExecute = nameof(IsIdle))]
+	private async Task CheckLabelAsync()
+	{
+		checkingLabel = true;
+		try
+		{
+			await Shell.Current.GoToAsync(Routes.ScanForIntake);
+		}
+		catch
+		{
+			checkingLabel = false;
+			throw;
+		}
 	}
 
 	protected override void OnBusyChanged()
 	{
+		CheckLabelCommand.NotifyCanExecuteChanged();
 		TakePhotoCommand.NotifyCanExecuteChanged();
 		MarkReceivedHereCommand.NotifyCanExecuteChanged();
 		SaveCommand.NotifyCanExecuteChanged();
@@ -211,10 +255,17 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
 		await Shell.Current.GoToAsync("..");
 	}
 
-	// Run when the page disappears: an unsaved photo is not kept.
+	// Run when the page disappears: an unsaved photo is not kept. Opening the
+	// scanner for the label check is not leaving: the page comes back.
 	[RelayCommand]
 	private void Leave()
 	{
+		if (checkingLabel)
+		{
+			checkingLabel = false;
+			return;
+		}
+
 		if (!saved)
 		{
 			DeletePhotoFile();
