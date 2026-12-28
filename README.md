@@ -696,8 +696,8 @@ Every flow and every API response the app handles (400, 401, 403, 404, 409, 429,
 ## Documentation and sample records
 
 - [Week 9 design](WEEK9-DESIGN.md): Week 9, Branch Operations Toolkit: the status of each requirement, the allowed packages and the D1 package check, the CommunityToolkit.Mvvm migration (before and after), compiled bindings, the Shell route table, query parameters and complex objects, converters and behaviors, the Light/Dark/System theme system, Settings and Preferences, the device use cases UC1–UC7 with their permissions and Windows fallbacks, running on an Android phone, the API gaps, the verification log and the evidence index
-- [Week 9 decisions](DECISIONS.md): decisions D1–D8, written by the project owner from their own measurements (in progress)
-- [AI usage note](AI-USAGE.md): which AI tool was used in Week 9, for what, and what was reviewed and changed (in progress)
+- [Week 9 decisions](DECISIONS.md): decisions D1–D8, written by the project owner from their own measurements (complete)
+- [AI usage note](AI-USAGE.md): which AI tools were used in Week 9 and for what (complete)
 - [MAUI design](MAUI-DESIGN.md): Weeks 7–8, ApexPost Branch App: project structure, handlers and the two handler customisations, XAML decisions (compilation, resources, styles, themes, markup extensions), the data service, what the API does not support, the layout and controls of each screen, platform styling, the screen-to-endpoint table, navigation, MVVM, the live API service with every flow verified on Windows and Android, and the evidence index
 - [Weeks 7–8 evidence](docs/week7-8/): the Branch App's live screenshots for Windows and Android (light and dark, and every API error), the API request logs of the live runs, the Courier Console session, the Milestone 4 and final regression runs, and the final clean build
 - [API coverage matrix](API-COVERAGE-MATRIX.md): every v2 API operation, its business purpose, who may call it, the front-end screen that uses it and its integration status (completed, restricted, pending, or external partner workflow)
