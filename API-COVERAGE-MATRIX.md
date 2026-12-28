@@ -91,9 +91,9 @@ Android verification of these screens is pending (no physical device could be co
 
 These are recorded, not worked around (Weeks 7–8 brief: "record it in MAUI-DESIGN.md rather than working around it in the app"):
 
-- No creation date on a shipment and no date filter: the dashboard shows **All shipments** instead of "Shipments today".
+- No creation date on a shipment and no date filter: the dashboard shows **All shipments** and **Created** cards instead of "Shipments today", with a note saying why.
 - No text search: the app offers an exact tracking-number lookup (#3) and the exact city filter (#2).
-- No branch on a shipment or in the sign-in response: the form has no branch picker.
+- No branch on a shipment or in the sign-in response: the form shows a disabled branch picker with the reason.
 - Status changes are for couriers only (#8), and no front end offers couriers a status screen.
 - The v2 contract has no courier sign-in with a password: `POST /api/v2/auth/token` issues staff tokens only. The Courier console therefore uses `POST /dev/token` in Development, or an access token pasted in (its login option 2). A production courier sign-in is outside the v2 contract.
 

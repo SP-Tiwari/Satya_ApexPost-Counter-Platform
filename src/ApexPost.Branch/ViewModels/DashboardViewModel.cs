@@ -21,7 +21,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
 		RoleText = staff.Role == "Admin"
 			? $"{staff.StaffId} · Administrator: can create, edit and delete shipments"
 			: $"{staff.StaffId} · Read-only: can view shipments";
-		AllCount = InTransitCount = DeliveredCount = FailedCount = NotLoaded;
+		AllCount = CreatedCount = InTransitCount = DeliveredCount = FailedCount = NotLoaded;
 	}
 
 	public string Greeting { get; }
@@ -30,6 +30,9 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
 	[ObservableProperty]
 	public partial string AllCount { get; private set; }
+
+	[ObservableProperty]
+	public partial string CreatedCount { get; private set; }
 
 	[ObservableProperty]
 	public partial string InTransitCount { get; private set; }
@@ -42,19 +45,23 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
 	// Each card is the totalCount of GET /api/v2/shipments with a status
 	// filter and one item per page; the API has no summary endpoint and no
-	// creation date, so "All shipments" replaces "Shipments today".
+	// creation date, so "Shipments today" can't be counted. The closest the
+	// API allows is "All shipments" and "Created", the status every new
+	// shipment starts with; the page notes that "today" needs a date filter.
 	[RelayCommand]
 	private Task LoadAsync() => RunAsync(async () =>
 	{
 		var counts = await Task.WhenAll(
 			CountAsync(null),
+			CountAsync(ShipmentStatus.Created),
 			CountAsync(ShipmentStatus.InTransit),
 			CountAsync(ShipmentStatus.Delivered),
 			CountAsync(ShipmentStatus.Failed));
 		AllCount = counts[0];
-		InTransitCount = counts[1];
-		DeliveredCount = counts[2];
-		FailedCount = counts[3];
+		CreatedCount = counts[1];
+		InTransitCount = counts[2];
+		DeliveredCount = counts[3];
+		FailedCount = counts[4];
 	});
 
 	// Quick actions go to the flyout routes with absolute Shell routes.

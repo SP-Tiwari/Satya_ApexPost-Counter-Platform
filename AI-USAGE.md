@@ -1,4 +1,4 @@
-# AI usage note (Week 9)
+# AI usage note (Weeks 7–9)
 
 ## Tools
 
@@ -25,6 +25,13 @@
 - Approved the plan and every code change.
 - Did the phone work and the measurements for D1 to D3.
 - Gave the answers in DECISIONS.md and reviewed the AI output.
+
+## Weeks 7–8
+
+| Tool | Used for |
+|---|---|
+| Claude Code | Helped write and implement the .NET MAUI app code |
+| ChatGPT (OpenAI) | Code review, technical guidance and project planning |
 
 ## Declaration
 
