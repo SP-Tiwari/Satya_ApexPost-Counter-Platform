@@ -20,7 +20,7 @@ The three counted screen attempts were taken on 2026-12-27 at 19:43. I scanned t
 
 The average time for the three counted attempts was approximately 0.43 seconds, and all three scans succeeded. This result suggests that the scan was quick in this test. It does not establish how the library performs with printed labels or under different counter conditions.
 
-I considered BarcodeScanning.Native.Maui with QRCoder, but I did not install or test it. Therefore, I cannot claim that ZXing is faster or more accurate than that alternative.
+I considered BarcodeScanning.Native.Maui with QRCoder, but I did not install or test it. I haven't tested the other library because the current assignment requirement was fulfilled by the one library I used, ZXing.Net.Maui.Controls. Therefore, I cannot claim that ZXing is faster or more accurate than that alternative.
 
 **Choice:** I chose ZXing.Net.Maui.Controls because it supports QR codes and Code 128 barcodes. I wanted to use one library for the barcode scanning and generation requirements rather than introduce separate libraries.
 
@@ -95,7 +95,7 @@ Screenshots (cropped to the results; the full-size image and resized image are t
 
 **Last known location:** The app does not use a last known location if it is more than 30 seconds old. An old location may show where the staff member was previously rather than where the parcel was received. This could create incorrect receiving-location evidence, so the app rejects locations older than 30 seconds.
 
-**Choice:** I chose Medium accuracy because it provides a reasonable balance between location accuracy and response time for this workflow. In my measurements, High accuracy did not consistently produce more accurate results than Medium. For example, some outdoor readings from both settings reported ±100 m, while some readings from both settings were more accurate.
+**Choice:** I chose Medium accuracy because, in my measurements, High accuracy did not consistently produce more accurate results than Medium. For example, some outdoor readings from both settings reported ±100 m, while some readings from both settings were more accurate.
 
 **Trade-off accepted:** Medium accuracy can sometimes return a less precise location, including readings of ±100 m in my tests. If an acceptable current location is unavailable, staff can still save the intake without GPS information.
 
@@ -194,7 +194,7 @@ Screenshots: `docs/week9/windows/windows-light-uc3-bag-full.png`, `windows-light
 
 ## D8 Windows fallback
 
-**Options considered:** Build the application only for Android, or support both Android and Windows with platform-appropriate ways to complete tasks when a device feature is unavailable. For Windows, the fallback options include manual tracking-number entry, selecting an existing image file, saving an intake without GPS, and choosing a city in the branch finder.
+**Options considered:** The application is built for Android and Windows, and I already have two platforms working: Windows and Android. For Windows, the fallback options include manual tracking-number entry, selecting an existing image file, saving an intake without GPS, and choosing a city in the branch finder.
 
 **Observations (tested on Windows on 2026-12-26):**
 
