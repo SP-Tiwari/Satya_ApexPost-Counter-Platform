@@ -1,26 +1,25 @@
 using System.Collections.ObjectModel;
 using ApexPost.Branch.Data;
-using ApexPost.Branch.Mvvm;
-using ApexPost.Branch.Views;
 using ApexPost.Client;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 // Shipments list screen: the exact tracking-number lookup, the city filter,
-// the status chips, paging and opening a shipment.
-public sealed class ShipmentsViewModel : ViewModelBase
+// the status chips, paging and opening a shipment. It is also where the
+// global Scan action's scanner returns its result (Routes.ScanToFind).
+public sealed partial class ShipmentsViewModel : ViewModelBase, IQueryAttributable
 {
 	private const int PageSize = 10;
 
 	private readonly IShipmentDataService dataService;
-	private string trackingNumber = string.Empty;
-	private string city = string.Empty;
 	private string? appliedCity;
 	private StatusFilterOption selectedFilter;
-	private int page = 1;
-	private int totalPages = 1;
-	private string summary = string.Empty;
-	private ShipmentResponse? selectedShipment;
+
+	// A tracking number returned by the scanner, looked up when the page
+	// appears again.
+	private bool findScannedValue;
 
 	public ShipmentsViewModel(IShipmentDataService dataService)
 	{
@@ -28,21 +27,11 @@ public sealed class ShipmentsViewModel : ViewModelBase
 		StatusFilters = [new StatusFilterOption(null), .. Enum.GetValues<ShipmentStatus>().Select(status => new StatusFilterOption(status))];
 		selectedFilter = StatusFilters[0];
 		selectedFilter.IsSelected = true;
-
-		LoadCommand = new AsyncRelayCommand(LoadAsync);
-		FindCommand = new AsyncRelayCommand(FindAsync, () => !IsBusy && !string.IsNullOrWhiteSpace(TrackingNumber));
-		ApplyCityCommand = new AsyncRelayCommand(ApplyCityAsync, () => !IsBusy);
-		ClearFiltersCommand = new AsyncRelayCommand(ClearFiltersAsync, () => !IsBusy);
-		// A RelayCommand with no CanExecute, so a chip is never disabled: the
-		// Disabled visual state and the selected-chip DataTrigger both set the
-		// background, and a chip left the Disabled state grey. It starts
-		// LoadCommand, which has its own guard against running twice; a tap
-		// during a load is ignored.
-		FilterStatusCommand = new RelayCommand(FilterStatus);
-		PreviousPageCommand = new AsyncRelayCommand(() => GoToPageAsync(page - 1), () => !IsBusy && page > 1);
-		NextPageCommand = new AsyncRelayCommand(() => GoToPageAsync(page + 1), () => !IsBusy && page < totalPages);
-		OpenShipmentCommand = new AsyncRelayCommand(OpenShipmentAsync);
-		NewShipmentCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//newshipment"));
+		TrackingNumber = string.Empty;
+		City = string.Empty;
+		Summary = string.Empty;
+		CurrentPage = 1;
+		TotalPages = 1;
 	}
 
 	// The current page of shipments. One collection for the screen's life: it
@@ -51,118 +40,179 @@ public sealed class ShipmentsViewModel : ViewModelBase
 
 	public ObservableCollection<StatusFilterOption> StatusFilters { get; }
 
-	public string TrackingNumber
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(FindCommand))]
+	public partial string TrackingNumber { get; set; }
+
+	[ObservableProperty]
+	public partial string City { get; set; }
+
+	// Two-way bound to the CollectionView's SelectedItem.
+	[ObservableProperty]
+	public partial ShipmentResponse? SelectedShipment { get; set; }
+
+	[ObservableProperty]
+	public partial string Summary { get; private set; }
+
+	// PageText is computed from these two, so it is announced with them.
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(PageText))]
+	[NotifyCanExecuteChangedFor(nameof(PreviousPageCommand), nameof(NextPageCommand))]
+	public partial int CurrentPage { get; private set; }
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(PageText))]
+	[NotifyCanExecuteChangedFor(nameof(NextPageCommand))]
+	public partial int TotalPages { get; private set; }
+
+	public string PageText => $"Page {CurrentPage} of {TotalPages}";
+
+	// The scanner's result, returned with GoToAsync("..", parameters). The
+	// page appears straight after, and LoadCommand then finds the shipment.
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		get => trackingNumber;
-		set
+		if (query.TryGetValue(Routes.ScannedValue, out var value) && value is string scanned)
 		{
-			if (SetProperty(ref trackingNumber, value))
-				FindCommand.RaiseCanExecuteChanged();
+			TrackingNumber = scanned;
+			findScannedValue = true;
 		}
 	}
 
-	public string City { get => city; set => SetProperty(ref city, value); }
-
-	// Two-way bound to the CollectionView's SelectedItem.
-	public ShipmentResponse? SelectedShipment { get => selectedShipment; set => SetProperty(ref selectedShipment, value); }
-
-	public string Summary { get => summary; private set => SetProperty(ref summary, value); }
-
-	public string PageText => $"Page {page} of {totalPages}";
-
-	public AsyncRelayCommand LoadCommand { get; }
-
-	public AsyncRelayCommand FindCommand { get; }
-
-	public AsyncRelayCommand ApplyCityCommand { get; }
-
-	public AsyncRelayCommand ClearFiltersCommand { get; }
-
-	public RelayCommand FilterStatusCommand { get; }
-
-	public AsyncRelayCommand PreviousPageCommand { get; }
-
-	public AsyncRelayCommand NextPageCommand { get; }
-
-	// Bound to the CollectionView's SelectionChangedCommand: an item tap is
-	// handled by a command, not by a code-behind event.
-	public AsyncRelayCommand OpenShipmentCommand { get; }
-
-	public AsyncRelayCommand NewShipmentCommand { get; }
-
 	protected override void OnBusyChanged()
 	{
-		FindCommand.RaiseCanExecuteChanged();
-		ApplyCityCommand.RaiseCanExecuteChanged();
-		ClearFiltersCommand.RaiseCanExecuteChanged();
-		PreviousPageCommand.RaiseCanExecuteChanged();
-		NextPageCommand.RaiseCanExecuteChanged();
+		FindCommand.NotifyCanExecuteChanged();
+		ApplyCityCommand.NotifyCanExecuteChanged();
+		ClearFiltersCommand.NotifyCanExecuteChanged();
+		PreviousPageCommand.NotifyCanExecuteChanged();
+		NextPageCommand.NotifyCanExecuteChanged();
+	}
+
+	// Run when the page appears (EventToCommandBehavior) and by Retry. It
+	// loads the list; back from the scanner with a tracking number, it then
+	// finds that shipment (UC1). The list is loaded first because the scanner
+	// can be opened from any page, so this page may not have loaded it yet.
+	[RelayCommand]
+	private async Task LoadAsync()
+	{
+		await LoadPageAsync();
+		if (!findScannedValue)
+			return;
+
+		findScannedValue = false;
+		await FindTrackingNumberAsync(offerCreate: true);
 	}
 
 	// GET /api/v2/shipments?page=&pageSize=&status=&city=
-	private Task LoadAsync() => RunAsync(async () =>
+	private Task LoadPageAsync() => RunAsync(async () =>
 	{
-		var result = await dataService.ListShipmentsAsync(page, PageSize, selectedFilter.Status, appliedCity);
-		totalPages = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)PageSize));
+		var result = await dataService.ListShipmentsAsync(CurrentPage, PageSize, selectedFilter.Status, appliedCity);
+		TotalPages = Math.Max(1, (int)Math.Ceiling(result.TotalCount / (double)PageSize));
 		Shipments.Clear();
 		foreach (var shipment in result.Items)
 			Shipments.Add(shipment);
 		Summary = $"{result.TotalCount} shipment(s)";
-		OnPropertyChanged(nameof(PageText));
 	});
 
-	// GET /api/v2/shipments/{trackingNumber}: an exact lookup that opens the
-	// shipment, or shows "Shipment not found."
-	private async Task FindAsync()
+	// The Find button: GET /api/v2/shipments/{trackingNumber}, an exact lookup
+	// that opens the shipment, or shows "Shipment not found."
+	[RelayCommand(CanExecute = nameof(CanFind))]
+	private Task FindAsync() => FindTrackingNumberAsync(offerCreate: false);
+
+	// For a scanned label (UC1), a 404 also offers to create the shipment, on
+	// the edit page with the tracking number pre-filled by a query parameter.
+	private async Task FindTrackingNumberAsync(bool offerCreate)
 	{
+		var trackingNumber = TrackingNumber.Trim();
 		ShipmentResponse? found = null;
-		if (await RunAsync(async () => found = await dataService.GetShipmentAsync(TrackingNumber.Trim())) && found is not null)
+		var notFound = false;
+		if (await RunAsync(async () => found = await dataService.GetShipmentAsync(trackingNumber), error => notFound = error.Status == 404)
+			&& found is not null)
 		{
 			TrackingNumber = string.Empty;
-			await OpenShipmentAsync(found);
+			await Shell.Current.GoToAsync(Routes.ShipmentDetailsFor(found.TrackingNumber));
+			return;
+		}
+
+		if (offerCreate && notFound
+			&& await Shell.Current.DisplayAlertAsync(
+				"Shipment not found",
+				$"There is no shipment {trackingNumber} yet. Create it now?",
+				"Create shipment",
+				"Not now"))
+		{
+			TrackingNumber = string.Empty;
+			await Shell.Current.GoToAsync(Routes.NewShipmentFor(trackingNumber));
 		}
 	}
 
+	private bool CanFind() => !IsBusy && !string.IsNullOrWhiteSpace(TrackingNumber);
+
+	[RelayCommand(CanExecute = nameof(IsIdle))]
 	private Task ApplyCityAsync()
 	{
 		appliedCity = string.IsNullOrWhiteSpace(City) ? null : City.Trim();
-		page = 1;
-		return LoadAsync();
+		CurrentPage = 1;
+		return LoadPageAsync();
 	}
 
+	[RelayCommand(CanExecute = nameof(IsIdle))]
 	private Task ClearFiltersAsync()
 	{
 		City = string.Empty;
 		appliedCity = null;
 		Select(StatusFilters[0]);
-		page = 1;
-		return LoadAsync();
+		CurrentPage = 1;
+		return LoadPageAsync();
 	}
 
-	private void FilterStatus(object? parameter)
+	// A sync command with no CanExecute, so a chip is never disabled: the
+	// Disabled visual state and the selected-chip DataTrigger both set the
+	// background, and a chip left the Disabled state grey. It starts
+	// LoadCommand, which refuses to run twice at once; a tap during a load is
+	// ignored.
+	[RelayCommand]
+	private void FilterStatus(StatusFilterOption? option)
 	{
-		if (IsBusy || parameter is not StatusFilterOption option)
+		if (IsBusy || option is null)
 			return;
 		Select(option);
-		page = 1;
+		CurrentPage = 1;
 		LoadCommand.Execute(null);
 	}
 
-	private Task GoToPageAsync(int newPage)
-	{
-		page = Math.Clamp(newPage, 1, totalPages);
-		return LoadAsync();
-	}
+	[RelayCommand(CanExecute = nameof(CanGoToPreviousPage))]
+	private Task PreviousPageAsync() => GoToPageAsync(CurrentPage - 1);
 
-	// Stack navigation: the details page is pushed with the selected shipment
-	// passed through its ViewModel's constructor. The selection is cleared, so
-	// the same shipment can be opened again later.
-	private async Task OpenShipmentAsync(object? parameter)
+	[RelayCommand(CanExecute = nameof(CanGoToNextPage))]
+	private Task NextPageAsync() => GoToPageAsync(CurrentPage + 1);
+
+	private bool CanGoToPreviousPage() => !IsBusy && CurrentPage > 1;
+
+	private bool CanGoToNextPage() => !IsBusy && CurrentPage < TotalPages;
+
+	// Run by the CollectionView's SelectionChanged event (EventToCommandBehavior).
+	// Opens the shipment's details by route with its tracking number; the
+	// details page reads the current version from the API. The selection is
+	// cleared, so the same shipment can be opened again later; clearing it
+	// raises SelectionChanged again, which is ignored while this command runs.
+	[RelayCommand]
+	private async Task OpenShipmentAsync()
 	{
-		var shipment = parameter as ShipmentResponse ?? SelectedShipment;
+		var shipment = SelectedShipment;
 		SelectedShipment = null;
 		if (shipment is not null)
-			await Shell.Current.Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(dataService, shipment)));
+			await Shell.Current.GoToAsync(Routes.ShipmentDetailsFor(shipment.TrackingNumber));
+	}
+
+	[RelayCommand]
+	private static Task NewShipmentAsync() => Shell.Current.GoToAsync("//newshipment");
+
+	private bool IsIdle() => !IsBusy;
+
+	private Task GoToPageAsync(int newPage)
+	{
+		CurrentPage = Math.Clamp(newPage, 1, TotalPages);
+		return LoadPageAsync();
 	}
 
 	private void Select(StatusFilterOption option)

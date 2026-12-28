@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- A branch's details (UC6). BindingContext: BranchDetailsViewModel.
+     Layout: a ScrollView with a label/value Grid in a card, as on the
+     shipment overview. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.BranchDetailsPage"
+    x:Name="ThisPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:BranchDetailsViewModel"
+    Title="Branch">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}"
+            Spacing="{StaticResource SpacingMedium}"
+            MaximumWidthRequest="640"
+            HorizontalOptions="Fill">
+            <Label Text="{Binding Office.Name, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
+                    <Label Text="Branch ID" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Grid.Column="1" Text="{Binding Office.Id, Mode=OneWay}" />
+                    <Label Grid.Row="1" Text="City" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Office.City, Mode=OneWay}" />
+                    <Label Grid.Row="2" Text="Address" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Office.Address, Mode=OneWay}" />
+                    <Label Grid.Row="3" Text="Phone" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding Office.Phone, Mode=OneWay}" />
+                    <Label Grid.Row="4" Text="Opening hours" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Grid.Row="4" Grid.Column="1" Text="{Binding Office.OpeningHours, Mode=OneWay}" />
+                    <Label Grid.Row="5" Text="Coordinates" Style="{StaticResource CaptionLabelStyle}" />
+                    <Label Grid.Row="5" Grid.Column="1" Text="{Binding Office.Location, Converter={StaticResource Coordinates}}" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

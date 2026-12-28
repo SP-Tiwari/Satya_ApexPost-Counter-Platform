@@ -1,0 +1,13 @@
+﻿# Full test suite after the Week 9 changes, 2026-12-27 00:31, on the Windows VM
+# Command: dotnet test ApexPost.slnx  (1831 tests; no back-end code was changed in Week 9)
+
+Passed!  - Failed:     0, Passed:   162, Skipped:     0, Total:   162, Duration: 1 s - ApexPost.Application.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   286, Skipped:     0, Total:   286, Duration: 335 ms - ApexPost.Domain.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    83, Skipped:     0, Total:    83, Duration: 7 s - ApexPost.Admin.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   264, Skipped:     0, Total:   264, Duration: 29 s - ApexPost.Infrastructure.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   215, Skipped:     0, Total:   215, Duration: 866 ms - ApexPost.Courier.Sync.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    88, Skipped:     0, Total:    88, Duration: 2 s - ApexPost.Courier.Offline.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 591 ms - ApexPost.Courier.Console.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   317, Skipped:     0, Total:   317, Duration: 1 m 10 s - ApexPost.Web.IntegrationTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 7 s - ApexPost.Specs.dll (net10.0)
+Passed!  - Failed:     0, Passed:   375, Skipped:     0, Total:   375, Duration: 46 s - ApexPost.Api.IntegrationTests.dll (net10.0)

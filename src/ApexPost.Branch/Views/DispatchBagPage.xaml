@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The dispatch bag (UC3). BindingContext: DispatchBagViewModel.
+     Layout: a Grid with four rows: the shared scan panel (a shorter camera
+     area, so the list stays in view), the live counter with its progress
+     bar, the bag list taking the remaining height ("*"), and Close bag. No
+     ScrollView: the grouped CollectionView scrolls itself. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.DispatchBagPage"
+    x:Name="ThisPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
+    xmlns:data="clr-namespace:ApexPost.Branch.Data"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:DispatchBagViewModel"
+    Title="Dispatch bag">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding StartCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Disappearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding StopCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <converters:BagFillToColorConverter x:Key="BagFillToColor" />
+    </ContentPage.Resources>
+
+    <Grid
+        Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}"
+        RowDefinitions="Auto,Auto,*,Auto"
+        RowSpacing="{StaticResource SpacingMedium}"
+        MaximumWidthRequest="760">
+        <controls:ScanPanel BindingContext="{Binding Scan}" EntryButtonText="Add to bag" CameraHeight="220" />
+
+        <!-- The live counter: its colour shows how full the bag is. -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMedium}">
+            <Border Style="{StaticResource BadgeBorderStyle}" BackgroundColor="{Binding FillRatio, Converter={StaticResource BagFillToColor}}" Padding="14,6">
+                <Label Text="{Binding CountText, Mode=OneWay}" TextColor="{StaticResource White}" FontFamily="OpenSansSemibold" FontSize="18" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                <Label Text="{Binding Bag.Id, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
+                <ProgressBar Progress="{Binding FillRatio}" ProgressColor="{Binding FillRatio, Converter={StaticResource BagFillToColor}}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- The bag list, grouped by destination city. -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="0,24" Spacing="4" HorizontalOptions="Center">
+                    <Label Text="The bag is empty." HorizontalOptions="Center" Style="{StaticResource SubtitleLabelStyle}" />
+                    <Label Text="Scan the first parcel, or enter its tracking number." HorizontalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="data:BagGroup">
+                    <Label Margin="0,8,0,4" Style="{StaticResource SubtitleLabelStyle}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding City, StringFormat='To {0}', Mode=OneWay}" />
+                                <Span Text="{Binding Count, StringFormat=' ({0})', Mode=OneWay}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:BagItem">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,6" Padding="12,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding TrackingNumber, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" />
+                                <Label Style="{StaticResource CaptionLabelStyle}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding WeightKg, StringFormat='{0:F2} kg', Mode=OneWay}" />
+                                            <Span Text=" · scanned " />
+                                            <Span Text="{Binding ScannedAt, StringFormat='{0:t}', Mode=OneWay}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                            <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Full-screen scanner: the one scanner page in bag mode
+             (scanner?purpose=bag); the parcel it reads comes back here. -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingMedium}">
+            <Button Text="Full-screen scanner" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenScannerCommand}" HorizontalOptions="Fill" />
+            <Button Grid.Column="1" Text="Close bag" Command="{Binding CloseBagCommand}" HorizontalOptions="Fill" />
+        </Grid>
+    </Grid>
+</ContentPage>

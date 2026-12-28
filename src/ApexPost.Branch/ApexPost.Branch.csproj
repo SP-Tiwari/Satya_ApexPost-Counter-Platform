@@ -21,11 +21,18 @@
 		     MAUI1001 only advises that XamlC turns off XAML Hot Reload and
 		     suggests the newer SourceGen inflator; the assignment asks for
 		     XamlC, so that advice is not taken.
-		     XC0022 and XC0025 only advise compiled bindings (x:DataType, and
-		     bindings with a Source), which the assignment lists as out of
-		     scope; bindings are resolved by name at runtime. -->
+		     Compiled bindings (Week 9): every page, ContentView and
+		     DataTemplate declares x:DataType. XC0022 (a binding without
+		     x:DataType) and XC0025 (a binding with a Source but no
+		     x:DataType) are not suppressed, and Directory.Build.props treats
+		     every warning as an error, so a binding that is not compiled
+		     fails the build. Bindings with a Source (x:Reference,
+		     RelativeSource) carry their own x:DataType and are compiled too,
+		     which MauiEnableXamlCBindingWithSourceCompilation turns on. -->
 		<MauiXamlInflator>XamlC</MauiXamlInflator>
-		<NoWarn>$(NoWarn);MAUI1001;XC0022;XC0025</NoWarn>
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+		<NoWarn>$(NoWarn);MAUI1001</NoWarn>
+		<WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0025</WarningsAsErrors>
 
 		<ApplicationTitle>ApexPost Branch</ApplicationTitle>
 		<ApplicationId>com.apexpost.branch</ApplicationId>
@@ -48,10 +55,19 @@
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B3D91" BaseSize="128,128" />
 		<MauiImage Include="Resources\Images\*" />
 		<MauiFont Include="Resources\Fonts\*" />
+		<!-- Week 9: raw files read at run time (the branch list, UC6). -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<!-- Week 9 allowed packages. CommunityToolkit.Maui 16 is the newest
+		     release for .NET 10 (17 and later target .NET 11). The barcode
+		     library (decision D1): ZXing.Net.Maui.Controls scans with the
+		     camera on Android and generates QR and Code 128 labels. -->
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+		<PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />
 	</ItemGroup>
 
 	<ItemGroup>

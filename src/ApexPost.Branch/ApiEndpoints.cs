@@ -5,14 +5,17 @@ namespace ApexPost.Branch;
 // the value for the platform being built (multi-targeting with #if):
 //   Windows: the API's HTTPS address; Windows trusts the ASP.NET Core
 //            development certificate.
-//   Android emulator: 10.0.2.2 is the emulator's alias for the PC's
-//            localhost. The emulator does not trust the development
+//   Android (a phone over USB, or the emulator): 127.0.0.1 on the device,
+//            forwarded to the PC's port 5280 by "adb reverse tcp:5280
+//            tcp:5280". A phone cannot reach the PC's localhost any other
+//            way without network changes, and the same command works for the
+//            emulator. The device does not trust the development
 //            certificate, so it uses the API's plain HTTP port, in
 //            Development only (see README, "ApexPost Branch App").
 public static class ApiEndpoints
 {
 #if ANDROID
-	public const string BaseAddress = "http://10.0.2.2:5280/";
+	public const string BaseAddress = "http://127.0.0.1:5280/";
 #else
 	public const string BaseAddress = "https://localhost:7280/";
 #endif

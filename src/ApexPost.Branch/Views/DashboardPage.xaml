@@ -3,22 +3,28 @@
      Layout: a Grid for the four statistic cards, because they are aligned in
      rows and columns: two columns on a phone, four in one row on a desktop
      ({OnIdiom} on the column definitions and on each card's Grid.Row /
-     Grid.Column). A FlexLayout for the quick-action tiles, which wrap onto a
-     new line when the screen is narrow. A ScrollView for small phones (it
-     holds no CollectionView), and the floating bottom bar below it. -->
+     Grid.Column). The quick actions use the same Grid columns, so they line up
+     with the cards and each button keeps its normal height. A ScrollView for
+     small phones (it holds no CollectionView), and the floating bottom bar
+     below it. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.DashboardPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:markup="clr-namespace:ApexPost.Branch.MarkupExtensions"
-    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:DashboardViewModel"
     Title="Dashboard">
 
     <!-- Each time the page appears, the ViewModel reloads the counts, so they
-         are current after a shipment is created or deleted. -->
+         are current after a shipment is created or deleted. The Toolkit's
+         EventToCommandBehavior turns the page's Appearing event into
+         LoadCommand, so no code-behind is needed. -->
     <ContentPage.Behaviors>
-        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <ContentPage.ToolbarItems>
@@ -34,8 +40,8 @@
                 </VerticalStackLayout>
 
                 <Grid
-                    ColumnDefinitions="{OnIdiom Phone='*,*', Desktop='*,*,*,*', Default='*,*'}"
-                    RowDefinitions="Auto,Auto"
+                    ColumnDefinitions="{OnIdiom Phone='*,*', Desktop='*,*,*,*,*', Default='*,*'}"
+                    RowDefinitions="{OnIdiom Phone='Auto,Auto,Auto', Desktop='Auto', Default='Auto,Auto,Auto'}"
                     ColumnSpacing="12"
                     RowSpacing="12">
                     <controls:StatCard
@@ -45,22 +51,31 @@
                         AccentColor="{StaticResource Primary}" />
                     <controls:StatCard
                         Grid.Row="0" Grid.Column="1"
+                        Title="Created"
+                        Value="{Binding CreatedCount, Mode=OneWay}"
+                        AccentColor="{markup:StatusColor Created}" />
+                    <controls:StatCard
+                        Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}"
+                        Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}"
                         Title="In transit"
                         Value="{Binding InTransitCount, Mode=OneWay}"
                         AccentColor="{markup:StatusColor InTransit}" />
                     <controls:StatCard
                         Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}"
-                        Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}"
+                        Grid.Column="{OnIdiom Phone=1, Desktop=3, Default=1}"
                         Title="Delivered"
                         Value="{Binding DeliveredCount, Mode=OneWay}"
                         AccentColor="{markup:StatusColor Delivered}" />
                     <controls:StatCard
-                        Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}"
-                        Grid.Column="{OnIdiom Phone=1, Desktop=3, Default=1}"
+                        Grid.Row="{OnIdiom Phone=2, Desktop=0, Default=2}"
+                        Grid.Column="{OnIdiom Phone=0, Desktop=4, Default=0}"
                         Title="Failed"
                         Value="{Binding FailedCount, Mode=OneWay}"
                         AccentColor="{markup:StatusColor Failed}" />
                 </Grid>
+                <!-- The brief's "shipments today" card needs a creation date,
+                     which the API doesn't have (see MAUI-DESIGN.md). -->
+                <Label Text="Shipments today can't be shown: the API has no creation date or date filter. Created counts the shipments not yet picked up." Style="{StaticResource CaptionLabelStyle}" />
 
                 <HorizontalStackLayout Spacing="12" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}">
                     <Label Text="{Binding ErrorMessage, Mode=OneWay}" VerticalOptions="Center" Style="{StaticResource FieldErrorLabelStyle}" FontSize="14" />
@@ -69,11 +84,19 @@
                 <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Start" />
 
                 <Label Text="Quick actions" Style="{StaticResource SubtitleLabelStyle}" />
-                <FlexLayout Wrap="Wrap" JustifyContent="Start">
-                    <Button Text="Shipments" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToShipmentsCommand}" />
-                    <Button Text="New shipment" WidthRequest="170" Margin="0,0,12,12" Command="{Binding GoToNewShipmentCommand}" />
-                    <Button Text="Settings" WidthRequest="170" Margin="0,0,12,12" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToSettingsCommand}" />
-                </FlexLayout>
+                <Grid
+                    ColumnDefinitions="{OnIdiom Phone='*,*', Desktop='*,*,*,*', Default='*,*'}"
+                    RowDefinitions="Auto,Auto,Auto,Auto"
+                    ColumnSpacing="12"
+                    RowSpacing="12">
+                    <Button Grid.Row="0" Grid.Column="0" Text="Shipments" Command="{Binding GoToShipmentsCommand}" />
+                    <Button Grid.Row="0" Grid.Column="1" Text="New shipment" Command="{Binding GoToNewShipmentCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}" Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}" Text="Dispatch bag" Command="{Binding GoToDispatchBagCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=1, Desktop=0, Default=1}" Grid.Column="{OnIdiom Phone=1, Desktop=3, Default=1}" Text="Nearest branch" Command="{Binding GoToBranchFinderCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=2, Desktop=1, Default=2}" Grid.Column="0" Text="Import CSV" Command="{Binding GoToCsvImportCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=2, Desktop=1, Default=2}" Grid.Column="1" Text="End-of-day report" Command="{Binding GoToDayReportCommand}" />
+                    <Button Grid.Row="{OnIdiom Phone=3, Desktop=1, Default=3}" Grid.Column="{OnIdiom Phone=0, Desktop=2, Default=0}" Text="Settings" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoToSettingsCommand}" />
+                </Grid>
             </VerticalStackLayout>
         </ScrollView>
 

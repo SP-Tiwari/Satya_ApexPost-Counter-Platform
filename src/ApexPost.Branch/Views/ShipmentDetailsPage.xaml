@@ -1,25 +1,29 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Shipment details. BindingContext: ShipmentDetailsViewModel.
      Layout: a Grid with a header row (tracking number and status), the
-     "Overview / Scan history" switch, a message row and a content host that
-     takes the remaining height ("*").
+     "Overview / Scan history" switch with the Label button, a message row and
+     a content host that takes the remaining height ("*").
      Content switching: the host shows one ContentView at a time, chosen by
-     two DataTriggers on IsScansSelected: the overview table (which scrolls
-     itself) or the scan CollectionView, so no CollectionView sits inside a
-     ScrollView. Both views inherit this page's BindingContext. -->
+     two DataTriggers: the overview table (which scrolls itself) or the scan
+     CollectionView, so no CollectionView sits inside a ScrollView. Both views
+     inherit this page's BindingContext. The Label button opens the printable
+     label (UC4) by route: label?trackingNumber=... -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:views="clr-namespace:ApexPost.Branch.Views"
-    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:ShipmentDetailsViewModel"
     Title="Shipment">
 
     <!-- Each time the page appears (first visit, or back from the edit page)
          the ViewModel reads the shipment and its scans again. -->
     <ContentPage.Behaviors>
-        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <ContentPage.Resources>
@@ -41,13 +45,14 @@
 
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
             <VerticalStackLayout>
-                <Label Text="{Binding Shipment.TrackingNumber, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+                <Label Text="{Binding TrackingNumber, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
                 <Label Text="{Binding Shipment.Recipient.City, StringFormat='To {0}', Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" />
             </VerticalStackLayout>
             <controls:StatusBadge Grid.Column="1" Status="{Binding Shipment.Status}" />
         </Grid>
 
-        <!-- The switch: the active section's button is filled, the other outlined. -->
+        <!-- The switch: the active section's button is filled, the other outlined.
+             Label opens the printable label page. -->
         <HorizontalStackLayout Grid.Row="1" Spacing="8">
             <Button Text="Overview" Command="{Binding ShowOverviewCommand}" Style="{StaticResource BaseButtonStyle}">
                 <Button.Triggers>
@@ -63,6 +68,7 @@
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
+            <Button Text="Label" Command="{Binding OpenLabelCommand}" Style="{StaticResource SecondaryButtonStyle}" />
         </HorizontalStackLayout>
 
         <HorizontalStackLayout Grid.Row="2" Spacing="12">
@@ -76,10 +82,12 @@
             <Button Text="Retry" IsVisible="{Binding IsNetworkError}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" />
         </HorizontalStackLayout>
 
-        <!-- The content host. -->
+        <!-- The content host: one DataTrigger per section. Content is set only
+             by the triggers, never as a local value, which a trigger could not
+             override. -->
         <ContentView Grid.Row="3">
             <ContentView.Triggers>
-                <DataTrigger TargetType="ContentView" Binding="{Binding IsScansSelected}" Value="False">
+                <DataTrigger TargetType="ContentView" Binding="{Binding IsOverviewSelected}" Value="True">
                     <Setter Property="Content" Value="{StaticResource OverviewView}" />
                 </DataTrigger>
                 <DataTrigger TargetType="ContentView" Binding="{Binding IsScansSelected}" Value="True">

@@ -1,4 +1,4 @@
-using ApexPost.Branch.Mvvm;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.Controls;
 
@@ -15,7 +15,8 @@ public partial class BottomBar : ContentView
 
 	public BottomBar()
 	{
-		NavigateCommand = new AsyncRelayCommand(NavigateAsync);
+		NavigateCommand = new AsyncRelayCommand<string>(NavigateAsync);
+		ScanCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync(Routes.ScanToFind));
 		InitializeComponent();
 		Highlight();
 	}
@@ -26,12 +27,18 @@ public partial class BottomBar : ContentView
 		set => SetValue(ActiveRouteProperty, value);
 	}
 
-	public AsyncRelayCommand NavigateCommand { get; }
+	// The Toolkit's AsyncRelayCommand, created here because the bar is a
+	// control, not a ViewModel. The route is the CommandParameter.
+	public IAsyncRelayCommand<string> NavigateCommand { get; }
+
+	// The global Scan action: the scanner on top of the Shipments list
+	// (scanner?purpose=find), which finds the scanned shipment.
+	public IAsyncRelayCommand ScanCommand { get; }
 
 	// Absolute Shell navigation to another flyout route. The active route is
 	// not navigated to again.
-	private Task NavigateAsync(object? parameter) =>
-		parameter is string route && route != ActiveRoute
+	private Task NavigateAsync(string? route) =>
+		route is not null && route != ActiveRoute
 			? Shell.Current.GoToAsync($"//{route}")
 			: Task.CompletedTask;
 

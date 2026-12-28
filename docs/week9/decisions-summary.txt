@@ -1,0 +1,16 @@
+ApexPost Week 9: summary of decisions D1-D8
+(TXT file instead of the handwritten page, under the trainer's updated Week 9 guideline)
+
+One line per decision with my choice. Full reasoning and measurements: DECISIONS.md
+
+D1 Barcode library:
+D2 Photo quality vs size:
+D3 GPS accuracy vs speed:
+D4 Permission timing and denial:
+D5 CSV import on errors:
+D6 Pass the object or pass an ID:
+D7 Dispatch bag rules:
+D8 Windows fallback:
+
+Name:
+Date:

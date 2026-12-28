@@ -9,9 +9,21 @@
      HorizontalStackLayout. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.ShipmentEditPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:ShipmentEditViewModel"
     Title="{Binding Heading, Mode=OneWay}">
+
+    <!-- Editing: when the page appears, the ViewModel reads the shipment
+         named by the route's trackingNumber and fills the form. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
 
     <ScrollView>
         <Grid
@@ -32,14 +44,19 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <Label Grid.Row="0" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" Text="{Binding Heading, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
 
             <!-- Create only: the API sets the status to Created. -->
-            <VerticalStackLayout Grid.Row="1" Spacing="4" IsVisible="{Binding IsCreating}">
+            <VerticalStackLayout Grid.Row="1" Spacing="4" IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBool}}">
                 <Label Text="Tracking number" Style="{StaticResource CaptionLabelStyle}" />
-                <Entry Text="{Binding TrackingNumber, Mode=TwoWay}" Placeholder="APX-12345678" Keyboard="Plain" />
+                <Entry Text="{Binding TrackingNumber, Mode=TwoWay}" Placeholder="APX-12345678" Keyboard="Plain">
+                    <Entry.Behaviors>
+                        <behaviors:TrackingNumberBehavior />
+                    </Entry.Behaviors>
+                </Entry>
                 <Label Text="{Binding TrackingNumberError, Mode=OneWay}" IsVisible="{Binding TrackingNumberError, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
             </VerticalStackLayout>
 
@@ -83,19 +100,35 @@
                     Title="{OnPlatform Android='Status', WinUI=''}"
                     ItemsSource="{Binding Statuses}"
                     SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
-                    ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToText}}" />
+                    ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToText}, x:DataType=client:ShipmentStatus}" />
                 <Label Text="Status changes are made by couriers; the API refuses them for staff." Style="{StaticResource CaptionLabelStyle}" />
             </VerticalStackLayout>
 
+            <!-- The branch: the API has no branch field on a shipment or in the
+                 sign-in response, so there is nothing to choose or save. The
+                 Picker is shown disabled, with the reason (see MAUI-DESIGN.md). -->
+            <VerticalStackLayout Grid.Row="{OnIdiom Phone=8, Desktop=5, Default=8}" Grid.Column="0" Spacing="4">
+                <Label Text="Branch" Style="{StaticResource CaptionLabelStyle}" />
+                <Picker IsEnabled="False">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Not stored by the API</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                    <Picker.SelectedIndex>0</Picker.SelectedIndex>
+                </Picker>
+                <Label Text="The ApexPost API keeps no branch for a shipment or a member of staff, so a branch can't be chosen here." Style="{StaticResource CaptionLabelStyle}" />
+            </VerticalStackLayout>
+
             <Label
-                Grid.Row="8"
+                Grid.Row="9"
                 Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}"
                 Text="{Binding ErrorMessage, Mode=OneWay}"
                 IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}"
                 Style="{StaticResource FieldErrorLabelStyle}"
                 FontSize="14" />
 
-            <Grid Grid.Row="9" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" ColumnDefinitions="*,Auto">
+            <Grid Grid.Row="10" Grid.ColumnSpan="{OnIdiom Phone=1, Desktop=2, Default=1}" ColumnDefinitions="*,Auto">
                 <HorizontalStackLayout Spacing="12">
                     <!-- Enabled only while SaveCommand.CanExecute is true: the
                          required fields are filled and nothing is running. -->

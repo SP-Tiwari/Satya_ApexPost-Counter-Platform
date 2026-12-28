@@ -4,23 +4,29 @@
      shipment" button can sit over its bottom-right corner, where the paging
      row leaves room for it (it covers no shipment); inside it a Grid stacks
      the search rows, the status chips, the list and the paging row, giving
-     the list all the remaining height ("*"). The status
-     chips are in a FlexLayout, so they wrap on a narrow phone. There is no
-     ScrollView: the CollectionView scrolls itself. The floating bottom bar is
-     below the content. -->
+     the list all the remaining height ("*"). On a short window, such as a
+     phone in landscape, a visual state puts the filters to the left of the
+     list. The status chips are in a FlexLayout, so they wrap on a narrow
+     phone. The list is never inside a ScrollView: the CollectionView scrolls
+     itself. The floating bottom bar is below the content. -->
 <ContentPage
     x:Class="ApexPost.Branch.Views.ShipmentsPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
     xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
     xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
-    xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+    xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:DataType="vm:ShipmentsViewModel"
     Title="Shipments">
 
     <!-- Each time the page appears (first visit, back from the details page,
-         or after a save or delete) the ViewModel reloads the list. -->
+         or after a save or delete) the ViewModel reloads the list: the
+         Toolkit's EventToCommandBehavior runs LoadCommand on Appearing. -->
     <ContentPage.Behaviors>
-        <behaviors:LoadOnAppearingBehavior Command="{Binding LoadCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
     <Grid RowDefinitions="*,Auto">
@@ -29,62 +35,94 @@
                 AbsoluteLayout.LayoutBounds="0,0,1,1"
                 AbsoluteLayout.LayoutFlags="All"
                 Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}"
+                RowDefinitions="Auto,Auto,*,Auto"
+                ColumnSpacing="16"
                 RowSpacing="10">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+                <!-- A phone in landscape is too short for the filters, the list
+                     and the paging row above one another: the list would get no
+                     height. Below 500 units of window height the filters move to
+                     the left of the list instead. -->
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="WindowHeightStates">
+                            <VisualState x:Name="Tall">
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowHeight="500" />
+                                </VisualState.StateTriggers>
+                            </VisualState>
+                            <VisualState x:Name="Short">
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowHeight="0" />
+                                </VisualState.StateTriggers>
+                                <VisualState.Setters>
+                                    <Setter Property="RowDefinitions" Value="*,Auto" />
+                                    <Setter Property="ColumnDefinitions" Value="2*,3*" />
+                                    <Setter TargetName="ShipmentList" Property="Grid.Row" Value="0" />
+                                    <Setter TargetName="ShipmentList" Property="Grid.Column" Value="1" />
+                                    <Setter TargetName="PagingRow" Property="Grid.Row" Value="1" />
+                                    <Setter TargetName="PagingRow" Property="Grid.Column" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </VisualStateManager.VisualStateGroups>
 
-                <!-- Exact tracking-number lookup: GET /api/v2/shipments/{trackingNumber} -->
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Entry
-                        Text="{Binding TrackingNumber, Mode=TwoWay}"
-                        Placeholder="Tracking number, such as APX-10000001"
-                        Keyboard="Plain"
-                        ReturnType="Search"
-                        ReturnCommand="{Binding FindCommand}" />
-                    <Button Grid.Column="1" Text="Find" Command="{Binding FindCommand}" />
-                </Grid>
+                <!-- The filters. In the short layout they are taller than the
+                     window, so this column scrolls; it holds no CollectionView. -->
+                <ScrollView>
+                    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                        <!-- Exact tracking-number lookup: GET /api/v2/shipments/{trackingNumber} -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Entry
+                                Text="{Binding TrackingNumber, Mode=TwoWay}"
+                                Placeholder="Tracking number, such as APX-10000001"
+                                Keyboard="Plain"
+                                ReturnType="Search"
+                                ReturnCommand="{Binding FindCommand}">
+                                <Entry.Behaviors>
+                                    <behaviors:TrackingNumberBehavior />
+                                </Entry.Behaviors>
+                            </Entry>
+                            <Button Grid.Column="1" Text="Find" Command="{Binding FindCommand}" />
+                        </Grid>
 
-                <!-- City filter: GET /api/v2/shipments?city= (an exact city name) -->
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                    <Entry
-                        Text="{Binding City, Mode=TwoWay}"
-                        Placeholder="City, such as Mumbai"
-                        ReturnType="Search"
-                        ReturnCommand="{Binding ApplyCityCommand}" />
-                    <Button Grid.Column="1" Text="Filter" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ApplyCityCommand}" />
-                    <Button Grid.Column="2" Text="Clear" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearFiltersCommand}" />
-                </Grid>
+                        <!-- City filter: GET /api/v2/shipments?city= (an exact city name) -->
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <Entry
+                                Text="{Binding City, Mode=TwoWay}"
+                                Placeholder="City, such as Mumbai"
+                                ReturnType="Search"
+                                ReturnCommand="{Binding ApplyCityCommand}" />
+                            <Button Grid.Column="1" Text="Filter" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ApplyCityCommand}" />
+                            <Button Grid.Column="2" Text="Clear" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearFiltersCommand}" />
+                        </Grid>
 
-                <!-- Status filter chips: GET /api/v2/shipments?status=. One chip per
-                     item of StatusFilters (BindableLayout); the selected chip is
-                     filled with its status colour by a DataTrigger. -->
-                <FlexLayout Grid.Row="2" Wrap="Wrap" BindableLayout.ItemsSource="{Binding StatusFilters}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Button
-                                Text="{Binding Text, Mode=OneWay}"
-                                BorderColor="{Binding Color, Mode=OneWay}"
-                                Style="{StaticResource ChipButtonStyle}"
-                                Command="{Binding FilterStatusCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}}"
-                                CommandParameter="{Binding .}">
-                                <Button.Triggers>
-                                    <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{Binding Color}" />
-                                        <Setter Property="TextColor" Value="{StaticResource White}" />
-                                    </DataTrigger>
-                                </Button.Triggers>
-                            </Button>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </FlexLayout>
+                        <!-- Status filter chips: GET /api/v2/shipments?status=. One chip per
+                             item of StatusFilters (BindableLayout); the selected chip is
+                             filled with its status colour by a DataTrigger. -->
+                        <FlexLayout Grid.Row="2" Wrap="Wrap" BindableLayout.ItemsSource="{Binding StatusFilters}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StatusFilterOption">
+                                    <Button
+                                        Text="{Binding Text, Mode=OneWay}"
+                                        BorderColor="{Binding Color, Mode=OneWay}"
+                                        Style="{StaticResource ChipButtonStyle}"
+                                        Command="{Binding FilterStatusCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}, x:DataType=vm:ShipmentsViewModel}"
+                                        CommandParameter="{Binding .}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{Binding Color}" />
+                                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </Grid>
+                </ScrollView>
 
-                <HorizontalStackLayout Grid.Row="3" Spacing="12">
+                <HorizontalStackLayout Grid.Row="1" Spacing="12">
                     <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="24" />
                     <Label Text="{Binding Summary, Mode=OneWay}" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
                     <Label
@@ -95,13 +133,19 @@
                     <Button Text="Retry" IsVisible="{Binding IsNetworkError}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" />
                 </HorizontalStackLayout>
 
-                <!-- An item tap is handled by a command (SelectionChangedCommand). -->
+                <!-- An item tap is handled by a command: the Toolkit's
+                     EventToCommandBehavior runs OpenShipmentCommand on
+                     SelectionChanged, and the ViewModel reads the two-way
+                     bound SelectedShipment. -->
                 <CollectionView
-                    Grid.Row="4"
+                    x:Name="ShipmentList"
+                    Grid.Row="2"
                     ItemsSource="{Binding Shipments}"
                     SelectionMode="Single"
-                    SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
-                    SelectionChangedCommand="{Binding OpenShipmentCommand}">
+                    SelectedItem="{Binding SelectedShipment, Mode=TwoWay}">
+                    <CollectionView.Behaviors>
+                        <toolkit:EventToCommandBehavior EventName="SelectionChanged" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding OpenShipmentCommand}" />
+                    </CollectionView.Behaviors>
                     <CollectionView.EmptyView>
                         <VerticalStackLayout Padding="0,32" Spacing="4" HorizontalOptions="Center">
                             <Label Text="No shipments match these filters." HorizontalOptions="Center" Style="{StaticResource SubtitleLabelStyle}" />
@@ -109,7 +153,7 @@
                         </VerticalStackLayout>
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="client:ShipmentResponse">
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8" Padding="14,10">
                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
                                     <Label Text="{Binding TrackingNumber, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" />
@@ -135,7 +179,7 @@
                      column) is left free for the floating button, which sits
                      there, so it never covers a shipment in the list. The row is
                      as tall as that button. -->
-                <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" MinimumHeightRequest="{OnPlatform Android=56, WinUI=44}">
+                <Grid x:Name="PagingRow" Grid.Row="3" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" MinimumHeightRequest="{OnPlatform Android=56, WinUI=44}">
                     <Button Text="Previous" VerticalOptions="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PreviousPageCommand}" />
                     <Label Grid.Column="1" Text="{Binding PageText, Mode=OneWay}" VerticalOptions="Center" Style="{StaticResource CaptionLabelStyle}" />
                     <Button Grid.Column="2" Text="Next" VerticalOptions="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding NextPageCommand}" />

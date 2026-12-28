@@ -1,0 +1,20 @@
+﻿# ApexPost Branch App, Week 9: clean build of both targets on Windows (the VM), 2026-12-27 00:29
+# dotnet 11.0.101; TreatWarningsAsErrors=true; XC0022 and XC0025 are errors
+
+## dotnet build src/ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-android -c Debug --no-incremental
+ApexPost.Client -> src\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
+ApexPost.Branch -> src\ApexPost.Branch\bin\Debug\net10.0-android\ApexPost.Branch.dll
+ApexPost.Client -> src\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+Time Elapsed 00:01:39.99
+
+## dotnet build src/ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-windows10.0.19041.0 -c Debug --no-incremental
+ApexPost.Client -> src\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
+ApexPost.Branch -> src\ApexPost.Branch\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ApexPost.Branch.dll
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+Time Elapsed 00:00:15.52
+

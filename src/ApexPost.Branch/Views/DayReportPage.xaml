@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The end-of-day report (UC7). BindingContext: DayReportViewModel.
+     Layout: a Grid with the heading, the summary card (the count by
+     condition in a FlexLayout, which wraps on a phone), the export row, and
+     the day's intakes taking the remaining height ("*"); the CollectionView
+     scrolls itself. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.DayReportPage"
+    x:Name="ThisPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:data="clr-namespace:ApexPost.Branch.Data"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:DayReportViewModel"
+    Title="End-of-day report">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <toolkit:BoolToObjectConverter x:Key="YesNo" x:TypeArguments="x:String" TrueObject="photo" FalseObject="no photo" />
+    </ContentPage.Resources>
+
+    <Grid
+        Padding="{OnIdiom Phone='16,12', Desktop='32,16', Default='24,16'}"
+        RowDefinitions="Auto,Auto,Auto,*"
+        RowSpacing="{StaticResource SpacingMedium}"
+        MaximumWidthRequest="760">
+        <Label Text="{Binding Day, StringFormat='Counter intakes on {0:D}', Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}">
+            <VerticalStackLayout Spacing="{StaticResource SpacingSmall}">
+                <Label Text="{Binding SummaryText, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" />
+                <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding ByCondition}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ConditionCount">
+                            <Border Style="{StaticResource BadgeBorderStyle}" BackgroundColor="{DynamicResource InputBackgroundColor}" Margin="0,0,8,8" Padding="12,6">
+                                <Label>
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Condition, Mode=OneWay}" />
+                                            <Span Text=": " />
+                                            <Span Text="{Binding Count, Mode=OneWay}" FontFamily="OpenSansSemibold" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="4">
+            <HorizontalStackLayout Spacing="{StaticResource SpacingMedium}">
+                <Button Text="Export CSV" Command="{Binding ExportCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            </HorizontalStackLayout>
+            <Label Text="{Binding ExportResult, Mode=OneWay}" IsVisible="{Binding ExportResult, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource CaptionLabelStyle}" />
+            <Label Text="{Binding ErrorMessage, Mode=OneWay}" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource FieldErrorLabelStyle}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Records}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="No parcels have been received at the counter today." HorizontalOptions="Center" Margin="0,24" Style="{StaticResource CaptionLabelStyle}" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:IntakeRecord">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,6" Padding="12,8">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding ReceivedAt, StringFormat='{0:t}', Mode=OneWay}" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding TrackingNumber, Mode=OneWay}" Style="{StaticResource SubtitleLabelStyle}" />
+                                <Label Style="{StaticResource CaptionLabelStyle}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Condition, Mode=OneWay}" />
+                                            <Span Text=" · " />
+                                            <Span Text="{Binding HasPhoto, Converter={StaticResource YesNo}}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="2" Text="{Binding StaffId, Mode=OneWay}" Style="{StaticResource CaptionLabelStyle}" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

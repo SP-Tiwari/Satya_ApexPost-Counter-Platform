@@ -1,5 +1,5 @@
 using ApexPost.Branch.Data;
-using ApexPost.Branch.Mvvm;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ApexPost.Branch.ViewModels;
 
@@ -8,33 +8,20 @@ namespace ApexPost.Branch.ViewModels;
 // failure (the screen then offers Retry). RunAsync wraps each call: it sets
 // IsBusy, turns an exception into a message staff understand (ApiError), and
 // ends the session on a 401, so no API error can crash the app.
-public abstract class ViewModelBase : ObservableObject
+//
+// Built on CommunityToolkit.Mvvm: ObservableObject implements
+// INotifyPropertyChanged, and each [ObservableProperty] partial property gets
+// a generated body that raises PropertyChanged when the value changes.
+public abstract partial class ViewModelBase : ObservableObject
 {
-	private bool isBusy;
-	private string? errorMessage;
-	private bool isNetworkError;
+	[ObservableProperty]
+	public partial bool IsBusy { get; private set; }
 
-	public bool IsBusy
-	{
-		get => isBusy;
-		private set
-		{
-			if (SetProperty(ref isBusy, value))
-				OnBusyChanged();
-		}
-	}
+	[ObservableProperty]
+	public partial string? ErrorMessage { get; protected set; }
 
-	public string? ErrorMessage
-	{
-		get => errorMessage;
-		protected set => SetProperty(ref errorMessage, value);
-	}
-
-	public bool IsNetworkError
-	{
-		get => isNetworkError;
-		private set => SetProperty(ref isNetworkError, value);
-	}
+	[ObservableProperty]
+	public partial bool IsNetworkError { get; private set; }
 
 	// A 401 means the session has ended, except on the sign-in screen, where it
 	// means wrong credentials.
@@ -72,7 +59,12 @@ public abstract class ViewModelBase : ObservableObject
 		}
 	}
 
-	// A ViewModel whose commands depend on IsBusy re-checks them here.
+	// Generated hook: runs after IsBusy changes.
+	partial void OnIsBusyChanged(bool value) => OnBusyChanged();
+
+	// IsBusy belongs to this base class, so a derived ViewModel cannot put
+	// [NotifyCanExecuteChangedFor] on it; a ViewModel whose commands depend on
+	// IsBusy re-checks them here instead.
 	protected virtual void OnBusyChanged()
 	{
 	}

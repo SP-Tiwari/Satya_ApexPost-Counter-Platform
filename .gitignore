@@ -72,6 +72,9 @@ Thumbs.db
 # Local Weeks 7-8 assignment file
 /Assignmentweek07_08.txt
 
+# Local Week 9 assignment file
+/Assignmentweek09.txt
+
 # Week 5 strategy diagrams: committed once with git add -f, then listed here.
 # Git keeps tracking a committed file even when it matches an ignore rule.
 /docs/assets/testing-strategy.png

@@ -3,13 +3,18 @@
      label/value table. Layout: a Grid with an Auto column for the labels and a
      "*" column for the values, so every value starts at the same place; a
      ScrollView because the table can be taller than a phone screen. Its
-     BindingContext is the details page's ShipmentDetailsViewModel (inherited from the content host). -->
+     BindingContext is the details page's ShipmentDetailsViewModel (inherited from the content host).
+     Week 9: below the table, the latest counter intake (UC2, kept on the
+     device) and the "Receive at counter" button. -->
 <ContentView
     x:Class="ApexPost.Branch.Views.ShipmentOverviewView"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:ApexPost.Branch.Controls">
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:ShipmentDetailsViewModel">
     <ScrollView>
+        <VerticalStackLayout Spacing="{StaticResource SpacingMedium}">
         <Border Style="{StaticResource CardBorderStyle}" VerticalOptions="Start">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{OnIdiom Phone=16, Desktop=32, Default=16}" RowSpacing="12">
                 <Grid.RowDefinitions>
@@ -55,5 +60,31 @@
                 </Label>
             </Grid>
         </Border>
+
+        <!-- The latest counter intake (UC2), kept on the device. -->
+        <Border Style="{StaticResource CardBorderStyle}" IsVisible="{Binding LatestIntake, Converter={StaticResource IsNotNull}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMedium}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Received at counter" Style="{StaticResource SubtitleLabelStyle}" />
+                    <Label Text="{Binding IntakeSummary, Mode=OneWay}" />
+                    <Label Text="{Binding LatestIntake.Notes, Mode=OneWay}" IsVisible="{Binding LatestIntake.Notes, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource CaptionLabelStyle}" />
+                    <!-- The GPS fix: coordinates (CoordinatesConverter) and accuracy (StringFormat). -->
+                    <Label IsVisible="{Binding LatestIntake.HasLocation}" Style="{StaticResource CaptionLabelStyle}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding LatestIntake.Coordinates, Converter={StaticResource Coordinates}}" />
+                                <Span Text=" · " />
+                                <Span Text="{Binding LatestIntake.AccuracyMetres, StringFormat='±{0:F0} m', Mode=OneWay}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Text="No location recorded" IsVisible="{Binding LatestIntake.HasLocation, Converter={StaticResource InvertedBool}}" Style="{StaticResource CaptionLabelStyle}" />
+                </VerticalStackLayout>
+                <Image Grid.Column="1" Source="{Binding LatestIntake.PhotoPath, Converter={StaticResource PhotoPathToImage}}" IsVisible="{Binding LatestIntake.HasPhoto}" WidthRequest="96" HeightRequest="96" Aspect="AspectFill" />
+            </Grid>
+        </Border>
+
+        <Button Text="Receive at counter" Command="{Binding ReceiveCommand}" HorizontalOptions="Start" />
+        </VerticalStackLayout>
     </ScrollView>
 </ContentView>

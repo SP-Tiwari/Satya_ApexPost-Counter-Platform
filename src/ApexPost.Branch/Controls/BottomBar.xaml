@@ -3,11 +3,15 @@
      Dashboard, Shipments and Settings. Usage on a page:
      <controls:BottomBar ActiveRoute="shipments" />
      The item for ActiveRoute is highlighted, and tapping it does not navigate
-     again. The bar floats: a rounded card with a margin, above the page. -->
+     again. The bar floats: a rounded card with a margin, above the page.
+     Scan is the global scan action (UC1): it opens the scanner from any page
+     that shows the bar. -->
 <ContentView
     x:Class="ApexPost.Branch.Controls.BottomBar"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    x:DataType="controls:BottomBar"
     x:Name="Bar">
     <Border
         Style="{StaticResource CardBorderStyle}"
@@ -19,13 +23,16 @@
         <Border.Shadow>
             <Shadow Radius="12" Opacity="0.18" Offset="0,4" />
         </Border.Shadow>
-        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
             <Button x:Name="DashboardButton" Grid.Column="0" Text="Dashboard"
-                    Command="{Binding NavigateCommand, Source={x:Reference Bar}}" CommandParameter="dashboard" />
+                    Command="{Binding NavigateCommand, Source={x:Reference Bar}, x:DataType=controls:BottomBar}" CommandParameter="dashboard" />
             <Button x:Name="ShipmentsButton" Grid.Column="1" Text="Shipments"
-                    Command="{Binding NavigateCommand, Source={x:Reference Bar}}" CommandParameter="shipments" />
-            <Button x:Name="SettingsButton" Grid.Column="2" Text="Settings"
-                    Command="{Binding NavigateCommand, Source={x:Reference Bar}}" CommandParameter="settings" />
+                    Command="{Binding NavigateCommand, Source={x:Reference Bar}, x:DataType=controls:BottomBar}" CommandParameter="shipments" />
+            <Button Grid.Column="2" Text="Scan" Style="{StaticResource BottomBarScanItemStyle}"
+                    SemanticProperties.Description="Scan a label to find a shipment"
+                    Command="{Binding ScanCommand, Source={x:Reference Bar}, x:DataType=controls:BottomBar}" />
+            <Button x:Name="SettingsButton" Grid.Column="3" Text="Settings"
+                    Command="{Binding NavigateCommand, Source={x:Reference Bar}, x:DataType=controls:BottomBar}" CommandParameter="settings" />
         </Grid>
     </Border>
 </ContentView>

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "BR-PUN-01",
+    "name": "ApexPost Pune Shivajinagar",
+    "city": "Pune",
+    "address": "12 Ganeshkhind Road, Shivajinagar",
+    "phone": "+912025500101",
+    "openingHours": "Mon–Sat 09:00–19:00",
+    "latitude": 18.5308,
+    "longitude": 73.8475
+  },
+  {
+    "id": "BR-PUN-02",
+    "name": "ApexPost Pune Hinjewadi",
+    "city": "Pune",
+    "address": "Phase 1, Rajiv Gandhi Infotech Park, Hinjewadi",
+    "phone": "+912025500102",
+    "openingHours": "Mon–Fri 09:00–20:00",
+    "latitude": 18.5913,
+    "longitude": 73.7389
+  },
+  {
+    "id": "BR-MUM-01",
+    "name": "ApexPost Mumbai Fort",
+    "city": "Mumbai",
+    "address": "8 Shahid Bhagat Singh Road, Fort",
+    "phone": "+912225500201",
+    "openingHours": "Mon–Sat 09:00–19:00",
+    "latitude": 18.9322,
+    "longitude": 72.8347
+  },
+  {
+    "id": "BR-MUM-02",
+    "name": "ApexPost Mumbai Andheri East",
+    "city": "Mumbai",
+    "address": "45 Mahakali Caves Road, Andheri East",
+    "phone": "+912225500202",
+    "openingHours": "Mon–Sat 10:00–20:00",
+    "latitude": 19.1197,
+    "longitude": 72.8697
+  },
+  {
+    "id": "BR-BLR-01",
+    "name": "ApexPost Bengaluru MG Road",
+    "city": "Bengaluru",
+    "address": "21 Mahatma Gandhi Road",
+    "phone": "+918025500301",
+    "openingHours": "Mon–Sat 09:00–19:00",
+    "latitude": 12.9757,
+    "longitude": 77.6050
+  },
+  {
+    "id": "BR-CHN-01",
+    "name": "ApexPost Chennai T. Nagar",
+    "city": "Chennai",
+    "address": "3 Usman Road, T. Nagar",
+    "phone": "+914425500401",
+    "openingHours": "Mon–Sat 09:00–19:00",
+    "latitude": 13.0418,
+    "longitude": 80.2341
+  },
+  {
+    "id": "BR-DEL-01",
+    "name": "ApexPost Delhi Connaught Place",
+    "city": "Delhi",
+    "address": "17 Janpath, Connaught Place",
+    "phone": "+911125500501",
+    "openingHours": "Mon–Sat 09:00–19:00",
+    "latitude": 28.6315,
+    "longitude": 77.2167
+  },
+  {
+    "id": "BR-HYD-01",
+    "name": "ApexPost Hyderabad Banjara Hills",
+    "city": "Hyderabad",
+    "address": "Road No. 12, Banjara Hills",
+    "phone": "+914025500601",
+    "openingHours": "Mon–Sat 09:00–19:00",
+    "latitude": 17.4126,
+    "longitude": 78.4482
+  },
+  {
+    "id": "BR-LKO-01",
+    "name": "ApexPost Lucknow Hazratganj",
+    "city": "Lucknow",
+    "address": "6 Mahatma Gandhi Marg, Hazratganj",
+    "phone": "+915225500701",
+    "openingHours": "Mon–Sat 10:00–18:00",
+    "latitude": 26.8504,
+    "longitude": 80.9462
+  },
+  {
+    "id": "BR-NAG-01",
+    "name": "ApexPost Nagpur Sitabuldi",
+    "city": "Nagpur",
+    "address": "9 Central Avenue, Sitabuldi",
+    "phone": "+917125500801",
+    "openingHours": "Mon–Sat 10:00–18:00",
+    "latitude": 21.1458,
+    "longitude": 79.0882
+  }
+]

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The one scanner page. BindingContext: ScannerViewModel. Opened by route
+     (scanner?purpose=find, intake or bag); it returns the tracking number it
+     read to the page below it.
+     Layout: a ScrollView (the Android keyboard covers half the screen) with a
+     VerticalStackLayout: the heading, the bag's counter (bag mode only), the
+     shared scan panel (camera, status, permission notice, manual entry) and
+     Cancel. -->
+<ContentPage
+    x:Class="ApexPost.Branch.Views.ScannerPage"
+    x:Name="ThisPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+    x:DataType="vm:ScannerViewModel"
+    Title="Scan">
+
+    <!-- Camera access is asked for when the page appears, and the camera stops
+         when it disappears. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding StartCommand}" />
+        <toolkit:EventToCommandBehavior EventName="Disappearing" BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}" Command="{Binding StopCommand}" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="{OnIdiom Phone='16', Desktop='32', Default='24'}"
+            Spacing="{StaticResource SpacingMedium}"
+            MaximumWidthRequest="640"
+            HorizontalOptions="Fill">
+            <Label Text="{Binding Heading, Mode=OneWay}" Style="{StaticResource TitleLabelStyle}" />
+            <Label Text="{Binding BagCounterText, Mode=OneWay}" IsVisible="{Binding BagCounterText, Converter={StaticResource IsNotEmpty}}" Style="{StaticResource SubtitleLabelStyle}" />
+            <controls:ScanPanel BindingContext="{Binding Scan}" />
+            <Button Text="Cancel" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}" HorizontalOptions="Start" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
